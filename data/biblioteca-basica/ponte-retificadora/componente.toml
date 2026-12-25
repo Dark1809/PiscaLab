@@ -1,0 +1,32 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Ponte retificadora"
+categoria = "Semicondutores genéricos"
+descricao = "Quatro diodos: transforma AC em DC pulsante."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "bridge"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+is = 1e-14
+n = 1.0
+rs = 0.01
+
+[variantes.pinos] # pino do símbolo = pino do modelo

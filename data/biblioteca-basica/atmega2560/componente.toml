@@ -1,0 +1,742 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ATmega2560"
+categoria = "Microcontroladores"
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o TQFP-100 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB7."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ATmega2560"
+subtitulo = "TQFP-100"
+chip = "atmega2560"
+clock = 16000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "PG5"
+funcao = "OC0B (PWM)"
+liga = "PG5"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "PE0"
+funcao = "RXD0 (serial)"
+liga = "PE0"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "PE1"
+funcao = "TXD0 (serial)"
+liga = "PE1"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "PE2"
+funcao = "XCK0"
+liga = "PE2"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "PE3"
+funcao = "OC3A (PWM)"
+liga = "PE3"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "PE4"
+funcao = "OC3B (PWM) · INT4"
+liga = "PE4"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "PE5"
+funcao = "OC3C (PWM) · INT5"
+liga = "PE5"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "PE6"
+funcao = "INT6"
+liga = "PE6"
+lado = "L"
+numero = 8
+
+[[caixa.pinos]]
+nome = "PE7"
+funcao = "INT7"
+liga = "PE7"
+lado = "L"
+numero = 9
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "L"
+numero = 10
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+numero = 11
+
+[[caixa.pinos]]
+nome = "PH0"
+funcao = "RXD2"
+liga = "PH0"
+lado = "L"
+numero = 12
+
+[[caixa.pinos]]
+nome = "PH1"
+funcao = "TXD2"
+liga = "PH1"
+lado = "L"
+numero = 13
+
+[[caixa.pinos]]
+nome = "PH2"
+funcao = "XCK2"
+liga = "PH2"
+lado = "L"
+numero = 14
+
+[[caixa.pinos]]
+nome = "PH3"
+funcao = "OC4A (PWM)"
+liga = "PH3"
+lado = "L"
+numero = 15
+
+[[caixa.pinos]]
+nome = "PH4"
+funcao = "OC4B (PWM)"
+liga = "PH4"
+lado = "L"
+numero = 16
+
+[[caixa.pinos]]
+nome = "PH5"
+funcao = "OC4C (PWM)"
+liga = "PH5"
+lado = "L"
+numero = 17
+
+[[caixa.pinos]]
+nome = "PH6"
+funcao = "OC2B (PWM)"
+liga = "PH6"
+lado = "L"
+numero = 18
+
+[[caixa.pinos]]
+nome = "PB0"
+funcao = "SS"
+liga = "PB0"
+lado = "L"
+numero = 19
+
+[[caixa.pinos]]
+nome = "PB1"
+funcao = "SCK"
+liga = "PB1"
+lado = "L"
+numero = 20
+
+[[caixa.pinos]]
+nome = "PB2"
+funcao = "MOSI"
+liga = "PB2"
+lado = "L"
+numero = 21
+
+[[caixa.pinos]]
+nome = "PB3"
+funcao = "MISO"
+liga = "PB3"
+lado = "L"
+numero = 22
+
+[[caixa.pinos]]
+nome = "PB4"
+funcao = "OC2A (PWM)"
+liga = "PB4"
+lado = "L"
+numero = 23
+
+[[caixa.pinos]]
+nome = "PB5"
+funcao = "OC1A (PWM)"
+liga = "PB5"
+lado = "L"
+numero = 24
+
+[[caixa.pinos]]
+nome = "PB6"
+funcao = "OC1B (PWM)"
+liga = "PB6"
+lado = "L"
+numero = 25
+
+[[caixa.pinos]]
+nome = "PB7"
+funcao = "OC0A · OC1C (PWM)"
+liga = "PB7"
+lado = "B"
+numero = 26
+
+[[caixa.pinos]]
+nome = "PH7"
+funcao = "T4"
+liga = "PH7"
+lado = "B"
+numero = 27
+
+[[caixa.pinos]]
+nome = "PG3"
+funcao = "TOSC2"
+liga = "PG3"
+lado = "B"
+numero = 28
+
+[[caixa.pinos]]
+nome = "PG4"
+funcao = "TOSC1"
+liga = "PG4"
+lado = "B"
+numero = 29
+
+[[caixa.pinos]]
+nome = "RESET"
+funcao = "reset (ativo em 0)"
+liga = "RESET"
+lado = "B"
+numero = 30
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "B"
+numero = 31
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "B"
+numero = 32
+
+[[caixa.pinos]]
+nome = "XTAL2"
+funcao = "cristal"
+liga = "XTAL2"
+lado = "B"
+numero = 33
+
+[[caixa.pinos]]
+nome = "XTAL1"
+funcao = "cristal (o clock vem do parâmetro Clock)"
+liga = "XTAL1"
+lado = "B"
+numero = 34
+
+[[caixa.pinos]]
+nome = "PL0"
+funcao = "ICP4"
+liga = "PL0"
+lado = "B"
+numero = 35
+
+[[caixa.pinos]]
+nome = "PL1"
+funcao = "ICP5"
+liga = "PL1"
+lado = "B"
+numero = 36
+
+[[caixa.pinos]]
+nome = "PL2"
+funcao = "T5"
+liga = "PL2"
+lado = "B"
+numero = 37
+
+[[caixa.pinos]]
+nome = "PL3"
+funcao = "OC5A (PWM)"
+liga = "PL3"
+lado = "B"
+numero = 38
+
+[[caixa.pinos]]
+nome = "PL4"
+funcao = "OC5B (PWM)"
+liga = "PL4"
+lado = "B"
+numero = 39
+
+[[caixa.pinos]]
+nome = "PL5"
+funcao = "OC5C (PWM)"
+liga = "PL5"
+lado = "B"
+numero = 40
+
+[[caixa.pinos]]
+nome = "PL6"
+funcao = ""
+liga = "PL6"
+lado = "B"
+numero = 41
+
+[[caixa.pinos]]
+nome = "PL7"
+funcao = ""
+liga = "PL7"
+lado = "B"
+numero = 42
+
+[[caixa.pinos]]
+nome = "PD0"
+funcao = "SCL · INT0"
+liga = "PD0"
+lado = "B"
+numero = 43
+
+[[caixa.pinos]]
+nome = "PD1"
+funcao = "SDA · INT1"
+liga = "PD1"
+lado = "B"
+numero = 44
+
+[[caixa.pinos]]
+nome = "PD2"
+funcao = "RXD1 · INT2"
+liga = "PD2"
+lado = "B"
+numero = 45
+
+[[caixa.pinos]]
+nome = "PD3"
+funcao = "TXD1 · INT3"
+liga = "PD3"
+lado = "B"
+numero = 46
+
+[[caixa.pinos]]
+nome = "PD4"
+funcao = "ICP1"
+liga = "PD4"
+lado = "B"
+numero = 47
+
+[[caixa.pinos]]
+nome = "PD5"
+funcao = "XCK1"
+liga = "PD5"
+lado = "B"
+numero = 48
+
+[[caixa.pinos]]
+nome = "PD6"
+funcao = "T1"
+liga = "PD6"
+lado = "B"
+numero = 49
+
+[[caixa.pinos]]
+nome = "PD7"
+funcao = "T0"
+liga = "PD7"
+lado = "B"
+numero = 50
+
+[[caixa.pinos]]
+nome = "PA3"
+funcao = ""
+liga = "PA3"
+lado = "R"
+numero = 75
+
+[[caixa.pinos]]
+nome = "PA4"
+funcao = ""
+liga = "PA4"
+lado = "R"
+numero = 74
+
+[[caixa.pinos]]
+nome = "PA5"
+funcao = ""
+liga = "PA5"
+lado = "R"
+numero = 73
+
+[[caixa.pinos]]
+nome = "PA6"
+funcao = ""
+liga = "PA6"
+lado = "R"
+numero = 72
+
+[[caixa.pinos]]
+nome = "PA7"
+funcao = ""
+liga = "PA7"
+lado = "R"
+numero = 71
+
+[[caixa.pinos]]
+nome = "PG2"
+funcao = "ALE"
+liga = "PG2"
+lado = "R"
+numero = 70
+
+[[caixa.pinos]]
+nome = "PJ6"
+funcao = ""
+liga = "PJ6"
+lado = "R"
+numero = 69
+
+[[caixa.pinos]]
+nome = "PJ5"
+funcao = ""
+liga = "PJ5"
+lado = "R"
+numero = 68
+
+[[caixa.pinos]]
+nome = "PJ4"
+funcao = ""
+liga = "PJ4"
+lado = "R"
+numero = 67
+
+[[caixa.pinos]]
+nome = "PJ3"
+funcao = ""
+liga = "PJ3"
+lado = "R"
+numero = 66
+
+[[caixa.pinos]]
+nome = "PJ2"
+funcao = "XCK3"
+liga = "PJ2"
+lado = "R"
+numero = 65
+
+[[caixa.pinos]]
+nome = "PJ1"
+funcao = "TXD3"
+liga = "PJ1"
+lado = "R"
+numero = 64
+
+[[caixa.pinos]]
+nome = "PJ0"
+funcao = "RXD3"
+liga = "PJ0"
+lado = "R"
+numero = 63
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+numero = 62
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "R"
+numero = 61
+
+[[caixa.pinos]]
+nome = "PC7"
+funcao = ""
+liga = "PC7"
+lado = "R"
+numero = 60
+
+[[caixa.pinos]]
+nome = "PC6"
+funcao = ""
+liga = "PC6"
+lado = "R"
+numero = 59
+
+[[caixa.pinos]]
+nome = "PC5"
+funcao = ""
+liga = "PC5"
+lado = "R"
+numero = 58
+
+[[caixa.pinos]]
+nome = "PC4"
+funcao = ""
+liga = "PC4"
+lado = "R"
+numero = 57
+
+[[caixa.pinos]]
+nome = "PC3"
+funcao = ""
+liga = "PC3"
+lado = "R"
+numero = 56
+
+[[caixa.pinos]]
+nome = "PC2"
+funcao = ""
+liga = "PC2"
+lado = "R"
+numero = 55
+
+[[caixa.pinos]]
+nome = "PC1"
+funcao = ""
+liga = "PC1"
+lado = "R"
+numero = 54
+
+[[caixa.pinos]]
+nome = "PC0"
+funcao = ""
+liga = "PC0"
+lado = "R"
+numero = 53
+
+[[caixa.pinos]]
+nome = "PG1"
+funcao = "RD"
+liga = "PG1"
+lado = "R"
+numero = 52
+
+[[caixa.pinos]]
+nome = "PG0"
+funcao = "WR"
+liga = "PG0"
+lado = "R"
+numero = 51
+
+[[caixa.pinos]]
+nome = "AVCC"
+funcao = "alimentação do ADC"
+liga = "AVCC"
+lado = "T"
+numero = 100
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "T"
+numero = 99
+
+[[caixa.pinos]]
+nome = "AREF"
+funcao = "referência do ADC"
+liga = "AREF"
+lado = "T"
+numero = 98
+
+[[caixa.pinos]]
+nome = "PF0"
+funcao = "ADC0"
+liga = "PF0"
+lado = "T"
+numero = 97
+
+[[caixa.pinos]]
+nome = "PF1"
+funcao = "ADC1"
+liga = "PF1"
+lado = "T"
+numero = 96
+
+[[caixa.pinos]]
+nome = "PF2"
+funcao = "ADC2"
+liga = "PF2"
+lado = "T"
+numero = 95
+
+[[caixa.pinos]]
+nome = "PF3"
+funcao = "ADC3"
+liga = "PF3"
+lado = "T"
+numero = 94
+
+[[caixa.pinos]]
+nome = "PF4"
+funcao = "ADC4"
+liga = "PF4"
+lado = "T"
+numero = 93
+
+[[caixa.pinos]]
+nome = "PF5"
+funcao = "ADC5"
+liga = "PF5"
+lado = "T"
+numero = 92
+
+[[caixa.pinos]]
+nome = "PF6"
+funcao = "ADC6"
+liga = "PF6"
+lado = "T"
+numero = 91
+
+[[caixa.pinos]]
+nome = "PF7"
+funcao = "ADC7"
+liga = "PF7"
+lado = "T"
+numero = 90
+
+[[caixa.pinos]]
+nome = "PK0"
+funcao = "ADC8"
+liga = "PK0"
+lado = "T"
+numero = 89
+
+[[caixa.pinos]]
+nome = "PK1"
+funcao = "ADC9"
+liga = "PK1"
+lado = "T"
+numero = 88
+
+[[caixa.pinos]]
+nome = "PK2"
+funcao = "ADC10"
+liga = "PK2"
+lado = "T"
+numero = 87
+
+[[caixa.pinos]]
+nome = "PK3"
+funcao = "ADC11"
+liga = "PK3"
+lado = "T"
+numero = 86
+
+[[caixa.pinos]]
+nome = "PK4"
+funcao = "ADC12"
+liga = "PK4"
+lado = "T"
+numero = 85
+
+[[caixa.pinos]]
+nome = "PK5"
+funcao = "ADC13"
+liga = "PK5"
+lado = "T"
+numero = 84
+
+[[caixa.pinos]]
+nome = "PK6"
+funcao = "ADC14"
+liga = "PK6"
+lado = "T"
+numero = 83
+
+[[caixa.pinos]]
+nome = "PK7"
+funcao = "ADC15"
+liga = "PK7"
+lado = "T"
+numero = 82
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "T"
+numero = 81
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "T"
+numero = 80
+
+[[caixa.pinos]]
+nome = "PJ7"
+funcao = ""
+liga = "PJ7"
+lado = "T"
+numero = 79
+
+[[caixa.pinos]]
+nome = "PA0"
+funcao = ""
+liga = "PA0"
+lado = "T"
+numero = 78
+
+[[caixa.pinos]]
+nome = "PA1"
+funcao = ""
+liga = "PA1"
+lado = "T"
+numero = 77
+
+[[caixa.pinos]]
+nome = "PA2"
+funcao = ""
+liga = "PA2"
+lado = "T"
+numero = 76
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "tqfp100"
+padrao = true
+fabricante = "Microchip"
+part_number = "ATmega2560"
+encapsulamento = "TQFP-100"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+clock = 16000000.0
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

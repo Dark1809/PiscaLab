@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Uninstall PiscaLab
+Name[pt_BR]=Desinstalar PiscaLab
+Name[zh_TW]=解除安裝 PiscaLab
+Comment=Removes PiscaLab and the packages that came with it
+Comment[pt_BR]=Remove o PiscaLab e os pacotes que vieram junto com ele
+Comment[zh_TW]=移除 PiscaLab 以及隨它安裝的套件
+Exec=/usr/lib/simcircuito/desinstalar
+Icon=edit-delete
+Categories=Education;Electronics;
+Keywords=remover;desinstalar;uninstall;PiscaLab;
+Terminal=false

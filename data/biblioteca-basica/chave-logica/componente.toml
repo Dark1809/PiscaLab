@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Chave lógica (0/1)"
+categoria = "Entradas e saídas digitais"
+descricao = "Entrada lógica: clique para trocar entre 0 e 1."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "lswitch"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+state = 1.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

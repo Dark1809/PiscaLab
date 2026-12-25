@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=PiscaLab
+GenericName=Circuit simulator
+GenericName[pt_BR]=Simulador de circuitos
+GenericName[zh_TW]=電路模擬器
+Comment=Simulator for electronic and embedded circuits
+Comment[pt_BR]=Simulador de circuitos eletrônicos e embarcados
+Comment[zh_TW]=電子與嵌入式電路模擬器
+Exec=/usr/bin/simcircuito %f
+Icon=/usr/share/icons/hicolor/scalable/apps/piscalab.svg
+Categories=Education;Electronics;
+Keywords=circuito;eletrônica;SPICE;Arduino;ESP32;osciloscópio;
+StartupWMClass=simcircuito
+Terminal=false

@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Registrador universal de 4 bits"
+categoria = "Contadores e registradores"
+descricao = "S1 S0 escolhe o que fazer no clock: 0 guarda, 1 desloca de Q0 para Q3 (entra SR), 2 desloca de Q3 para Q0 (entra SL), 3 carrega D."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "shift4"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

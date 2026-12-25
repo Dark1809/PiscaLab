@@ -1,0 +1,167 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ESP32-C3-WROOM-02"
+categoria = "Microcontroladores"
+descricao = "Módulo ESP32-C3 da Espressif: um núcleo RISC-V de 160 MHz, pequeno e barato, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO8."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ESP32-C3"
+subtitulo = "WROOM-02 (18 pinos)"
+chip = "esp32c3"
+clock = 160000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "alimentação (3,0 a 3,6 V)"
+liga = "VCC"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "EN"
+funcao = "liga o chip (em 0 fica em reset)"
+liga = "RESET"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "IO4"
+funcao = "ADC1_4 · SCK"
+liga = "GPIO4"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "IO5"
+funcao = "MISO · sem leitura analógica"
+liga = "GPIO5"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "IO6"
+funcao = "MOSI"
+liga = "GPIO6"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "IO7"
+funcao = "SS"
+liga = "GPIO7"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "IO8"
+funcao = "SDA · lido ao ligar"
+liga = "GPIO8"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "IO9"
+funcao = "SCL · lido ao ligar"
+liga = "GPIO9"
+lado = "L"
+numero = 8
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+numero = 9
+
+[[caixa.pinos]]
+nome = "IO0"
+funcao = "ADC1_0"
+liga = "GPIO0"
+lado = "R"
+numero = 18
+
+[[caixa.pinos]]
+nome = "IO1"
+funcao = "ADC1_1"
+liga = "GPIO1"
+lado = "R"
+numero = 17
+
+[[caixa.pinos]]
+nome = "IO2"
+funcao = "ADC1_2 · lido ao ligar"
+liga = "GPIO2"
+lado = "R"
+numero = 16
+
+[[caixa.pinos]]
+nome = "IO3"
+funcao = "ADC1_3"
+liga = "GPIO3"
+lado = "R"
+numero = 15
+
+[[caixa.pinos]]
+nome = "IO19"
+funcao = "USB D+"
+liga = "GPIO19"
+lado = "R"
+numero = 14
+
+[[caixa.pinos]]
+nome = "IO18"
+funcao = "USB D−"
+liga = "GPIO18"
+lado = "R"
+numero = 13
+
+[[caixa.pinos]]
+nome = "TXD"
+funcao = "GPIO21 · serial (saída)"
+liga = "GPIO21"
+lado = "R"
+numero = 12
+
+[[caixa.pinos]]
+nome = "RXD"
+funcao = "GPIO20 · serial (entrada)"
+liga = "GPIO20"
+lado = "R"
+numero = 11
+
+[[caixa.pinos]]
+nome = "IO10"
+funcao = ""
+liga = "GPIO10"
+lado = "R"
+numero = 10
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "padrao"
+padrao = true
+fabricante = "Espressif"
+part_number = "ESP32-C3-WROOM-02"
+encapsulamento = "WROOM-02"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

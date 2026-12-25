@@ -1,0 +1,238 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ATmega88P"
+categoria = "Microcontroladores"
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB5."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ATmega88P"
+subtitulo = "PDIP-28"
+chip = "atmega88p"
+clock = 16000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "RESET"
+funcao = "PC6 · reset (ativo em 0)"
+liga = "RESET"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "PD0"
+funcao = "RXD (serial)"
+liga = "PD0"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "PD1"
+funcao = "TXD (serial)"
+liga = "PD1"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "PD2"
+funcao = "INT0"
+liga = "PD2"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "PD3"
+funcao = "INT1 · OC2B (PWM)"
+liga = "PD3"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "PD4"
+funcao = "T0 · XCK"
+liga = "PD4"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+numero = 8
+
+[[caixa.pinos]]
+nome = "XTAL1"
+funcao = "PB6 · cristal (o clock vem do parâmetro Clock)"
+liga = "XTAL1"
+lado = "L"
+numero = 9
+
+[[caixa.pinos]]
+nome = "XTAL2"
+funcao = "PB7 · cristal"
+liga = "XTAL2"
+lado = "L"
+numero = 10
+
+[[caixa.pinos]]
+nome = "PD5"
+funcao = "T1 · OC0B (PWM)"
+liga = "PD5"
+lado = "L"
+numero = 11
+
+[[caixa.pinos]]
+nome = "PD6"
+funcao = "AIN0 · OC0A (PWM)"
+liga = "PD6"
+lado = "L"
+numero = 12
+
+[[caixa.pinos]]
+nome = "PD7"
+funcao = "AIN1"
+liga = "PD7"
+lado = "L"
+numero = 13
+
+[[caixa.pinos]]
+nome = "PB0"
+funcao = "ICP1"
+liga = "PB0"
+lado = "L"
+numero = 14
+
+[[caixa.pinos]]
+nome = "PC5"
+funcao = "ADC5 · SCL"
+liga = "PC5"
+lado = "R"
+numero = 28
+
+[[caixa.pinos]]
+nome = "PC4"
+funcao = "ADC4 · SDA"
+liga = "PC4"
+lado = "R"
+numero = 27
+
+[[caixa.pinos]]
+nome = "PC3"
+funcao = "ADC3"
+liga = "PC3"
+lado = "R"
+numero = 26
+
+[[caixa.pinos]]
+nome = "PC2"
+funcao = "ADC2"
+liga = "PC2"
+lado = "R"
+numero = 25
+
+[[caixa.pinos]]
+nome = "PC1"
+funcao = "ADC1"
+liga = "PC1"
+lado = "R"
+numero = 24
+
+[[caixa.pinos]]
+nome = "PC0"
+funcao = "ADC0"
+liga = "PC0"
+lado = "R"
+numero = 23
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+numero = 22
+
+[[caixa.pinos]]
+nome = "AREF"
+funcao = "referência do ADC"
+liga = "AREF"
+lado = "R"
+numero = 21
+
+[[caixa.pinos]]
+nome = "AVCC"
+funcao = "alimentação do ADC"
+liga = "AVCC"
+lado = "R"
+numero = 20
+
+[[caixa.pinos]]
+nome = "PB5"
+funcao = "SCK"
+liga = "PB5"
+lado = "R"
+numero = 19
+
+[[caixa.pinos]]
+nome = "PB4"
+funcao = "MISO"
+liga = "PB4"
+lado = "R"
+numero = 18
+
+[[caixa.pinos]]
+nome = "PB3"
+funcao = "MOSI · OC2A (PWM)"
+liga = "PB3"
+lado = "R"
+numero = 17
+
+[[caixa.pinos]]
+nome = "PB2"
+funcao = "SS · OC1B (PWM)"
+liga = "PB2"
+lado = "R"
+numero = 16
+
+[[caixa.pinos]]
+nome = "PB1"
+funcao = "OC1A (PWM)"
+liga = "PB1"
+lado = "R"
+numero = 15
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "dip28"
+padrao = true
+fabricante = "Microchip"
+part_number = "ATmega88P"
+encapsulamento = "PDIP-28"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+clock = 16000000.0
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

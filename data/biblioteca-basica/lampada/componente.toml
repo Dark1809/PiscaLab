@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Lâmpada"
+categoria = "Passivos"
+descricao = "Lâmpada incandescente (resistência fixa). Acende na tela quando recebe tensão."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "lamp"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+vnom = 12.0
+pnom = 5.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

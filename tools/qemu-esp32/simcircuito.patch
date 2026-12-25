@@ -1,0 +1,2958 @@
+diff --git a/accel/tcg/icount-common.c b/accel/tcg/icount-common.c
+index 30bf850..18d00f7 100644
+--- a/accel/tcg/icount-common.c
++++ b/accel/tcg/icount-common.c
+@@ -288,6 +288,39 @@ static void icount_timer_cb(void *opaque)
+     icount_warp_rt();
+ }
+ 
++/* True with sleep=off: no other thread waits for the virtual clock. */
++bool icount_never_sleeps(void)
++{
++    return !icount_sleep;
++}
++
++/*
++ * SimCircuito: with sleep=off and every vCPU idle, jump to the next virtual
++ * timer from the vCPU thread itself. Going through the main loop costs two
++ * thread switches per timer, too much for a lock step of tens of
++ * microseconds. Called with the BQL held; false = use the normal path.
++ */
++bool icount_warp_idle_now(void)
++{
++    int64_t deadline;
++
++    if (icount_sleep || replay_mode != REPLAY_MODE_NONE || qtest_enabled() ||
++        !runstate_is_running() || !all_cpu_threads_idle()) {
++        return false;
++    }
++    deadline = qemu_clock_deadline_ns_all(QEMU_CLOCK_VIRTUAL, ~QEMU_TIMER_ATTR_EXTERNAL);
++    if (deadline < 0) {
++        return false;
++    }
++    if (deadline > 0) {
++        seqlock_write_lock(&timers_state.vm_clock_seqlock, &timers_state.vm_clock_lock);
++        qatomic_set_i64(&timers_state.qemu_icount_bias,
++                        timers_state.qemu_icount_bias + deadline);
++        seqlock_write_unlock(&timers_state.vm_clock_seqlock, &timers_state.vm_clock_lock);
++    }
++    return true;
++}
++
+ void icount_start_warp_timer(void)
+ {
+     int64_t clock;
+@@ -295,6 +328,11 @@ void icount_start_warp_timer(void)
+ 
+     assert(icount_enabled());
+ 
++    /* The vCPU thread moves the clock itself (icount_warp_idle_now()). */
++    if (!icount_sleep && qemu_in_vcpu_thread()) {
++        return;
++    }
++
+     /*
+      * Nothing to do if the VM is stopped: QEMU_CLOCK_VIRTUAL timers
+      * do not fire, so computing the deadline does not make sense.
+diff --git a/accel/tcg/tcg-accel-ops-icount.c b/accel/tcg/tcg-accel-ops-icount.c
+index 9e1ae66..02d4ee3 100644
+--- a/accel/tcg/tcg-accel-ops-icount.c
++++ b/accel/tcg/tcg-accel-ops-icount.c
+@@ -69,7 +69,9 @@ static int64_t icount_get_limit(void)
+ static void icount_notify_aio_contexts(void)
+ {
+     /* Wake up other AioContexts.  */
+-    qemu_clock_notify(QEMU_CLOCK_VIRTUAL);
++    if (!icount_never_sleeps()) {
++        qemu_clock_notify(QEMU_CLOCK_VIRTUAL);
++    }
+     qemu_clock_run_timers(QEMU_CLOCK_VIRTUAL);
+ }
+ 
+diff --git a/accel/tcg/tcg-accel-ops-rr.c b/accel/tcg/tcg-accel-ops-rr.c
+index 8ebadf8..1f1b395 100644
+--- a/accel/tcg/tcg-accel-ops-rr.c
++++ b/accel/tcg/tcg-accel-ops-rr.c
+@@ -26,6 +26,7 @@
+ #include "qemu/osdep.h"
+ #include "qemu/lockable.h"
+ #include "sysemu/tcg.h"
++#include "sysemu/runstate.h"
+ #include "sysemu/replay.h"
+ #include "sysemu/cpu-timers.h"
+ #include "qemu/main-loop.h"
+@@ -290,6 +291,11 @@ static void *rr_cpu_thread_fn(void *arg)
+             qatomic_set_mb(&cpu->exit_request, 0);
+         }
+ 
++        if (icount_enabled() && !qemu_reset_requested_get() &&
++            !qemu_shutdown_requested_get() && icount_warp_idle_now()) {
++            continue;
++        }
++
+         if (icount_enabled() && all_cpu_threads_idle()) {
+             /*
+              * When all cpus are sleeping (e.g in WFI), to avoid a deadlock
+diff --git a/hw/block/m25p80.c b/hw/block/m25p80.c
+index 46dbe7c..e15f0db 100644
+--- a/hw/block/m25p80.c
++++ b/hw/block/m25p80.c
+@@ -356,6 +356,8 @@ static const FlashPartInfo known_devices[] = {
+     { INFO("w25q32",      0xef4016,      0,  64 << 10,  64, ER_4K) },
+     { INFO("w25q32dw",    0xef6016,      0,  64 << 10,  64, ER_4K) },
+     { INFO("w25x64",      0xef3017,      0,  64 << 10, 128, ER_4K) },
++    { INFO("w25q16",      0xef4015,      0,  64 << 10,  32, ER_4K) },
++    { INFO("w25q128",     0xef4018,      0,  64 << 10, 256, ER_4K) },
+     { INFO("w25q64",      0xef4017,      0,  64 << 10, 128, ER_4K) },
+     { INFO("w25q80",      0xef5014,      0,  64 << 10,  16, ER_4K) },
+     { INFO("w25q80bl",    0xef4014,      0,  64 << 10,  16, ER_4K),
+diff --git a/hw/gpio/esp32_gpio.c b/hw/gpio/esp32_gpio.c
+index 803f793..e4b3da2 100644
+--- a/hw/gpio/esp32_gpio.c
++++ b/hw/gpio/esp32_gpio.c
+@@ -24,7 +24,7 @@
+ #include "sysemu/runstate.h"
+ 
+ 
+-static uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size)
++uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+     Esp32GpioState *s = ESP32_GPIO(opaque);
+     uint64_t r = 0;
+@@ -166,7 +166,7 @@ static void esp32_gpio_set_pin(Object *obj, Visitor *v, const char *name,
+     }
+ }
+ 
+-static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
++void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
+                              unsigned int size) {
+     Esp32GpioState *s = ESP32_GPIO(opaque);
+     int clearirq;
+@@ -249,7 +249,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
+             break;
+         case 0x58: //GPIO_STATUS1_W1TC_REG 
+             clearirq = 1;
+-            for (int i = 0; i < 8; i++) {
++            for (int i = 0; i < ESP32_GPIO_MAX - 32; i++) {
+                 if ((1 << i) & value) {
+                     int int_type = (s->gpio_pin[i + 32] >> 7) & 7;
+                     if ((int_type == 4 && !(s->gpio_in1 & (1 << i))) ||
+@@ -306,7 +306,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
+ 
+     if ((s->gpio_out1 != oldvalue1)||(s->gpio_enable1 != oldenable1)) {
+         uint32_t diff = (s->gpio_out1 ^ oldvalue1) | (s->gpio_enable1 ^ oldenable1);
+-        for (int i = 0; i < 2; i++) {
++        for (int i = 0; i < ESP32_GPIO_MAX - 32; i++) {
+             if (((1 << i) & diff)&&((1 << i) & s->gpio_enable1)){
+                 qemu_set_irq(s->gpios[i + 32], (s->gpio_out1 & (1 << i)) ? 1 : 0);
+                 if(s->gpio_out1 & (1 << i)){
+@@ -319,7 +319,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
+     }
+     if (s->gpio_enable1 != oldenable1) {
+         uint32_t diff = (s->gpio_enable1 ^ oldenable1);
+-        for (int i = 0; i < 2; i++) {
++        for (int i = 0; i < ESP32_GPIO_MAX - 32; i++) {
+             if ((1 << i) & diff){
+                 qemu_set_irq(s->gpios_dir[i + 32], (s->gpio_enable1 & (1 << i)) ? 1 : 0);
+             }
+@@ -354,10 +354,10 @@ static void esp32_gpio_init(Object *obj)
+     sysbus_init_mmio(sbd, &s->iomem);
+     sysbus_init_irq(sbd, &s->irq);
+     qdev_init_gpio_out_named(DEVICE(s), &s->irq, SYSBUS_DEVICE_GPIO_IRQ, 1);
+-    qdev_init_gpio_out_named(DEVICE(s), s->gpios, ESP32_GPIOS, 34);
+-    qdev_init_gpio_out_named(DEVICE(s), s->gpios_dir, ESP32_GPIOS_DIR, 34);
++    qdev_init_gpio_out_named(DEVICE(s), s->gpios, ESP32_GPIOS, ESP32_GPIO_MAX);
++    qdev_init_gpio_out_named(DEVICE(s), s->gpios_dir, ESP32_GPIOS_DIR, ESP32_GPIO_MAX);
+     qdev_init_gpio_out_named(DEVICE(s), s->gpios_sync, ESP32_GPIOS_SYNC, 1);
+-    qdev_init_gpio_in_named(DEVICE(s), set_gpio, ESP32_GPIOS_IN, 40);
++    qdev_init_gpio_in_named(DEVICE(s), set_gpio, ESP32_GPIOS_IN, ESP32_GPIO_MAX);
+     s->gpio_in = 0x1;
+     s->gpio_in1 = 0x8;
+     for (intptr_t n = 0; n < 40; n++) {
+diff --git a/hw/gpio/esp32s3_gpio.c b/hw/gpio/esp32s3_gpio.c
+index 0a0e477..b1708eb 100644
+--- a/hw/gpio/esp32s3_gpio.c
++++ b/hw/gpio/esp32s3_gpio.c
+@@ -20,8 +20,70 @@
+ #include "hw/gpio/esp32s3_gpio.h"
+ 
+ 
++/*
++ * Below 0x74 the registers are the ones of the ESP32, except for the pending
++ * interrupts of the CPU. The ones of each pin moved, because there are more.
++ */
++#define S3_PCPU_INT 0x5c
++#define S3_PCPU_INT1 0x68
++#define S3_PIN 0x74
++#define S3_FUNC_IN_SEL 0x154
++#define S3_FUNC_OUT_SEL 0x554
++
++static uint32_t *esp32s3_gpio_reg(Esp32GpioState *s, hwaddr addr)
++{
++    if (addr >= S3_PIN && addr < S3_PIN + 4 * ESP32_GPIO_MAX) {
++        return &s->gpio_pin[(addr - S3_PIN) / 4];
++    }
++    if (addr >= S3_FUNC_IN_SEL && addr < S3_FUNC_IN_SEL + 4 * 256) {
++        return &s->gpio_in_sel[(addr - S3_FUNC_IN_SEL) / 4];
++    }
++    if (addr >= S3_FUNC_OUT_SEL && addr < S3_FUNC_OUT_SEL + 4 * ESP32_GPIO_MAX) {
++        return &s->gpio_out_sel[(addr - S3_FUNC_OUT_SEL) / 4];
++    }
++    return NULL;
++}
++
++static uint64_t esp32s3_gpio_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    Esp32GpioState *s = ESP32_GPIO(opaque);
++    uint32_t *reg = esp32s3_gpio_reg(s, addr);
++
++    if (reg) {
++        return *reg;
++    }
++    switch (addr) {
++    case S3_PCPU_INT:
++        return s->gpio_acpu_int;
++    case S3_PCPU_INT1:
++        return s->gpio_acpu_int1;
++    }
++    return addr < S3_PCPU_INT ? esp32_gpio_read(opaque, addr, size) : 0;
++}
++
++static void esp32s3_gpio_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size)
++{
++    Esp32GpioState *s = ESP32_GPIO(opaque);
++    uint32_t *reg = esp32s3_gpio_reg(s, addr);
++
++    if (reg) {
++        *reg = value;
++    } else if (addr < S3_PCPU_INT) {
++        esp32_gpio_write(opaque, addr, value, size);
++    }
++}
++
++static const MemoryRegionOps esp32s3_gpio_ops = {
++    .read = esp32s3_gpio_read,
++    .write = esp32s3_gpio_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++};
++
+ static void esp32s3_gpio_init(Object *obj)
+ {
++    Esp32GpioState *s = ESP32_GPIO(obj);
++
++    memory_region_init_io(&s->iomem, obj, &esp32s3_gpio_ops, s, TYPE_ESP32S3_GPIO, 0x1000);
+     /* Set the default value for the property */
+     object_property_set_int(obj, "strap_mode", ESP32S3_STRAP_MODE_FLASH_BOOT, &error_fatal);
+ }
+diff --git a/hw/i2c/esp32_i2c.c b/hw/i2c/esp32_i2c.c
+index 7cfaec5..a9e67e2 100644
+--- a/hw/i2c/esp32_i2c.c
++++ b/hw/i2c/esp32_i2c.c
+@@ -28,6 +28,9 @@ static void esp32_i2c_reset_hold(Object *obj, ResetType type)
+     s->rstart_setup_reg = 0;
+     s->stop_hold_reg = 0;
+     s->stop_setup_reg = 0;
++    s->clk_conf_reg = 0;
++    s->pending_raw = 0;
++    timer_del(s->done);
+     memset(s->cmd_reg, 0, sizeof(s->cmd_reg));
+ 
+     fifo8_reset(&s->tx_fifo);
+@@ -49,6 +52,55 @@ static void esp32_i2c_update_irq(Esp32I2CState * s)
+     qemu_set_irq(s->irq, irq_state);
+ }
+ 
++/* Time of one bit on the wires, from the clock registers. */
++static int64_t esp32_i2c_bit_ns(Esp32I2CState *s)
++{
++    double clock = 80e6;
++    uint32_t cycles = (s->low_period_reg & 0x3fff) + (s->high_period_reg & 0x3fff);
++
++    if (s->model != I2C_MODEL_ESP32) {
++        clock = ((s->clk_conf_reg >> 20) & 1 ? 17.5e6 : 40e6) / ((s->clk_conf_reg & 0xff) + 1);
++        cycles = (s->low_period_reg & 0x1ff) + 1 + (s->high_period_reg & 0x1ff) + ((s->high_period_reg >> 9) & 0x7f);
++    }
++    return CLAMP((int64_t)(cycles / clock * 1e9), 500, 100000);
++}
++
++static void esp32_i2c_done(void *opaque)
++{
++    Esp32I2CState *s = opaque;
++
++    s->int_raw_reg |= s->pending_raw;
++    s->pending_raw = 0;
++    esp32_i2c_update_irq(s);
++}
++
++static void esp32_i2c_start(Esp32I2CState *s)
++{
++    uint32_t before;
++
++    if (s->pending_raw) {
++        timer_del(s->done);
++        esp32_i2c_done(s);
++    }
++    before = s->int_raw_reg;
++    s->bytes = 0;
++    if (s->model == I2C_MODEL_ESP32) {
++        esp32_i2c_do_transaction(s);
++    } else {
++        esp32c3_i2c_do_transaction(s);
++    }
++    s->pending_raw = s->int_raw_reg & ~before;
++    s->int_raw_reg &= before;
++    timer_mod_ns(s->done, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + (s->bytes * 9 + 2) * esp32_i2c_bit_ns(s));
++}
++
++/* A program may ask to send more bytes than it left in the queue. */
++static uint8_t esp32_i2c_next(Esp32I2CState *s)
++{
++    s->bytes++;
++    return fifo8_num_used(&s->tx_fifo) ? fifo8_pop(&s->tx_fifo) : 0xff;
++}
++
+ static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
+ {
+     Esp32I2CState * s = Esp32_I2C(opaque);
+@@ -92,6 +144,8 @@ static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
+         return s->stop_hold_reg;
+     case A_I2C_STOP_SETUP:
+         return s->stop_setup_reg;
++    case A_I2C_CLK_CONF:
++        return s->clk_conf_reg;
+     default:
+         return 0;
+     }
+@@ -107,12 +161,7 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
+             error_report("esp32_i2c: slave mode not implemented");
+         }
+         if (FIELD_EX32(value, I2C_CTR, TRANS_START)) {
+-            if(s->model == I2C_MODEL_ESP32){
+-               esp32_i2c_do_transaction(s);
+-            }
+-            else{
+-               esp32c3_i2c_do_transaction(s);
+-            }
++            esp32_i2c_start(s);
+             value &= ~ R_I2C_CTR_TRANS_START_MASK;
+         }
+         s->ctr_reg = value;
+@@ -173,6 +222,9 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
+     case A_I2C_STOP_SETUP:
+         s->stop_setup_reg = value;
+         break;
++    case A_I2C_CLK_CONF:
++        s->clk_conf_reg = value;
++        break;
+     default:
+         break;
+     }
+@@ -193,7 +245,7 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
+                 size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
+                 if (!s->trans_ongoing) {
+                     s->trans_ongoing = true;
+-                    uint8_t data = fifo8_pop(&s->tx_fifo);
++                    uint8_t data = esp32_i2c_next(s);
+                     uint8_t addr = data >> 1;
+                     uint8_t is_read = data & 0x1;
+                     if (i2c_start_transfer(s->bus, addr, is_read) != 0) {
+@@ -210,7 +262,7 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
+                     length -= 1;
+                 }
+                 for (size_t nbytes = 0; nbytes < length; ++nbytes) {
+-                    uint8_t data = fifo8_pop(&s->tx_fifo);
++                    uint8_t data = esp32_i2c_next(s);
+                     i2c_send(s->bus, data);
+                 }
+                 break;
+@@ -222,6 +274,7 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
+                         error_report("esp32_i2c: RX FIFO overflow");
+                     } else {
+                         uint8_t data = i2c_recv(s->bus);
++                        s->bytes++;
+                         fifo8_push(&s->rx_fifo, data);
+                     }
+                 }
+@@ -243,7 +296,6 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
+         }
+         s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
+     }
+-    esp32_i2c_update_irq(s);
+ }
+ 
+ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
+@@ -261,7 +313,7 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
+                 size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
+                 if (!s->trans_ongoing) {
+                     s->trans_ongoing = true;
+-                    uint8_t data = fifo8_pop(&s->tx_fifo);
++                    uint8_t data = esp32_i2c_next(s);
+                     uint8_t addr = data >> 1;
+                     uint8_t is_read = data & 0x1;
+                     if (i2c_start_transfer(s->bus, addr, is_read) != 0) {
+@@ -278,7 +330,7 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
+                     length -= 1;
+                 }
+                 for (size_t nbytes = 0; nbytes < length; ++nbytes) {
+-                    uint8_t data = fifo8_pop(&s->tx_fifo);
++                    uint8_t data = esp32_i2c_next(s);
+                     i2c_send(s->bus, data);
+                 }
+                 break;
+@@ -290,6 +342,7 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
+                         error_report("esp32_i2c: RX FIFO overflow");
+                     } else {
+                         uint8_t data = i2c_recv(s->bus);
++                        s->bytes++;
+                         fifo8_push(&s->rx_fifo, data);
+                     }
+                 }
+@@ -311,7 +364,6 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
+         }
+         s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
+     }
+-    esp32_i2c_update_irq(s);
+ }
+ 
+ static const MemoryRegionOps esp32_i2c_ops = {
+@@ -335,6 +387,7 @@ static void esp32_i2c_init(Object * obj)
+     fifo8_create(&s->rx_fifo, ESP32_I2C_FIFO_LENGTH);
+ 
+     s->model = I2C_MODEL_ESP32;
++    s->done = timer_new_ns(QEMU_CLOCK_VIRTUAL, esp32_i2c_done, s);
+ }
+ 
+ static void esp32_i2c_class_init(ObjectClass * klass, void * data)
+diff --git a/hw/misc/esp32_ledc.c b/hw/misc/esp32_ledc.c
+index 773d44e..822ee56 100644
+--- a/hw/misc/esp32_ledc.c
++++ b/hw/misc/esp32_ledc.c
+@@ -34,6 +34,44 @@ static uint64_t esp32_ledc_read(void *opaque, hwaddr addr, unsigned int size)
+     case A_LEDC_LSCH7_CONF0_REG:
+         r = s->channel_conf0_reg[(addr - A_LEDC_HSCH0_CONF0_REG) / 0x14];
+         break;
++
++    case A_LEDC_HSCH0_DUTY_REG:
++    case A_LEDC_HSCH1_DUTY_REG:
++    case A_LEDC_HSCH2_DUTY_REG:
++    case A_LEDC_HSCH3_DUTY_REG:
++    case A_LEDC_HSCH4_DUTY_REG:
++    case A_LEDC_HSCH5_DUTY_REG:
++    case A_LEDC_HSCH6_DUTY_REG:
++    case A_LEDC_HSCH7_DUTY_REG:
++    case A_LEDC_LSCH0_DUTY_REG:
++    case A_LEDC_LSCH1_DUTY_REG:
++    case A_LEDC_LSCH2_DUTY_REG:
++    case A_LEDC_LSCH3_DUTY_REG:
++    case A_LEDC_LSCH4_DUTY_REG:
++    case A_LEDC_LSCH5_DUTY_REG:
++    case A_LEDC_LSCH6_DUTY_REG:
++    case A_LEDC_LSCH7_DUTY_REG:
++        r = s->duty_reg[(addr - A_LEDC_HSCH0_DUTY_REG) / 0x14];
++        break;
++
++    case A_LEDC_HSCH0_DUTY_R_REG:
++    case A_LEDC_HSCH1_DUTY_R_REG:
++    case A_LEDC_HSCH2_DUTY_R_REG:
++    case A_LEDC_HSCH3_DUTY_R_REG:
++    case A_LEDC_HSCH4_DUTY_R_REG:
++    case A_LEDC_HSCH5_DUTY_R_REG:
++    case A_LEDC_HSCH6_DUTY_R_REG:
++    case A_LEDC_HSCH7_DUTY_R_REG:
++    case A_LEDC_LSCH0_DUTY_R_REG:
++    case A_LEDC_LSCH1_DUTY_R_REG:
++    case A_LEDC_LSCH2_DUTY_R_REG:
++    case A_LEDC_LSCH3_DUTY_R_REG:
++    case A_LEDC_LSCH4_DUTY_R_REG:
++    case A_LEDC_LSCH5_DUTY_R_REG:
++    case A_LEDC_LSCH6_DUTY_R_REG:
++    case A_LEDC_LSCH7_DUTY_R_REG:
++        r = s->duty_reg[(addr - A_LEDC_HSCH0_DUTY_R_REG) / 0x14];
++        break;
+     }
+     return r;
+ }
+@@ -137,6 +175,7 @@ static void esp32_ledc_write(void *opaque, hwaddr addr,
+     case A_LEDC_LSCH6_DUTY_REG:
+     case A_LEDC_LSCH7_DUTY_REG:{
+         int ledn = (addr - A_LEDC_HSCH0_DUTY_REG) / 0x14;
++        s->duty_reg[ledn] = value & 0x1ffffff;
+         led_set_intensity(&s->led[ledn], esp32_ledc_get_percent(s, value, ledn));
+         qemu_set_irq(s->ledc_sync[0], (0x5000 | (ledn << 8) | led_get_intensity(&s->led[ledn])));
+         }break;
+diff --git a/hw/misc/esp32_sens.c b/hw/misc/esp32_sens.c
+index 1bfec97..b707bfc 100644
+--- a/hw/misc/esp32_sens.c
++++ b/hw/misc/esp32_sens.c
+@@ -18,17 +18,52 @@
+ #include "hw/misc/esp32_sens.h"
+ 
+ 
++/* Raw reading of an input voltage, SimCircuito link only. The straight part
++ * follows the usual calibration line of the chip (slope and offset for a
++ * 1.1 V reference); above it the reading bends and reaches the top at about
++ * 3.15 V with the largest attenuation, as the real converter does. */
++static uint32_t esp32_sens_raw(Esp32SensState *s, int ch)
++{
++    static const struct {
++        double slope, offset; /* mV per count, mV */
++        double top;           /* mV that read 4095 */
++    } range[4] = {
++        { 0.2353, 75, 1039 }, { 0.3124, 78, 1357 }, { 0.4323, 107, 1877 }, { 0.8056, 142, 3150 },
++    };
++    const double knee = 2880;
++    bool adc2 = ch >= 8;
++    uint32_t atten = (s->regs[(adc2 ? 0x38 : 0x34) / 4] >> (2 * (adc2 ? ch - 8 : ch))) & 3;
++    uint32_t width = (s->regs[0x2c / 4] >> (adc2 ? 2 : 0)) & 3;
++    double raw = (s->mv[ch] - range[atten].offset) / range[atten].slope;
++
++    if (atten == 3 && raw > knee) {
++        double mv_knee = knee * range[3].slope + range[3].offset;
++        raw = knee + (s->mv[ch] - mv_knee) / (range[3].top - mv_knee) * (4095 - knee);
++    }
++    return (uint32_t)CLAMP(raw + 0.5, 0, 4095) >> (3 - width);
++}
++
+ static uint64_t esp32_sens_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+     Esp32SensState *s = ESP32_SENS(opaque);
+     uint32_t r = 0;
+     //printf("esp32_sens_read 0x%lx\n",addr);
+     switch(addr) {
++    case 0x2c: /* SENS_SAR_START_FORCE_REG */
++    case 0x34: /* SENS_SAR_ATTEN1_REG */
++    case 0x38: /* SENS_SAR_ATTEN2_REG */
++        return s->use_mv ? s->regs[addr / 4] : 0;
+     case 0x54://SENS_MEAS1_START_SAR
++        if (s->use_mv) {
++            return 0x10000 + esp32_sens_raw(s, s->channel1);
++        }
+         return 0x10000+s->ADC_values[s->channel1];
+     case 0x84://SENS_SAR_TOUCH_CTRL2_REG
+ 	return (1<<10);
+     case 0x94://SENS_MEAS2_START_SAR
++        if (s->use_mv) {
++            return 0x10000 + esp32_sens_raw(s, s->channel2 + 8);
++        }
+ 	return 0x10000+s->ADC_values[s->channel2+8];
+     }
+ // 2=gpio2, 3=gpio15, 4=gpio14(13?), 5=gpio12, 7=gpio27, 8=gpio33, 9=gpio32
+@@ -74,6 +109,9 @@ static void esp32_sens_write(void *opaque, hwaddr addr, uint64_t value,
+                                  unsigned int size) {
+     int cval;
+     Esp32SensState *s = ESP32_SENS(opaque);
++    if (addr / 4 < ARRAY_SIZE(s->regs)) {
++        s->regs[addr / 4] = value;
++    }
+    // printf("esp32_sens_write 0x%lx 0x%lx\n",addr, value);
+     switch(addr) {
+     case 0x54://SENS_MEAS1_START_SAR
+@@ -110,6 +148,9 @@ static void esp32_sens_init(Object *obj)
+     memset(s->ADC_values, 0, sizeof(s->ADC_values));
+     s->channel1 = 0;
+     s->channel2 = 0;
++    s->regs[0x2c / 4] = 0xf;         /* 12 bits */
++    s->regs[0x34 / 4] = 0xffffffff;  /* largest attenuation */
++    s->regs[0x38 / 4] = 0xffffffff;
+ }
+ 
+ 
+diff --git a/hw/misc/esp32c3_saradc.c b/hw/misc/esp32c3_saradc.c
+index c2e1146..a329579 100644
+--- a/hw/misc/esp32c3_saradc.c
++++ b/hw/misc/esp32c3_saradc.c
+@@ -42,14 +42,24 @@ static uint64_t esp32c3_saradc_read(void *opaque, hwaddr addr, unsigned int size
+              break;    
+         case A_APB_SARADC_1_DATA_STATUS_REG:   
+             r= s->ADC_values[s->channel1];
++            if (s->sample) {
++                r = s->sample(s->sample_opaque, 1, s->channel1, s->atten);
++            }
+             if(DEBUG) printf("Read ADC 1 channel %i = %i\n",s->channel1, r);
+             break; 
+         case A_APB_SARADC_2_DATA_STATUS_REG:   
+             r= s->ADC_values[s->channel2];
++            if (s->sample) {
++                r = s->sample(s->sample_opaque, 2, s->channel2, s->atten);
++            }
+             if(DEBUG) printf("Read ADC 2 channel %i = %i\n",s->channel1, r);
+             break;     
+     }
+     
++    if (s->sample && addr == 0x58) { /* thermometer: about 25 degrees */
++        r = (r & ~0xffu) | 104;
++    }
++
+     if(DEBUG) printf("esp32c3_saradc_read  0x%04lx= 0x%08x\n",(unsigned long) addr,r);
+ 
+     return r;
+@@ -74,6 +84,7 @@ static void esp32c3_saradc_write(void *opaque, hwaddr addr,
+         case A_APB_SARADC_ONETIME_SAMPLE_REG:   
+             if(FIELD_EX32(value, APB_SARADC_ONETIME_SAMPLE_REG, APB_SARADC_ONETIME_START))
+             {
++               s->atten = FIELD_EX32(value, APB_SARADC_ONETIME_SAMPLE_REG, APB_SARADC_ONETIME_ATTEN);
+                if(FIELD_EX32(value, APB_SARADC_ONETIME_SAMPLE_REG, APB_SARADC1_ONETIME_SAMPLE))
+                {
+                     s->channel1 = FIELD_EX32(value, APB_SARADC_ONETIME_SAMPLE_REG, APB_SARADC_ONETIME_CHANNEL);
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 6046a59..9786777 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -230,3 +230,7 @@ system_ss.add(when: 'CONFIG_SBSA_REF', if_true: files('sbsa_ec.c'))
+ 
+ # HPPA devices
+ system_ss.add(when: 'CONFIG_LASI', if_true: files('lasi.c'))
++
++system_ss.add(when: 'CONFIG_XTENSA_ESP32', if_true: files('simcircuito_link.c'))
++system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('simcircuito_link.c', 'simcircuito_c3s3.c'))
++system_ss.add(when: 'CONFIG_RISCV_ESP32C3', if_true: files('simcircuito_link.c', 'simcircuito_c3s3.c'))
+diff --git a/hw/misc/simcircuito_c3s3.c b/hw/misc/simcircuito_c3s3.c
+new file mode 100644
+index 0000000..e70581d
+--- /dev/null
++++ b/hw/misc/simcircuito_c3s3.c
+@@ -0,0 +1,345 @@
++/*
++ * SimCircuito link: peripherals that the ESP32-C3 and the ESP32-S3 share.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include <math.h>
++#include "qemu/timer.h"
++#include "hw/irq.h"
++#include "exec/address-spaces.h"
++#include "hw/misc/simcircuito_link.h"
++
++/* ---- LEDC (PWM) ---- */
++
++#define LEDC_CHANNEL(n) ((n) * 0x14 / 4)     /* CONF0, HPOINT, DUTY, CONF1, DUTY_R */
++#define LEDC_TIMER(n) ((0xa0 + (n) * 8) / 4) /* CONF, VALUE */
++#define LEDC_INT_RAW 0xc0
++#define LEDC_INT_ST 0xc4
++#define LEDC_INT_ENA 0xc8
++#define LEDC_CONF 0xd0
++
++static uint64_t ledc_read(void *opaque, hwaddr addr, unsigned size)
++{
++    SimcircuitoLedc *s = opaque;
++
++    if (addr < 0xa0 && addr % 0x14 == 0x10) { /* DUTY_R: the duty in use */
++        return s->regs[addr / 4 - 2];
++    }
++    if (addr == LEDC_INT_ST) {
++        return s->regs[LEDC_INT_RAW / 4] & s->regs[LEDC_INT_ENA / 4];
++    }
++    return addr / 4 < ARRAY_SIZE(s->regs) ? s->regs[addr / 4] : 0;
++}
++
++static void ledc_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    SimcircuitoLedc *s = opaque;
++
++    if (addr < 0xa0 && addr % 0x14 == 0x0c) { /* CONF1: "start" clears itself */
++        value &= ~(1u << 31);
++    }
++    if (addr / 4 < ARRAY_SIZE(s->regs)) {
++        s->regs[addr / 4] = value;
++    }
++}
++
++static const MemoryRegionOps ledc_ops = {
++    .read = ledc_read,
++    .write = ledc_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++void simcircuito_ledc_init(SimcircuitoLedc *s, hwaddr base)
++{
++    memory_region_init_io(&s->iomem, NULL, &ledc_ops, s, "simcircuito.ledc", 0x100);
++    memory_region_add_subregion_overlap(get_system_memory(), base, &s->iomem, 1);
++}
++
++double simcircuito_ledc_pwm(SimcircuitoLedc *s, int channel, double *duty)
++{
++    static const double clocks[4] = { 80e6, 80e6, 17.5e6, 40e6 };
++    const uint32_t *ch = &s->regs[LEDC_CHANNEL(channel)];
++    uint32_t timer = s->regs[LEDC_TIMER(ch[0] & 3)];
++    int res = timer & 0xf;
++    double div = ((timer >> 4) & 0x3ffff) / 256.0, steps = 1 << res;
++
++    if (!(ch[0] & (1 << 2))) { /* output off: idle level */
++        *duty = (ch[0] >> 3) & 1;
++        return 0;
++    }
++    if (res == 0 || div <= 0) {
++        *duty = 0;
++        return 0;
++    }
++    *duty = (ch[2] & 0x7ffff) / 16.0 / steps;
++    return div * steps / clocks[s->regs[LEDC_CONF / 4] & 3] * 1e9;
++}
++
++/* ---- USB serial port ---- */
++
++#define USB_EP1 0x00
++#define USB_EP1_CONF 0x04
++#define USB_INT_RAW 0x08
++#define USB_INT_ST 0x0c
++#define USB_INT_ENA 0x10
++#define USB_INT_CLR 0x14
++#define USB_SOF (1 << 1)      /* the computer is there: comes every millisecond */
++#define USB_IN_EMPTY (1 << 3) /* what was written has been taken */
++#define USB_TOKEN (1 << 8)    /* a program on the computer is reading the port */
++#define USB_POLL_NS 5000000
++
++static void usb_update(SimcircuitoUsb *s)
++{
++    qemu_set_irq(s->irq, (s->raw & s->enable & ~USB_SOF) != 0);
++}
++
++static void usb_poll(void *opaque)
++{
++    SimcircuitoUsb *s = opaque;
++
++    if (s->enable & USB_TOKEN) {
++        s->raw |= USB_TOKEN;
++        usb_update(s);
++        timer_mod_ns(s->poll, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + USB_POLL_NS);
++    }
++}
++
++static uint64_t usb_read(void *opaque, hwaddr addr, unsigned size)
++{
++    SimcircuitoUsb *s = opaque;
++
++    switch (addr) {
++    case USB_EP1_CONF:
++        return 1 << 1; /* room to write, nothing to read */
++    case USB_INT_RAW:
++        return s->raw | USB_SOF;
++    case USB_INT_ST:
++        return s->raw & s->enable;
++    case USB_INT_ENA:
++        return s->enable;
++    }
++    return 0;
++}
++
++static void usb_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    SimcircuitoUsb *s = opaque;
++
++    switch (addr) {
++    case USB_EP1:
++        /* The boot messages also go to the serial port: only pass on what
++         * the program sends, which works with interrupts. */
++        if (s->enable) {
++            simcircuito_link_sent(0, value);
++        }
++        break;
++    case USB_EP1_CONF:
++        if (value & 1) {
++            s->raw |= USB_IN_EMPTY;
++        }
++        break;
++    case USB_INT_ENA:
++        s->enable = value;
++        if ((value & USB_TOKEN) && !timer_pending(s->poll)) {
++            timer_mod_ns(s->poll, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + USB_POLL_NS);
++        }
++        break;
++    case USB_INT_CLR:
++        s->raw &= ~value;
++        break;
++    }
++    usb_update(s);
++}
++
++static const MemoryRegionOps usb_ops = {
++    .read = usb_read,
++    .write = usb_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++};
++
++void simcircuito_usb_init(SimcircuitoUsb *s, hwaddr base, qemu_irq irq)
++{
++    s->irq = irq;
++    s->raw = USB_IN_EMPTY;
++    s->poll = timer_new_ns(QEMU_CLOCK_VIRTUAL, usb_poll, s);
++    memory_region_init_io(&s->iomem, NULL, &usb_ops, s, "simcircuito.usb", 0x84);
++    memory_region_add_subregion_overlap(get_system_memory(), base, &s->iomem, 1);
++}
++
++/* ---- RMT ---- */
++
++#define RMT_START (1 << 0)
++#define RMT_RESET (1 << 1)
++#define RMT_LOOP (1 << 3)
++#define RMT_WRAP (1 << 4)
++#define RMT_STOP (1 << 7)
++#define RMT_DONE(ch) (1 << (ch))
++#define RMT_THRES(ch) (1 << ((ch) + 8))
++
++static void rmt_update(SimcircuitoRmt *s)
++{
++    qemu_set_irq(s->irq, (s->regs[s->raw / 4] & s->regs[s->raw / 4 + 2]) != 0);
++}
++
++static double rmt_tick_ns(SimcircuitoRmt *s, int n)
++{
++    static const double clocks[4] = { 80e6, 80e6, 17.5e6, 40e6 };
++    uint32_t sys = s->regs[s->sys_conf / 4], conf = s->regs[s->conf0 / 4 + n];
++    uint32_t a = (sys >> 12) & 0x3f, b = (sys >> 18) & 0x3f, div = (conf >> 8) & 0xff;
++    double group = ((sys >> 4) & 0xff) + 1 + (a ? (double)b / a : 0);
++
++    return group * (div ? div : 256) / clocks[(sys >> 24) & 3] * 1e9;
++}
++
++/* An addressable LED reads a long pulse as 1 and a short one as 0, and takes
++ * the first 24 bits: green, red, blue. */
++static void rmt_led_bit(SimcircuitoRmtChannel *c, uint32_t symbol)
++{
++    if ((symbol & 0x8000) && !(symbol & 0x80000000) && c->count < 24) {
++        c->bits = c->bits << 1 | ((symbol & 0x7fff) > ((symbol >> 16) & 0x7fff));
++        c->count++;
++    }
++}
++
++/* Sends up to the next event (as many symbols as the limit, or the end). */
++static void rmt_send(SimcircuitoRmtChannel *c)
++{
++    SimcircuitoRmt *s = c->rmt;
++    uint32_t conf = s->regs[s->conf0 / 4 + c->n];
++    int size = MAX(1, MIN((conf >> 16) & 0xf, s->blocks - c->n)) * SIMCIRCUITO_RMT_BLOCK;
++    int limit = s->regs[s->tx_lim / 4 + c->n] & 0x1ff;
++    double ticks = 0;
++
++    c->last = false;
++    for (int i = 0; i < (limit ? limit : size); i++) {
++        if (c->pos >= size) {
++            c->pos = 0;
++            c->last = !(conf & RMT_WRAP);
++        }
++        uint32_t symbol = c->last ? 0 : s->mem[c->n * SIMCIRCUITO_RMT_BLOCK + c->pos];
++        uint32_t first = symbol & 0x7fff, second = (symbol >> 16) & 0x7fff;
++        ticks += first + (first ? second : 0);
++        if (!first || !second) {
++            c->last = true;
++            break;
++        }
++        rmt_led_bit(c, symbol);
++        c->pos++;
++    }
++    timer_mod_ns(c->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
++                           MAX(1000, (int64_t)(ticks * rmt_tick_ns(s, c->n))));
++}
++
++static void rmt_event(void *opaque)
++{
++    SimcircuitoRmtChannel *c = opaque;
++    SimcircuitoRmt *s = c->rmt;
++
++    if (c->last && c->count == 24) {
++        simcircuito_link_colour(s->sig + c->n, (c->bits & 0xff) | (c->bits >> 8 & 0xff) << 16 | (c->bits >> 16 & 0xff) << 8);
++    }
++    if (c->last) {
++        c->count = 0;
++        c->pos = 0;
++    }
++    if (c->last && !(s->regs[s->conf0 / 4 + c->n] & RMT_LOOP)) {
++        c->running = false;
++        s->regs[s->raw / 4] |= RMT_DONE(c->n);
++    } else {
++        if (!c->last) {
++            s->regs[s->raw / 4] |= RMT_THRES(c->n);
++        }
++        rmt_send(c);
++    }
++    rmt_update(s);
++}
++
++static uint64_t rmt_read(void *opaque, hwaddr addr, unsigned size)
++{
++    SimcircuitoRmt *s = opaque;
++
++    if (addr >= (hwaddr)s->mem_at) {
++        return s->mem[(addr - (hwaddr)s->mem_at) / 4];
++    }
++    if (addr == s->raw + 4) {
++        return s->regs[s->raw / 4] & s->regs[s->raw / 4 + 2];
++    }
++    return addr / 4 < ARRAY_SIZE(s->regs) ? s->regs[addr / 4] : 0;
++}
++
++static void rmt_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    SimcircuitoRmt *s = opaque;
++    int n = ((int)addr - s->conf0) / 4;
++
++    if (addr >= (hwaddr)s->mem_at) {
++        s->mem[(addr - (hwaddr)s->mem_at) / 4] = value;
++    } else if (addr == s->raw + 12) { /* clear */
++        s->regs[s->raw / 4] &= ~value;
++        rmt_update(s);
++    } else if (addr / 4 < ARRAY_SIZE(s->regs)) {
++        s->regs[addr / 4] = value;
++        if (addr >= s->conf0 && n < s->channels) {
++            SimcircuitoRmtChannel *c = &s->ch[n];
++            s->regs[addr / 4] &= ~(RMT_START | RMT_RESET | RMT_STOP);
++            if (value & RMT_RESET) {
++                c->pos = 0;
++            }
++            if (value & RMT_STOP) {
++                c->running = false;
++                timer_del(c->timer);
++            }
++            if ((value & RMT_START) && !c->running) {
++                c->running = true;
++                c->count = 0;
++                rmt_send(c);
++            }
++        } else if (addr == s->raw + 8) {
++            rmt_update(s);
++        }
++    }
++}
++
++static const MemoryRegionOps rmt_ops = {
++    .read = rmt_read,
++    .write = rmt_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++void simcircuito_rmt_init(SimcircuitoRmt *s, hwaddr base, qemu_irq irq)
++{
++    s->irq = irq;
++    for (int i = 0; i < s->channels; i++) {
++        s->ch[i].rmt = s;
++        s->ch[i].n = i;
++        s->ch[i].timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, rmt_event, &s->ch[i]);
++    }
++    memory_region_init_io(&s->iomem, NULL, &rmt_ops, s, "simcircuito.rmt",
++                          (hwaddr)s->mem_at + s->blocks * SIMCIRCUITO_RMT_BLOCK * 4);
++    memory_region_add_subregion_overlap(get_system_memory(), base, &s->iomem, 1);
++}
++
++/* ---- ADC ---- */
++
++uint32_t simcircuito_adc_raw(const uint16_t *curve, int points, int mv)
++{
++    double step = 4095.0 / (points - 1);
++
++    if (mv <= curve[0]) {
++        return 0;
++    }
++    for (int i = 1; i < points; i++) {
++        if (mv < curve[i]) {
++            return lrint(step * (i - 1 + (double)(mv - curve[i - 1]) / (curve[i] - curve[i - 1])));
++        }
++    }
++    return 4095;
++}
+diff --git a/hw/misc/simcircuito_link.c b/hw/misc/simcircuito_link.c
+new file mode 100644
+index 0000000..8a66441
+--- /dev/null
++++ b/hw/misc/simcircuito_link.c
+@@ -0,0 +1,663 @@
++/*
++ * SimCircuito link: runs a chip in lock step with a circuit simulator.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ *
++ * The other program starts QEMU with one end of a stream socket and
++ *   -M <machine>,simcircuito-fd=N -icount shift=3,align=off,sleep=off
++ *
++ * The protocol is lines of text (docs/esp32-qemu.md in SimCircuito).
++ * To QEMU:
++ *   adc <gpio> <millivolts>     voltage on an analog input
++ *   uart <n> <hex bytes>        bytes that arrive on the serial port n
++ *   watch <mask>                outputs (hex, bit n = GPIOn) whose every
++ *                               change is wanted, with "pin"
++ *   i2c clear                   forgets the I2C devices
++ *   i2c <sda> <scl> <address> <answer>   one more device on those two pins:
++ *                               7-bit address and the byte it answers, in hex
++ *   read clear                  forgets the devices below
++ *   read <rw> <enable>          a device that answers when these two watched
++ *                               outputs are both high: see "ask"
++ *   run <ns> <inputs>           input levels (hex, bit n = GPIOn), then run
++ * From QEMU, at the start and after each run:
++ *   uart <n> <hex bytes>        what the program sent
++ *   level <gpio> <ppm>          average level of an output that moved
++ *                               inside the step (PWM) or is analog (DAC)
++ *   edge <gpio> <ns>            an output took its level this long after the
++ *                               start of the step
++ *   radio                       the program needs a radio that is not there
++ *   pin <gpio> <0 or 1> <ns>    a watched output changed (all of them, in
++ *                               order), this long after the start of the step
++ *   ask                         in the middle of a run: the program is reading
++ *                               a device. QEMU waits for "in <inputs>"
++ *   i2c <device> <s or c> <hex bytes>   what a device got: from the start of a
++ *                               message, or its continuation
++ *   nack <sda> <scl> <address>  nobody answered at this address
++ *   rgb <gpio> <rrggbb>        colour sent to an addressable LED
++ *   pins <ns> <outputs> <high> <pull-ups> <pull-downs>   ends the answer
++ *
++ * The virtual clock only advances inside "run": a virtual timer fires at the
++ * exact end of the step and its callback blocks until the next command.
++ */
++
++#include "qemu/osdep.h"
++#include <math.h>
++#include "qemu/timer.h"
++#include "qemu/processor.h"
++#include <sys/socket.h>
++#include "qemu/error-report.h"
++#include "qemu/cutils.h"
++#include "hw/irq.h"
++#include "hw/sysbus.h"
++#include "qapi/visitor.h"
++#include "exec/address-spaces.h"
++#include "hw/i2c/i2c.h"
++#include "hw/misc/simcircuito_link.h"
++
++#define MAX_DEVICES 32
++
++#define SPIN_NS 200000 /* how long to wait awake for the next command */
++
++typedef struct Device { /* on an I2C bus of the circuit */
++    int sda, scl;
++    uint8_t address, answer;
++} Device;
++
++/* A device that is read faster than the step: with both pins high it answers. */
++typedef struct Read {
++    int rw, enable;
++    bool active;
++} Read;
++
++typedef struct Link {
++    SimcircuitoChip chip;
++    int fd;
++    QEMUTimer *timer;
++    int64_t t0;       /* virtual time of the first step */
++    int64_t step_start, step_end;
++
++    uint8_t in[4096];
++    size_t in_pos, in_len;
++    bool spin; /* wait awake first (there are processors to spare) */
++    GString *out;
++
++    /* time each plain output was high inside this step */
++    bool high[SIMCIRCUITO_MAX_PINS];
++    int64_t since[SIMCIRCUITO_MAX_PINS], high_ns[SIMCIRCUITO_MAX_PINS];
++    int edges[SIMCIRCUITO_MAX_PINS];
++
++    GByteArray *tx[SIMCIRCUITO_MAX_UARTS];
++    GByteArray *rx[SIMCIRCUITO_MAX_UARTS];
++    uint64_t inputs;
++
++    uint64_t watch;
++    Read reads[MAX_DEVICES];
++    int n_reads;
++    Device devices[MAX_DEVICES];
++    int n_devices;
++    int i2c_to;          /* device of the message being sent, or -1 */
++    bool i2c_start;      /* its bytes below are the first ones */
++    GByteArray *i2c_tx;
++} Link;
++
++static Link *link_state;
++
++extern void (*picsimlab_uart_tx_event)(const uint8_t id, const uint8_t value);
++void uart_receive(void *opaque, const uint8_t *buf, int size);
++int uart_can_receive(void *opaque);
++
++static int64_t now_ns(void)
++{
++    return qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++}
++
++/* The other side closed the socket: nothing left to do here. */
++static void G_NORETURN bye(void)
++{
++    _exit(0);
++}
++
++static void send_all(Link *l)
++{
++    if (qemu_write_full(l->fd, l->out->str, l->out->len) != l->out->len) {
++        bye();
++    }
++    g_string_truncate(l->out, 0);
++}
++
++/*
++ * The next command usually comes within microseconds, and waking up a
++ * sleeping thread costs more than the step itself: look for it for a
++ * moment before sleeping.
++ */
++static ssize_t read_soon(Link *l)
++{
++    if (l->spin) {
++        int64_t end = get_clock() + SPIN_NS;
++        do {
++            ssize_t n = recv(l->fd, l->in, sizeof(l->in), MSG_DONTWAIT);
++            if (n >= 0 || (errno != EAGAIN && errno != EINTR)) {
++                return n;
++            }
++            for (int i = 0; i < 20; i++) {
++                cpu_relax();
++            }
++        } while (get_clock() < end);
++    }
++    return RETRY_ON_EINTR(read(l->fd, l->in, sizeof(l->in)));
++}
++
++static void read_line(Link *l, GString *line)
++{
++    g_string_truncate(line, 0);
++    for (;;) {
++        while (l->in_pos < l->in_len) {
++            char c = l->in[l->in_pos++];
++            if (c == '\n') {
++                return;
++            }
++            g_string_append_c(line, c);
++        }
++        ssize_t n = read_soon(l);
++        if (n <= 0) {
++            bye();
++        }
++        l->in_pos = 0;
++        l->in_len = n;
++    }
++}
++
++/* ---- I2C ----
++ *
++ * One of these sits on the bus of each controller of the chip and answers
++ * for all the devices of the circuit. The GPIO matrix says which two pins
++ * the program gave to the controller.
++ */
++
++#define TYPE_SIMCIRCUITO_I2C "simcircuito-i2c"
++OBJECT_DECLARE_SIMPLE_TYPE(SimcircuitoI2c, SIMCIRCUITO_I2C)
++
++struct SimcircuitoI2c {
++    I2CSlave parent;
++    int bus;    /* number of the controller */
++    int device; /* that is being talked to */
++};
++
++static int pin_of(Link *l, int sig)
++{
++    for (int n = 0; n < l->chip.outputs; n++) {
++        if ((l->chip.gpio->gpio_out_sel[n] & l->chip.sig_mask) == sig) {
++            return n;
++        }
++    }
++    return -1;
++}
++
++static void i2c_flush(Link *l)
++{
++    if (l->i2c_to >= 0 && (l->i2c_start || l->i2c_tx->len)) {
++        g_string_append_printf(l->out, "i2c %d %c ", l->i2c_to, l->i2c_start ? 's' : 'c');
++        for (guint i = 0; i < l->i2c_tx->len; i++) {
++            g_string_append_printf(l->out, "%02x", l->i2c_tx->data[i]);
++        }
++        g_string_append_c(l->out, '\n');
++    }
++    l->i2c_start = false;
++    g_byte_array_set_size(l->i2c_tx, 0);
++}
++
++static bool i2c_match(I2CSlave *slave, uint8_t address, bool broadcast, I2CNodeList *found)
++{
++    SimcircuitoI2c *s = SIMCIRCUITO_I2C(slave);
++    Link *l = link_state;
++    int scl = pin_of(l, l->chip.sig_scl[s->bus]), sda = pin_of(l, l->chip.sig_scl[s->bus] + 1);
++
++    if (sda < 0 || scl < 0) {
++        return false;
++    }
++    for (int i = 0; i < l->n_devices; i++) {
++        const Device *d = &l->devices[i];
++        if (d->sda == sda && d->scl == scl && d->address == address) {
++            I2CNode *node = g_new0(I2CNode, 1);
++            node->elt = slave;
++            QLIST_INSERT_HEAD(found, node, next);
++            s->device = i;
++            return true;
++        }
++    }
++    g_string_append_printf(l->out, "nack %d %d %x\n", sda, scl, address);
++    return false;
++}
++
++static int i2c_event(I2CSlave *slave, enum i2c_event event)
++{
++    Link *l = link_state;
++
++    if (event == I2C_START_SEND) {
++        i2c_flush(l);
++        l->i2c_to = SIMCIRCUITO_I2C(slave)->device;
++        l->i2c_start = true;
++    } else if (event == I2C_FINISH) {
++        i2c_flush(l);
++        l->i2c_to = -1;
++    }
++    return 0;
++}
++
++static int i2c_tx(I2CSlave *slave, uint8_t byte)
++{
++    Link *l = link_state;
++    int device = SIMCIRCUITO_I2C(slave)->device;
++
++    if (l->i2c_to != device) { /* the other controller sent something meanwhile */
++        i2c_flush(l);
++        l->i2c_to = device;
++    }
++    g_byte_array_append(l->i2c_tx, &byte, 1);
++    return 0;
++}
++
++static uint8_t i2c_rx(I2CSlave *slave)
++{
++    int device = SIMCIRCUITO_I2C(slave)->device;
++    return device < link_state->n_devices ? link_state->devices[device].answer : 0xff;
++}
++
++static void i2c_class_init(ObjectClass *klass, void *data)
++{
++    I2CSlaveClass *k = I2C_SLAVE_CLASS(klass);
++
++    k->match_and_add = i2c_match;
++    k->event = i2c_event;
++    k->send = i2c_tx;
++    k->recv = i2c_rx;
++}
++
++static const TypeInfo i2c_info = {
++    .name = TYPE_SIMCIRCUITO_I2C,
++    .parent = TYPE_I2C_SLAVE,
++    .instance_size = sizeof(SimcircuitoI2c),
++    .class_init = i2c_class_init,
++};
++
++static void i2c_register(void)
++{
++    type_register_static(&i2c_info);
++}
++
++type_init(i2c_register)
++
++/* ---- outputs ---- */
++
++static void set_inputs(Link *l, uint64_t inputs);
++
++/*
++ * The program is about to read a device: its levels are needed before the
++ * next instruction, so the other program is asked for them right here.
++ */
++static void ask_inputs(Link *l)
++{
++    g_autoptr(GString) line = g_string_new(NULL);
++    uint64_t inputs;
++
++    g_string_append(l->out, "ask\n");
++    send_all(l);
++    read_line(l, line);
++    if (sscanf(line->str, "in %" SCNx64, &inputs) != 1) {
++        error_report("simcircuito: expected the inputs, got '%s'", line->str);
++        exit(1);
++    }
++    set_inputs(l, inputs);
++}
++
++static void on_output(void *opaque, int n, int level)
++{
++    Link *l = opaque;
++    int64_t t = now_ns();
++
++    if (l->high[n] == !!level) {
++        return;
++    }
++    if (l->high[n]) {
++        l->high_ns[n] += t - l->since[n];
++    }
++    if ((l->watch >> n) & 1) {
++        g_string_append_printf(l->out, "pin %d %d %" PRId64 "\n", n, !!level, t - l->step_start);
++    }
++    l->high[n] = level;
++    l->since[n] = t;
++    l->edges[n]++;
++    for (int i = 0; i < l->n_reads; i++) {
++        Read *r = &l->reads[i];
++        bool now = l->high[r->rw] && l->high[r->enable];
++        if (now && !r->active) {
++            r->active = true;
++            ask_inputs(l);
++        }
++        r->active = now;
++    }
++}
++
++/*
++ * Average level of a PWM output between two instants. When it moves only
++ * once in between, `edge` is the instant and `after` the level it takes (a
++ * servo needs its pulse much finer than the step); if not, `edge` is -1.
++ */
++static double pwm_average(int64_t from, int64_t to, double period, double duty, double *edge, int *after)
++{
++    double on = CLAMP(duty, 0.0, 1.0) * period;
++    double p0 = floor(from / period), p1 = floor(to / period);
++    double t0 = from - p0 * period, t1 = to - p1 * period; /* since the last rise */
++    double high = (p1 - p0) * on + MIN(t1, on) - MIN(t0, on);
++
++    *edge = -1;
++    if (duty > 0 && duty < 1) {
++        if (p1 == p0 && t0 < on && t1 >= on) {
++            *edge = p0 * period + on;
++            *after = 0;
++        } else if (p1 == p0 + 1 && t0 >= on && t1 < on) {
++            *edge = p1 * period;
++            *after = 1;
++        }
++    }
++    return CLAMP(high / (to - from), 0.0, 1.0);
++}
++
++static void append_hex(GString *out, int n, GByteArray *b)
++{
++    g_string_append_printf(out, "uart %d ", n);
++    for (guint i = 0; i < b->len; i++) {
++        g_string_append_printf(out, "%02x", b->data[i]);
++    }
++    g_string_append_c(out, '\n');
++    g_byte_array_set_size(b, 0);
++}
++
++static void report(Link *l)
++{
++    const SimcircuitoChip *c = &l->chip;
++    Esp32GpioState *g = c->gpio;
++    int64_t t = now_ns(), from = l->step_start;
++    uint64_t all = (1ULL << c->pins) - 1;
++    uint64_t enable = (g->gpio_enable | ((uint64_t)g->gpio_enable1 << 32)) & all;
++    uint64_t value = g->gpio_out | ((uint64_t)g->gpio_out1 << 32);
++    uint64_t out = 0, high = 0, up = 0, down = 0;
++
++    i2c_flush(l);
++    for (int i = 0; i < c->uarts; i++) {
++        if (l->tx[i]->len) {
++            append_hex(l->out, i, l->tx[i]);
++        }
++    }
++
++    for (int n = 0; n < c->pins; n++) {
++        uint32_t pad = c->pad(c->opaque, n);
++        up |= (uint64_t)((pad >> 8) & 1) << n;
++        down |= (uint64_t)((pad >> 7) & 1) << n;
++    }
++    if (c->pulls) {
++        c->pulls(c->opaque, &up, &down);
++    }
++
++    for (int n = 0; n < c->outputs; n++) {
++        uint64_t bit = 1ULL << n;
++        uint32_t sel = g->gpio_out_sel[n];
++        int sig = sel & c->sig_mask, func = (c->pad(c->opaque, n) >> 12) & 7;
++        bool on = enable & bit, partial = false;
++        double level = 0; /* a peripheral that is not reported yet */
++        double edge = -1;
++
++        if (c->dac && c->dac(c->opaque, n, &level)) {
++            out |= bit;
++            if (level >= 0.5) {
++                high |= bit;
++            }
++            g_string_append_printf(l->out, "level %d %d\n", n, (int)(level * 1e6 + 0.5));
++            continue;
++        }
++        if (func != c->pad_gpio) {
++            /* A function wired straight to the pad. The only one reported is
++             * the serial output of the boot messages (idle: high). */
++            if (n == c->console && func == 0) {
++                out |= bit;
++                high |= bit;
++            }
++            continue;
++        }
++        if (sig >= c->sig_ledc_first && sig <= c->sig_ledc_last) {
++            double period = c->pwm(c->opaque, sig - c->sig_ledc_first, &level);
++            if (period > 0) {
++                int after = 0;
++                level = t > from ? pwm_average(from, t, period, level, &edge, &after) : 0;
++                if (edge >= 0) {
++                    level = after;
++                }
++            }
++            partial = level > 0 && level < 1;
++        } else if (sig == c->sig_gpio) {
++            level = value & bit ? 1 : 0;
++            if (l->edges[n] > 1 && t > from) {
++                int64_t ns = l->high_ns[n] + (l->high[n] ? t - l->since[n] : 0);
++                level = CLAMP((double)ns / (t - from), 0.0, 1.0);
++                partial = true;
++            } else if (l->edges[n] == 1) {
++                edge = l->since[n];
++            }
++        } else {
++            for (int i = 0; i < c->uarts; i++) {
++                if (sig == c->sig_uart[i]) {
++                    level = 1;
++                }
++            }
++            for (int i = 0; i < c->i2cs; i++) {
++                if (sig == c->sig_scl[i] || sig == c->sig_scl[i] + 1) {
++                    level = 1; /* free wires: the messages go by "i2c" */
++                }
++            }
++        }
++        if (sel & c->sig_invert) {
++            level = 1 - level;
++        }
++        if (g->gpio_pin[n] & (1 << 2)) { /* open drain: only pulls low */
++            if (level >= 0.5) {
++                continue;
++            }
++            level = 0;
++            partial = false;
++        }
++        if (!on) {
++            continue;
++        }
++        out |= bit;
++        if (level >= 0.5) {
++            high |= bit;
++        }
++        if (partial) {
++            g_string_append_printf(l->out, "level %d %d\n", n, (int)(level * 1e6 + 0.5));
++        } else if (edge > from && edge < t) {
++            g_string_append_printf(l->out, "edge %d %d\n", n, (int)(edge - from));
++        }
++    }
++
++    for (int n = 0; n < c->outputs; n++) {
++        l->high_ns[n] = 0;
++        l->since[n] = t;
++        l->edges[n] = 0;
++    }
++    g_string_append_printf(l->out, "pins %" PRId64 " %" PRIx64 " %" PRIx64 " %" PRIx64 " %" PRIx64 "\n",
++                           t - l->t0, out, high, up, down);
++    send_all(l);
++}
++
++/* ---- inputs ---- */
++
++static void set_inputs(Link *l, uint64_t inputs)
++{
++    Esp32GpioState *g = l->chip.gpio;
++
++    for (int n = 0; n < l->chip.pins; n++) {
++        bool level = (inputs >> n) & 1;
++        int type = (g->gpio_pin[n] >> 7) & 7;
++        bool now = n < 32 ? (g->gpio_in >> n) & 1 : (g->gpio_in1 >> (n - 32)) & 1;
++        /* level interrupts (types 4 and 5) stay active while the level holds */
++        if (level != now || type == 4 || type == 5) {
++            qemu_set_irq(qdev_get_gpio_in_named(DEVICE(g), ESP32_GPIOS_IN, n), level);
++        }
++    }
++    l->inputs = inputs;
++}
++
++static void feed_uarts(Link *l)
++{
++    for (int i = 0; i < l->chip.uarts; i++) {
++        int room = l->rx[i]->len ? uart_can_receive(l->chip.uart[i]) : 0;
++        if (room > 0) {
++            int n = MIN(room, l->rx[i]->len);
++            uart_receive(l->chip.uart[i], l->rx[i]->data, n);
++            g_byte_array_remove_range(l->rx[i], 0, n);
++        }
++    }
++}
++
++void simcircuito_link_sent(int n, uint8_t value)
++{
++    if (link_state && n < link_state->chip.uarts) {
++        g_byte_array_append(link_state->tx[n], &value, 1);
++    }
++}
++
++void simcircuito_link_radio(void)
++{
++    if (link_state) {
++        g_string_append(link_state->out, "radio\n");
++    }
++}
++
++void simcircuito_link_colour(int sig, uint32_t rgb)
++{
++    Link *l = link_state;
++
++    for (int n = 0; l && n < l->chip.outputs; n++) {
++        if ((l->chip.gpio->gpio_out_sel[n] & l->chip.sig_mask) == sig) {
++            g_string_append_printf(l->out, "rgb %d %06x\n", n, rgb);
++        }
++    }
++}
++
++static void uart_tx(const uint8_t id, const uint8_t value)
++{
++    simcircuito_link_sent(id, value);
++}
++
++/* Reads commands until a "run"; returns the length of the step. */
++static int64_t commands(Link *l)
++{
++    g_autoptr(GString) line = g_string_new(NULL);
++
++    for (;;) {
++        int n, mv, scl, pos = 0;
++        unsigned address, answer;
++        int64_t ns;
++        uint64_t inputs;
++
++        read_line(l, line);
++        if (sscanf(line->str, "run %" SCNd64 " %" SCNx64, &ns, &inputs) == 2 && ns > 0) {
++            set_inputs(l, inputs);
++            feed_uarts(l);
++            return ns;
++        } else if (sscanf(line->str, "adc %d %d", &n, &mv) == 2) {
++            l->chip.set_adc(l->chip.opaque, n, mv);
++        } else if (sscanf(line->str, "uart %d %n", &n, &pos) == 1 && pos > 0 &&
++                   n >= 0 && n < l->chip.uarts) {
++            unsigned b;
++            for (const char *p = line->str + pos; sscanf(p, "%2x", &b) == 1; p += 2) {
++                uint8_t byte = b;
++                g_byte_array_append(l->rx[n], &byte, 1);
++                if (!p[1]) {
++                    break;
++                }
++            }
++        } else if (sscanf(line->str, "watch %" SCNx64, &inputs) == 1) {
++            l->watch = inputs;
++        } else if (!strcmp(line->str, "read clear")) {
++            l->n_reads = 0;
++        } else if (sscanf(line->str, "read %d %d", &n, &mv) == 2 && l->n_reads < MAX_DEVICES &&
++                   n >= 0 && n < l->chip.outputs && mv >= 0 && mv < l->chip.outputs) {
++            l->reads[l->n_reads++] = (Read) { n, mv, false };
++        } else if (!strcmp(line->str, "i2c clear")) {
++            i2c_flush(l);
++            l->i2c_to = -1;
++            l->n_devices = 0;
++        } else if (sscanf(line->str, "i2c %d %d %x %x", &n, &scl, &address, &answer) == 4 && l->n_devices < MAX_DEVICES) {
++            l->devices[l->n_devices++] = (Device) { n, scl, address, answer };
++        } else {
++            error_report("simcircuito: unknown command '%s'", line->str);
++            exit(1);
++        }
++    }
++}
++
++static void step_done(void *opaque)
++{
++    Link *l = opaque;
++
++    report(l);
++    l->step_start = l->step_end;
++    l->step_end += commands(l);
++    timer_mod_ns(l->timer, l->step_end);
++}
++
++void simcircuito_link_start(const SimcircuitoChip *chip, int fd)
++{
++    Link *l = g_new0(Link, 1);
++
++    link_state = l;
++    l->chip = *chip;
++    l->fd = fd;
++    l->spin = sysconf(_SC_NPROCESSORS_ONLN) > 2;
++    l->out = g_string_new(NULL);
++    g_string_printf(l->out, "simcircuito 3 %s\n", chip->name);
++    for (int i = 0; i < chip->uarts; i++) {
++        l->tx[i] = g_byte_array_new();
++        l->rx[i] = g_byte_array_new();
++    }
++    picsimlab_uart_tx_event = uart_tx;
++    l->i2c_tx = g_byte_array_new();
++    l->i2c_to = -1;
++    for (int i = 0; i < chip->i2cs; i++) {
++        I2CBus *bus = I2C_BUS(qdev_get_child_bus(DEVICE(chip->i2c[i]), "i2c"));
++        SIMCIRCUITO_I2C(i2c_slave_create_simple(bus, TYPE_SIMCIRCUITO_I2C, 0))->bus = i;
++    }
++
++    qemu_irq *irqs = qemu_allocate_irqs(on_output, l, chip->outputs);
++    for (int n = 0; n < chip->outputs; n++) {
++        qdev_connect_gpio_out_named(DEVICE(chip->gpio), ESP32_GPIOS, n, irqs[n]);
++    }
++
++    l->t0 = l->step_start = l->step_end = now_ns();
++    l->timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, step_done, l);
++    timer_mod_ns(l->timer, l->step_end);
++}
++
++/* ---- machine property ---- */
++
++static void get_fd(Object *obj, Visitor *v, const char *name, void *opaque, Error **errp)
++{
++    visit_type_int32(v, name, (int32_t *)((char *)obj + (uintptr_t)opaque), errp);
++}
++
++static void set_fd(Object *obj, Visitor *v, const char *name, void *opaque, Error **errp)
++{
++    visit_type_int32(v, name, (int32_t *)((char *)obj + (uintptr_t)opaque), errp);
++}
++
++void simcircuito_add_property(ObjectClass *oc, size_t offset)
++{
++    object_class_property_add(oc, "simcircuito-fd", "int32", get_fd, set_fd, NULL, (void *)offset);
++    object_class_property_set_description(oc, "simcircuito-fd",
++                                          "Socket to run in lock step with SimCircuito");
++}
+diff --git a/hw/nvram/esp32_efuse.c b/hw/nvram/esp32_efuse.c
+index 2a1241f..1862913 100644
+--- a/hw/nvram/esp32_efuse.c
++++ b/hw/nvram/esp32_efuse.c
+@@ -165,6 +165,9 @@ static void esp32_efuse_read_op(Esp32EfuseState *s)
+      if((!s->efuse_rd.blk0[1])&&(!s->efuse_rd.blk0[2])){
+         s->efuse_rd.blk0[1] = 0x00c40a24;
+         s->efuse_rd.blk0[2] = 0xfe1001;
++        /* ADC_VREF: 1100 mV, calibrated (sign bit set, offset 0). Without it
++         * the firmware refuses to convert ADC readings to millivolts. */
++        s->efuse_rd.blk0[4] |= 0x10 << 8;
+     }
+ 
+     memset(&s->efuse_rd_dis, 0, sizeof(s->efuse_rd_dis));
+@@ -223,7 +226,9 @@ static void esp32_efuse_update_irq(Esp32EfuseState *s)
+ static void esp32_efuse_op_timer_start(Esp32EfuseState *s)
+ {
+     uint64_t ns_now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+-    uint64_t interval_ns = 100000000; /* 10 ms, make this depend on EFUSE_CLK register */
++    /* Reading takes microseconds, programming about 10 ms. The firmware polls
++     * for the end, so a long read would only slow the boot down. */
++    uint64_t interval_ns = s->cmd_reg == EFUSE_PGM ? 10000000 : 10000;
+     timer_mod_anticipate_ns(&s->op_timer, ns_now + interval_ns);
+ }
+ 
+diff --git a/hw/nvram/esp32s3_efuse.c b/hw/nvram/esp32s3_efuse.c
+index df6c0c8..d282512 100644
+--- a/hw/nvram/esp32s3_efuse.c
++++ b/hw/nvram/esp32s3_efuse.c
+@@ -12,11 +12,42 @@
+ #include "hw/nvram/esp32s3_efuse.h"
+ 
+ 
++/* Writes a field of a block; the fields are listed in esp_efuse_table.csv. */
++static void put(uint32_t *block, int bit, int bits, uint32_t value)
++{
++    for (int i = 0; i < bits; i++) {
++        block[(bit + i) / 32] = deposit32(block[(bit + i) / 32], (bit + i) % 32, 1, value >> i);
++    }
++}
++
+ static void esp32s3_efuse_realize(DeviceState *dev, Error **errp)
+ {
+     ESP32S3EfuseClass* esp32s3_class = ESP32S3_EFUSE_GET_CLASS(dev);
+ 
+     esp32s3_class->parent_realize(dev, errp);
++
++    /* No file with the efuses: a chip v0.2 with a MAC address and calibrated
++     * converters. Without the calibration the firmware refuses to turn ADC
++     * readings into millivolts; simcircuito_esp32s3.c follows these values. */
++    ESPEfuseState *s = ESP_EFUSE(dev);
++    if (s->blk == NULL) {
++        static const uint8_t mac[6] = { 0x01, 0x10, 0xfe, 0x24, 0x0a, 0xc4 };
++        uint32_t *sys = &s->efuses.blocks.rd_mac_spi_sys_0, *part1 = &s->efuses.blocks.rd_sys_part1_data0;
++
++        memcpy(sys, mac, sizeof(mac));
++        put(sys, 114, 3, 2);    /* wafer version, minor */
++        put(sys, 120, 3, 3);    /* version of this block */
++        put(sys, 186, 6, 15);   /* ADC2, reading of 850 mV: 11 dB */
++        put(part1, 128, 2, 1);  /* converters calibrated */
++        put(part1, 201, 8, 75); /* ADC1, reading of 850 mV: 0 dB, */
++        put(part1, 209, 8, 110); /* 2.5 dB, */
++        put(part1, 217, 8, 102); /* 6 dB */
++        put(part1, 225, 8, 130); /* and 11 dB */
++        put(part1, 233, 8, 40); /* the same for ADC2 */
++        put(part1, 241, 7, 10);
++        put(part1, 248, 7, 20);
++        memcpy(s->mirror, &s->efuses.blocks, sizeof(ESPEfuseBlocks));
++    }
+ }
+ 
+ 
+diff --git a/hw/riscv/esp32c3_picsimlab.c b/hw/riscv/esp32c3_picsimlab.c
+index f5ac5dd..28fedb7 100644
+--- a/hw/riscv/esp32c3_picsimlab.c
++++ b/hw/riscv/esp32c3_picsimlab.c
+@@ -59,6 +59,8 @@
+ #include "hw/irq.h"
+ #include "hw/misc/unimp.h"
+ #include "hw/i2c/esp32_i2c.h"
++#include "hw/riscv/simcircuito_esp32c3.h"
++#include "hw/misc/simcircuito_link.h"
+ 
+ #include "hw/misc/esp32c3_wifi.h"
+ #include "hw/misc/esp32_phya.h"
+@@ -125,6 +127,7 @@ struct Esp32C3MachineState
+     Esp32c3PwrMngState pwrmng;
+ 
+     uint32_t wifi_clk_en_reg;
++    int32_t link_fd; /* SimCircuito: socket with the circuit simulator */
+ };
+ 
+ /* Fake register used by ESP-IDF application to determine whether the code is running on real hardware or on QEMU */
+@@ -538,16 +541,16 @@ static void esp32c3_init_spi_flash(Esp32C3MachineState *ms, BlockBackend *blk)
+     switch (image_size)
+     {
+     case 2 * MB:
+-        flash_model = "w25x16";
++        flash_model = "w25q16";
+         break;
+     case 4 * MB:
+-        flash_model = "gd25q32";
++        flash_model = "w25q32";
+         break;
+     case 8 * MB:
+-        flash_model = "gd25q64";
++        flash_model = "w25q64";
+         break;
+     case 16 * MB:
+-        flash_model = "is25lp128";
++        flash_model = "w25q128";
+         break;
+     default:
+         error_report("Drive size error: only 2, 4, 8, and 16MB images are supported");
+@@ -626,9 +629,13 @@ static void esp32c3_init_openeth(Esp32C3MachineState *ms)
+     nd = qemu_find_nic_info(TYPE_ESP32C3_WIFI, false, NULL);
+     if (nd != NULL)
+     {
+-        // get macaddres from efuse file
+-        device_cold_reset(DEVICE(&ms->efuse));
+-        char *mptr = (char *)&ms->efuse.parent.efuses.blocks.rd_mac_spi_sys_0;
++        // get macaddres from efuse file; without one, the default of esp32c3_efuse.c
++        static char default_mac[6] = {0x01, 0x10, 0xfe, 0x24, 0x0a, 0xc4};
++        char *mptr = default_mac;
++        if (ms->efuse.parent.blk) {
++            device_cold_reset(DEVICE(&ms->efuse));
++            mptr = (char *)&ms->efuse.parent.efuses.blocks.rd_mac_spi_sys_0;
++        }
+         for (int i = 0; i < 6; i++)
+         {
+             ms->wifi.macaddr[i] = mptr[5 - i];
+@@ -1155,8 +1162,11 @@ static void esp32c3_machine_init(MachineState *machine)
+                            qdev_get_gpio_in(intmatrix_dev, ETS_I2C_EXT0_INTR_SOURCE));
+     }
+ 
+-    /* Initialize I2C support */
+-    esp32c3_init_i2c(ms);
++    /* Initialize I2C support. With a circuit around the chip there is no
++     * built-in device on the bus. */
++    if (ms->link_fd < 0) {
++        esp32c3_init_i2c(ms);
++    }
+ 
+     esp32c3_add_unimp_device(sys_mem, "esp32c3.sensitive", DR_REG_SENSITIVE_BASE, 0x1000, 0);
+     esp32c3_add_unimp_device(sys_mem, "esp32c3.mmu", DR_REG_MMU_TABLE, 0x1000, 0);
+@@ -1205,6 +1215,19 @@ static void esp32c3_machine_init(MachineState *machine)
+             }
+         }
+     }
++
++    if (ms->link_fd >= 0) {
++        ESP32UARTState *const uarts[] = { &ms->uart[0].parent, &ms->uart[1].parent };
++        simcircuito_start_esp32c3(&ms->gpio.parent, &ms->iomux.parent, &ms->saradc, uarts, &ms->i2c,
++                                  qdev_get_gpio_in(intmatrix_dev, ETS_USB_SERIAL_JTAG_INTR_SOURCE),
++                                  qdev_get_gpio_in(intmatrix_dev, ETS_RMT_INTR_SOURCE),
++                                  ms->link_fd);
++    }
++}
++
++static void esp32c3_machine_instance_init(Object *obj)
++{
++    ESP32C3_MACHINE(obj)->link_fd = -1;
+ }
+ 
+ /* Initialize machine type */
+@@ -1218,6 +1241,7 @@ static void esp32c3_machine_class_init(ObjectClass *oc, void *data)
+     mc->default_cpus = 1;
+     // 0x4f600
+     mc->default_ram_size = 400 * 1024;
++    simcircuito_add_property(oc, offsetof(Esp32C3MachineState, link_fd));
+ }
+ 
+ /* Create a new type of machine ("child class") */
+@@ -1227,6 +1251,7 @@ static const TypeInfo esp32c3_info = {
+     .parent = TYPE_MACHINE,
+     /* Real size in bytes of our machine instance */
+     .instance_size = sizeof(Esp32C3MachineState),
++    .instance_init = esp32c3_machine_instance_init,
+     /* Override the init function to one we defined above */
+     .class_init = esp32c3_machine_class_init,
+ };
+diff --git a/hw/riscv/meson.build b/hw/riscv/meson.build
+index e610daa..1c8325e 100644
+--- a/hw/riscv/meson.build
++++ b/hw/riscv/meson.build
+@@ -15,6 +15,7 @@ riscv_ss.add(when: 'CONFIG_RISCV_ESP32C3', if_true: files(
+         'esp32c3_intmatrix.c',
+         'esp32c3.c',
+ 	    'esp32c3_picsimlab.c',
++        'simcircuito_esp32c3.c',
+ ))
+ riscv_ss.add(when: 'CONFIG_RISCV_IOMMU', if_true: files('riscv-iommu.c', 'riscv-iommu-pci.c'))
+ 
+diff --git a/hw/riscv/simcircuito_esp32c3.c b/hw/riscv/simcircuito_esp32c3.c
+new file mode 100644
+index 0000000..f1af194
+--- /dev/null
++++ b/hw/riscv/simcircuito_esp32c3.c
+@@ -0,0 +1,97 @@
++/*
++ * SimCircuito link: the ESP32-C3.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "hw/irq.h"
++#include "hw/riscv/simcircuito_esp32c3.h"
++#include "hw/misc/esp32c3_reg.h"
++#include "hw/misc/simcircuito_link.h"
++
++#define NGPIO 22
++
++typedef struct Esp32c3Link {
++    Esp32IomuxState *iomux;
++    SimcircuitoLedc ledc;
++    SimcircuitoUsb usb;
++    SimcircuitoRmt rmt;
++    int mv[5]; /* ADC1 on GPIO0-4. ADC2 (GPIO5) does not work in the real chip */
++} Esp32c3Link;
++
++/* Millivolts that the readings 0, 1/8... 1 of the full scale stand for in
++ * each attenuation, for the calibration that esp32c3_efuse.c stores. */
++static const uint16_t curve[4][9] = {
++    { 0, 103, 205, 307, 408, 510, 611, 712, 812 },
++    { 0, 140, 280, 420, 560, 699, 838, 976, 1115 },
++    { 1, 194, 386, 578, 767, 956, 1144, 1331, 1516 },
++    { 1, 356, 706, 1054, 1399, 1742, 2081, 2411, 2727 },
++};
++
++static uint32_t sample(void *opaque, int unit, int channel, int atten)
++{
++    Esp32c3Link *l = opaque;
++
++    return unit == 1 && channel < ARRAY_SIZE(l->mv)
++           ? simcircuito_adc_raw(curve[atten], ARRAY_SIZE(curve[0]), l->mv[channel]) : 0;
++}
++
++static uint32_t pad(void *opaque, int gpio)
++{
++    Esp32c3Link *l = opaque;
++    return l->iomux->muxgpios[gpio];
++}
++
++static double pwm(void *opaque, int channel, double *duty)
++{
++    Esp32c3Link *l = opaque;
++    return simcircuito_ledc_pwm(&l->ledc, channel, duty);
++}
++
++static void set_adc(void *opaque, int gpio, int mv)
++{
++    Esp32c3Link *l = opaque;
++    if (gpio >= 0 && gpio < ARRAY_SIZE(l->mv)) {
++        l->mv[gpio] = mv;
++    }
++}
++
++void simcircuito_start_esp32c3(Esp32GpioState *gpio, Esp32IomuxState *iomux, Esp32c3SarAdcState *adc,
++                               ESP32UARTState *const uart[2], Esp32I2CState *i2c, qemu_irq usb_irq, qemu_irq rmt_irq, int fd)
++{
++    Esp32c3Link *l = g_new0(Esp32c3Link, 1);
++    SimcircuitoChip chip = {
++        .name = "esp32c3", .pins = NGPIO, .outputs = NGPIO, .gpio = gpio, .opaque = l,
++        .uarts = 2, .uart = { uart[0], uart[1] },
++        .pad = pad, .pad_gpio = 1, .console = 21,
++        .sig_mask = 0xff, .sig_invert = 1 << 8, .sig_gpio = 128, .sig_uart = { 6, 9 },
++        .sig_ledc_first = 45, .sig_ledc_last = 50,
++        .pwm = pwm, .set_adc = set_adc,
++        .i2cs = 1, .i2c = { i2c }, .sig_scl = { 53 },
++    };
++
++    l->iomux = iomux;
++    adc->sample = sample;
++    adc->sample_opaque = l;
++    simcircuito_ledc_init(&l->ledc, DR_REG_LEDC_BASE);
++    simcircuito_usb_init(&l->usb, DR_REG_USB_SERIAL_JTAG_BASE, usb_irq);
++    l->rmt = (SimcircuitoRmt) { .channels = 2, .blocks = 4, .mem_at = 0x400, .conf0 = 0x10, .raw = 0x38,
++                                .tx_lim = 0x58, .sys_conf = 0x68, .sig = 51 };
++    simcircuito_rmt_init(&l->rmt, DR_REG_RMT_BASE, rmt_irq);
++
++    /* After power-on every pin is an input of its GPIO function, and the
++     * ones that choose the boot mode have their resistors on. */
++    for (int n = 0; n < NGPIO; n++) {
++        iomux->muxgpios[n] = (1 << 12) | (1 << 9);
++    }
++    iomux->muxgpios[9] |= 1 << 8;
++    iomux->muxgpios[20] = (1 << 9) | (1 << 8); /* serial port */
++    iomux->muxgpios[21] = 1 << 8;
++
++    simcircuito_link_start(&chip, fd);
++}
+diff --git a/hw/xtensa/esp32_picsimlab.c b/hw/xtensa/esp32_picsimlab.c
+index 3f63d65..164364b 100644
+--- a/hw/xtensa/esp32_picsimlab.c
++++ b/hw/xtensa/esp32_picsimlab.c
+@@ -38,6 +38,8 @@
+ #include "exec/exec-all.h"
+ #include "net/net.h"
+ #include "elf.h"
++#include "hw/xtensa/simcircuito_esp32.h"
++#include "hw/misc/simcircuito_link.h"
+ 
+ #ifdef _WIN32
+ #include "chardev/char-win.h"
+@@ -1014,6 +1016,7 @@ struct Esp32MachineState {
+ 
+     Esp32SocState esp32;
+     DeviceState *flash_dev;
++    int32_t link_fd;   /* SimCircuito: socket with the circuit simulator */
+ };
+ #define TYPE_ESP32_MACHINE MACHINE_TYPE_NAME("esp32-picsimlab")
+ 
+@@ -1026,14 +1029,15 @@ static void esp32_machine_init_spi_flash(Esp32SocState *ss, BlockBackend* blk)
+     DeviceState *spi_master = DEVICE(&ss->spi[1]);
+     BusState* spi_bus = qdev_get_child_bus(spi_master, "spi");
+ 
+-    /* select the flash chip based on the image size */
++    /* select the flash chip based on the image size. Winbond parts: the
++     * model answers their quad enable commands, so QIO firmware boots. */
+     int64_t image_size = blk_getlength(blk);
+     const char* flash_chip_model = NULL;
+     switch (image_size) {
+-        case 2 * 1024 * 1024: flash_chip_model = "w25x16"; break;
+-        case 4 * 1024 * 1024: flash_chip_model = "gd25q32"; break;
+-        case 8 * 1024 * 1024: flash_chip_model = "gd25q64"; break;
+-        case 16 * 1024 * 1024: flash_chip_model = "is25lp128"; break;
++        case 2 * 1024 * 1024: flash_chip_model = "w25q16"; break;
++        case 4 * 1024 * 1024: flash_chip_model = "w25q32"; break;
++        case 8 * 1024 * 1024: flash_chip_model = "w25q64"; break;
++        case 16 * 1024 * 1024: flash_chip_model = "w25q128"; break;
+         default: error_report("Error: only 2, 4, 8, 16 MB flash images are supported"); return;
+     }
+ 
+@@ -1167,7 +1171,10 @@ static void esp32_machine_init(MachineState *machine)
+         esp32_machine_init_psram(ss, (uint32_t) (machine->ram_size / MiB));
+     }
+ 
+-    esp32_machine_init_i2c(ss);
++    /* With a circuit around the chip there is no built-in I2C sensor. */
++    if (ms->link_fd < 0) {
++        esp32_machine_init_i2c(ss);
++    }
+ 
+     esp32_machine_init_openeth(ss);
+ 
+@@ -1247,6 +1254,15 @@ static void esp32_machine_init(MachineState *machine)
+         g_free(rom_binary);
+         
+     }
++
++    if (ms->link_fd >= 0) {
++        simcircuito_start_esp32(ss, ms->link_fd);
++    }
++}
++
++static void esp32_machine_instance_init(Object *obj)
++{
++    ESP32_MACHINE(obj)->link_fd = -1;
+ }
+ 
+ static ram_addr_t esp32_fixup_ram_size(ram_addr_t requested_size)
+@@ -1276,12 +1292,14 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
+     mc->default_cpus = 2;
+     mc->default_ram_size = 0;
+     mc->fixup_ram_size = esp32_fixup_ram_size;
++    simcircuito_add_property(oc, offsetof(Esp32MachineState, link_fd));
+ }
+ 
+ static const TypeInfo esp32_info = {
+     .name = TYPE_ESP32_MACHINE,
+     .parent = TYPE_MACHINE,
+     .instance_size = sizeof(Esp32MachineState),
++    .instance_init = esp32_machine_instance_init,
+     .class_init = esp32_machine_class_init,
+ };
+ 
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 4a24a04..c07f84e 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -69,6 +69,8 @@
+ 
+ #include "hw/misc/esp32c3_jtag.h"
+ #include "hw/display/esp_rgb.h"
++#include "hw/xtensa/simcircuito_esp32s3.h"
++#include "hw/misc/simcircuito_link.h"
+ 
+ #define TYPE_ESP32S3_SOC "xtensa.esp32s3"
+ #define ESP32S3_SOC(obj) OBJECT_CHECK(Esp32s3SocState, (obj), TYPE_ESP32S3_SOC)
+@@ -257,16 +259,16 @@ static void esp32s3_init_spi_flash(Esp32s3SocState *ms, BlockBackend* blk)
+ 
+     switch (image_size) {
+         case 2 * MB:
+-            flash_model = "w25x16";
++            flash_model = "w25q16";
+             break;
+         case 4 * MB:
+-            flash_model = "gd25q32";
++            flash_model = "w25q32";
+             break;
+         case 8 * MB:
+-            flash_model = "gd25q64";
++            flash_model = "w25q64";
+             break;
+         case 16 * MB:
+-            flash_model = "is25lp128";
++            flash_model = "w25q128";
+             break;
+         default:
+             error_report("Drive size error: only 2, 4, 8, and 16MB images are supported");
+@@ -318,6 +320,7 @@ struct Esp32s3MachineState {
+ 
+     Esp32s3SocState esp32s3;
+     DeviceState *flash_dev;
++    int32_t link_fd; /* SimCircuito: socket with the circuit simulator */
+ };
+ #define TYPE_ESP32S3_MACHINE MACHINE_TYPE_NAME("esp32s3")
+ 
+@@ -773,6 +776,8 @@ static void esp32s3_machine_init(MachineState *machine)
+         sysbus_realize(SYS_BUS_DEVICE(&ss->gpio), &error_fatal);
+         MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(&ss->gpio), 0);
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE, mr, 0);
++        sysbus_connect_irq(SYS_BUS_DEVICE(&ss->gpio), 0,
++                           qdev_get_gpio_in(intmatrix_dev, ETS_GPIO_INTR_SOURCE));
+     }
+ 
+     {
+@@ -949,6 +954,16 @@ static void esp32s3_machine_init(MachineState *machine)
+             g_free(rom_binary);
+         }
+     }
++
++    if (ms->link_fd >= 0) {
++        ESP32UARTState *const uarts[] = { &ss->uart[0].parent, &ss->uart[1].parent, &ss->uart[2].parent };
++        const qemu_irq i2c_irqs[] = { qdev_get_gpio_in(intmatrix_dev, ETS_I2C_EXT0_INTR_SOURCE),
++                                      qdev_get_gpio_in(intmatrix_dev, ETS_I2C_EXT1_INTR_SOURCE) };
++        simcircuito_start_esp32s3(&ss->gpio.parent, uarts,
++                                  qdev_get_gpio_in(intmatrix_dev, ETS_USB_SERIAL_JTAG_INTR_SOURCE),
++                                  qdev_get_gpio_in(intmatrix_dev, ETS_RMT_INTR_SOURCE),
++                                  i2c_irqs, ms->link_fd);
++    }
+ }
+ 
+ 
+@@ -974,6 +989,11 @@ static ram_addr_t esp32s3_fixup_ram_size(ram_addr_t requested_size)
+     return size;
+ }
+ 
++static void esp32s3_machine_instance_init(Object *obj)
++{
++    ESP32S3_MACHINE(obj)->link_fd = -1;
++}
++
+ /* Initialize machine type */
+ static void esp32s3_machine_class_init(ObjectClass *oc, void *data)
+ {
+@@ -984,12 +1004,14 @@ static void esp32s3_machine_class_init(ObjectClass *oc, void *data)
+     mc->default_cpus = 2;
+     mc->default_ram_size = 0;
+     mc->fixup_ram_size = esp32s3_fixup_ram_size;
++    simcircuito_add_property(oc, offsetof(Esp32s3MachineState, link_fd));
+ }
+ 
+ static const TypeInfo esp32s3_info = {
+     .name = TYPE_ESP32S3_MACHINE,
+     .parent = TYPE_MACHINE,
+     .instance_size = sizeof(Esp32s3MachineState),
++    .instance_init = esp32s3_machine_instance_init,
+     .class_init = esp32s3_machine_class_init,
+ };
+ 
+diff --git a/hw/xtensa/meson.build b/hw/xtensa/meson.build
+index 1f9f5d3..fd0f42b 100644
+--- a/hw/xtensa/meson.build
++++ b/hw/xtensa/meson.build
+@@ -7,11 +7,12 @@ xtensa_ss.add(files(
+ xtensa_ss.add(when: 'CONFIG_XTENSA_SIM', if_true: files('sim.c'))
+ xtensa_ss.add(when: 'CONFIG_XTENSA_VIRT', if_true: files('virt.c'))
+ xtensa_ss.add(when: 'CONFIG_XTENSA_XTFPGA', if_true: files('xtfpga.c'))
+-xtensa_ss.add(when: 'CONFIG_XTENSA_ESP32', if_true: files('esp32.c', 'esp32_intc.c','esp32_picsimlab.c'))
++xtensa_ss.add(when: 'CONFIG_XTENSA_ESP32', if_true: files('esp32.c', 'esp32_intc.c','esp32_picsimlab.c', 'simcircuito_esp32.c'))
+ xtensa_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   'esp32s3_clk.c',
+   'esp32s3_intc.c',
+   'esp32s3.c',
++  'simcircuito_esp32s3.c',
+ ))
+ 
+ hw_arch += {'xtensa': xtensa_ss}
+diff --git a/hw/xtensa/simcircuito_esp32.c b/hw/xtensa/simcircuito_esp32.c
+new file mode 100644
+index 0000000..cd4252d
+--- /dev/null
++++ b/hw/xtensa/simcircuito_esp32.c
+@@ -0,0 +1,191 @@
++/*
++ * SimCircuito link: the ESP32 (the first one, "classic").
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include <math.h>
++#include "hw/irq.h"
++#include "exec/address-spaces.h"
++#include "hw/xtensa/esp32.h"
++#include "hw/xtensa/simcircuito_esp32.h"
++#include "hw/misc/simcircuito_link.h"
++
++/* RTC_IO: pads with their pull resistors (and the DACs) here, not in IO_MUX */
++#define RTCIO_SIZE 0xbc
++#define RTCIO_DAC1 0x84
++#define RTCIO_DAC2 0x88
++#define NGPIO 40
++
++typedef struct Esp32Link {
++    Esp32SocState *soc;
++    MemoryRegion rtcio_mem;
++    uint32_t rtcio[RTCIO_SIZE / 4];
++} Esp32Link;
++
++static const struct {
++    int gpio;
++    int reg, up, down;
++} rtc_pads[] = {
++    { 25, 0x84, 27, 28 }, { 26, 0x88, 27, 28 }, { 32, 0x8c, 22, 23 },
++    { 33, 0x8c, 27, 28 }, { 4, 0x94, 27, 28 },  { 0, 0x98, 27, 28 },
++    { 2, 0x9c, 27, 28 },  { 15, 0xa0, 27, 28 }, { 13, 0xa4, 27, 28 },
++    { 12, 0xa8, 27, 28 }, { 14, 0xac, 27, 28 }, { 27, 0xb0, 27, 28 },
++};
++
++/* ADC channel of each pin: ADC1 is 0-7, ADC2 is 8-17 (as in esp32_sens.c) */
++static int adc_channel(int gpio)
++{
++    static const int8_t map[NGPIO] = {
++        [0] = 9 + 1, [2] = 10 + 1, [4] = 8 + 1, [12] = 13 + 1, [13] = 12 + 1,
++        [14] = 14 + 1, [15] = 11 + 1, [25] = 16 + 1, [26] = 17 + 1,
++        [27] = 15 + 1, [32] = 4 + 1, [33] = 5 + 1, [34] = 6 + 1, [35] = 7 + 1,
++        [36] = 0 + 1, [37] = 1 + 1, [38] = 2 + 1, [39] = 3 + 1,
++    };
++    return gpio >= 0 && gpio < NGPIO ? map[gpio] - 1 : -1;
++}
++
++/* ---- RTC_IO registers ---- */
++
++static uint64_t rtcio_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32Link *l = opaque;
++    Esp32GpioState *g = &l->soc->gpio;
++    static const uint8_t rtc_to_gpio[18] = { 36, 37, 38, 39, 34, 35, 25, 26, 33,
++                                             32, 4, 0, 2, 15, 13, 12, 14, 27 };
++    if (addr == 0x24) { /* RTC_GPIO_IN: RTC pin n in bit 14 + n */
++        uint32_t r = 0;
++        for (int i = 0; i < 18; i++) {
++            int n = rtc_to_gpio[i];
++            uint32_t bit = n < 32 ? g->gpio_in >> n : g->gpio_in1 >> (n - 32);
++            r |= (bit & 1) << (14 + i);
++        }
++        return r;
++    }
++    return l->rtcio[addr / 4];
++}
++
++static void rtcio_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    Esp32Link *l = opaque;
++    l->rtcio[addr / 4] = value;
++}
++
++static const MemoryRegionOps rtcio_ops = {
++    .read = rtcio_read,
++    .write = rtcio_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++/* ---- what the link asks ---- */
++
++static uint32_t pad(void *opaque, int gpio)
++{
++    Esp32Link *l = opaque;
++    return l->soc->iomux.muxgpios[gpio];
++}
++
++static double pwm(void *opaque, int ch, double *duty)
++{
++    Esp32Link *l = opaque;
++    Esp32LEDCState *s = &l->soc->ledc;
++    uint32_t conf = s->channel_conf0_reg[ch];
++    int timer = (conf & 3) + (ch < 8 ? 0 : 4);
++    uint32_t tc = s->timer_conf_reg[timer];
++    int res = tc & 0x1f;
++    double div = ((tc >> 5) & 0x3ffff) / 256.0, steps = (double)(1ULL << res);
++    double clock;
++
++    if (!(conf & (1 << 2))) { /* output off: idle level */
++        *duty = (conf >> 3) & 1;
++        return 0;
++    }
++    if (!(tc & (1 << 25))) {
++        clock = 1e6; /* REF_TICK */
++    } else {
++        clock = ch < 8 || (s->conf_reg & 1) ? 80e6 : 8e6;
++    }
++    if (res == 0 || div <= 0) {
++        *duty = 0;
++        return 0;
++    }
++    *duty = s->duty_reg[ch] / 16.0 / steps;
++    return div * steps / clock * 1e9;
++}
++
++static void set_adc(void *opaque, int gpio, int mv)
++{
++    Esp32Link *l = opaque;
++    int ch = adc_channel(gpio);
++
++    if (ch >= 0) {
++        l->soc->sens.mv[ch] = mv;
++        l->soc->sens.use_mv = true;
++    }
++}
++
++static void pulls(void *opaque, uint64_t *up, uint64_t *down)
++{
++    Esp32Link *l = opaque;
++
++    for (int i = 0; i < ARRAY_SIZE(rtc_pads); i++) {
++        uint32_t r = l->rtcio[rtc_pads[i].reg / 4];
++        uint64_t bit = 1ULL << rtc_pads[i].gpio;
++        *up = (*up & ~bit) | ((r >> rtc_pads[i].up) & 1 ? bit : 0);
++        *down = (*down & ~bit) | ((r >> rtc_pads[i].down) & 1 ? bit : 0);
++    }
++}
++
++static bool dac(void *opaque, int gpio, double *level)
++{
++    Esp32Link *l = opaque;
++    uint32_t r;
++
++    if (gpio != 25 && gpio != 26) {
++        return false;
++    }
++    r = l->rtcio[(gpio == 25 ? RTCIO_DAC1 : RTCIO_DAC2) / 4];
++    if (!(r & (1 << 10)) || !(r & (1 << 18))) {
++        return false;
++    }
++    *level = ((r >> 19) & 0xff) / 255.0;
++    return true;
++}
++
++void simcircuito_start_esp32(Esp32SocState *soc, int fd)
++{
++    Esp32Link *l = g_new0(Esp32Link, 1);
++    SimcircuitoChip chip = {
++        .name = "esp32", .pins = NGPIO, .outputs = 34, .gpio = &soc->gpio, .opaque = l,
++        .pad = pad, .pad_gpio = 2, .console = 1,
++        .sig_mask = 0x1ff, .sig_invert = 1 << 9, .sig_gpio = 256, .sig_uart = { 14, 17, 198 },
++        .sig_ledc_first = 71, .sig_ledc_last = 86, /* 8 high speed channels, then 8 low speed ones */
++        .pwm = pwm, .set_adc = set_adc, .pulls = pulls, .dac = dac,
++        .uarts = ESP32_UART_COUNT,
++        .i2cs = 2, .i2c = { &soc->i2c[0], &soc->i2c[1] }, .sig_scl = { 29, 95 },
++    };
++
++    for (int i = 0; i < ESP32_UART_COUNT; i++) {
++        chip.uart[i] = &soc->uart[i];
++    }
++    l->soc = soc;
++    memory_region_init_io(&l->rtcio_mem, NULL, &rtcio_ops, l, "simcircuito.rtcio", RTCIO_SIZE);
++    memory_region_add_subregion_overlap(get_system_memory(), DR_REG_RTCIO_BASE, &l->rtcio_mem, 1);
++
++    /* Pull resistors after power-on (reset values of the pad registers). */
++    l->rtcio[0x94 / 4] = 1u << 28; /* GPIO4 down */
++    l->rtcio[0x98 / 4] = 1u << 27; /* GPIO0 up */
++    l->rtcio[0x9c / 4] = 1u << 28; /* GPIO2 down */
++    l->rtcio[0xa0 / 4] = 1u << 27; /* GPIO15 up */
++    l->rtcio[0xa4 / 4] = 1u << 28; /* GPIO13 down */
++    l->rtcio[0xa8 / 4] = 1u << 28; /* GPIO12 down */
++    l->rtcio[0xac / 4] = 1u << 27; /* GPIO14 up */
++
++    simcircuito_link_start(&chip, fd);
++}
+diff --git a/hw/xtensa/simcircuito_esp32s3.c b/hw/xtensa/simcircuito_esp32s3.c
+new file mode 100644
+index 0000000..1b96554
+--- /dev/null
++++ b/hw/xtensa/simcircuito_esp32s3.c
+@@ -0,0 +1,250 @@
++/*
++ * SimCircuito link: the ESP32-S3, with the peripherals its machine lacks.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++
++#include "qemu/osdep.h"
++#include "hw/irq.h"
++#include "qapi/error.h"
++#include "exec/address-spaces.h"
++#include "hw/xtensa/simcircuito_esp32s3.h"
++#include "hw/misc/simcircuito_link.h"
++
++/* From hw/misc/esp32s3_reg.h, which cannot be included with the ESP32 one. */
++#define IO_MUX_BASE 0x60009000
++#define SENS_BASE 0x60008800
++#define RMT_BASE 0x60016000
++#define LEDC_BASE 0x60019000
++#define USB_SERIAL_JTAG_BASE 0x60038000
++#define ANA_BASE 0x6000e000
++#define I2C0_BASE 0x60013000
++#define I2C1_BASE 0x60027000
++#define RADIO_REG 0x60006104 /* only written when the Wi-Fi or Bluetooth starts */
++
++#define NGPIO 49
++#define SENS_SIZE 0x120
++#define MEAS1 0x0c  /* starts and reads a conversion of ADC1 (GPIO1-10) */
++#define ATTEN1 0x14
++#define MEAS2 0x30  /* the same for ADC2 (GPIO11-20) */
++#define ATTEN2 0x38
++#define TSENS 0x50  /* thermometer: always ready, about 25 degrees */
++#define TSENS_READY (1 << 8)
++#define TSENS_ROOM 104
++
++/* Bridge to the registers of the analog parts: the program writes the block,
++ * the register, the value and "write", and waits for the busy bit. */
++#define ANA_CTRL_LAST 0x04
++#define ANA_BUSY (1u << 25)
++#define ANA_WRITE (1u << 24)
++#define ANA_CONF0 0x40
++#define ANA_BBPLL_CAL_DONE (1u << 24)
++
++typedef struct Esp32s3Link {
++    MemoryRegion iomux_mem, sens_mem, ana_mem, radio_mem;
++    uint32_t radio;
++    bool radio_told;
++    uint32_t iomux[NGPIO + 1]; /* pin n in register 1 + n */
++    uint32_t sens[SENS_SIZE / 4];
++    uint32_t ana[0x100 / 4];
++    uint8_t analog[256][256];  /* block, register */
++    int mv[20];                /* ADC1 channels 0-9, then the ones of ADC2 */
++    SimcircuitoLedc ledc;
++    SimcircuitoUsb usb;
++    SimcircuitoRmt rmt;
++} Esp32s3Link;
++
++/* Millivolts that the readings 0, 1/16... 1 of the full scale stand for in
++ * each attenuation, for the calibration that esp32s3_efuse.c stores. */
++static const uint16_t curve[4][17] = {
++    { 3, 63, 124, 184, 244, 304, 364, 424, 484, 544, 604, 664, 723, 783, 842, 902, 961 },
++    { 3, 83, 162, 241, 321, 400, 479, 558, 637, 716, 794, 873, 951, 1029, 1107, 1185, 1262 },
++    { 2, 116, 230, 343, 455, 567, 678, 789, 900, 1010, 1119, 1228, 1335, 1443, 1550, 1657, 1763 },
++    { 1, 220, 432, 639, 843, 1047, 1250, 1455, 1660, 1865, 2068, 2267, 2459, 2642, 2810, 2959, 3084 },
++};
++
++static uint64_t iomux_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++    return addr / 4 < ARRAY_SIZE(l->iomux) ? l->iomux[addr / 4] : 0;
++}
++
++static void iomux_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++    if (addr / 4 < ARRAY_SIZE(l->iomux)) {
++        l->iomux[addr / 4] = value;
++    }
++}
++
++static const MemoryRegionOps iomux_ops = {
++    .read = iomux_read,
++    .write = iomux_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++static uint64_t sens_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++    uint32_t r = l->sens[addr / 4];
++
++    if (addr == MEAS1 || addr == MEAS2) {
++        uint32_t pads = (r >> 19) & 0xfff;
++        int ch = pads ? ctz32(pads) : 0;
++        int atten = (l->sens[(addr == MEAS1 ? ATTEN1 : ATTEN2) / 4] >> (2 * ch)) & 3;
++        int mv = ch < 10 ? l->mv[ch + (addr == MEAS1 ? 0 : 10)] : 0;
++
++        r &= ~0x1ffffu;
++        if (r & (1 << 17)) { /* started: done at once */
++            r |= (1 << 16) | simcircuito_adc_raw(curve[atten], ARRAY_SIZE(curve[0]), mv);
++        }
++    }
++    if (addr == TSENS) {
++        r = (r & ~0xffu) | TSENS_READY | TSENS_ROOM;
++    }
++    return r;
++}
++
++static void sens_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++    l->sens[addr / 4] = value;
++}
++
++static const MemoryRegionOps sens_ops = {
++    .read = sens_read,
++    .write = sens_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++static uint64_t ana_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++    uint32_t r = l->ana[addr / 4];
++
++    if (addr <= ANA_CTRL_LAST) {
++        r = deposit32(r & ~ANA_BUSY, 16, 8, l->analog[r & 0xff][(r >> 8) & 0xff]);
++    } else if (addr == ANA_CONF0) {
++        r |= ANA_BBPLL_CAL_DONE;
++    }
++    return r;
++}
++
++static void ana_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++
++    l->ana[addr / 4] = value;
++    if (addr <= ANA_CTRL_LAST && (value & ANA_WRITE)) {
++        l->analog[value & 0xff][(value >> 8) & 0xff] = value >> 16;
++    }
++}
++
++static const MemoryRegionOps ana_ops = {
++    .read = ana_read,
++    .write = ana_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++static uint64_t radio_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++    return l->radio;
++}
++
++static void radio_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    Esp32s3Link *l = opaque;
++
++    l->radio = value;
++    if (!l->radio_told) {
++        l->radio_told = true;
++        simcircuito_link_radio();
++    }
++}
++
++static const MemoryRegionOps radio_ops = {
++    .read = radio_read,
++    .write = radio_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++};
++
++static uint32_t pad(void *opaque, int gpio)
++{
++    Esp32s3Link *l = opaque;
++    return l->iomux[1 + gpio];
++}
++
++static double pwm(void *opaque, int channel, double *duty)
++{
++    Esp32s3Link *l = opaque;
++    return simcircuito_ledc_pwm(&l->ledc, channel, duty);
++}
++
++static void set_adc(void *opaque, int gpio, int mv)
++{
++    Esp32s3Link *l = opaque;
++    if (gpio >= 1 && gpio <= 20) {
++        l->mv[gpio - 1] = mv;
++    }
++}
++
++void simcircuito_start_esp32s3(Esp32GpioState *gpio, ESP32UARTState *const uart[3], qemu_irq usb_irq,
++                              qemu_irq rmt_irq, const qemu_irq i2c_irq[2], int fd)
++{
++    Esp32s3Link *l = g_new0(Esp32s3Link, 1);
++    MemoryRegion *mem = get_system_memory();
++    SimcircuitoChip chip = {
++        .name = "esp32s3", .pins = NGPIO, .outputs = NGPIO, .gpio = gpio, .opaque = l,
++        .uarts = 3, .uart = { uart[0], uart[1], uart[2] },
++        .pad = pad, .pad_gpio = 1, .console = 43,
++        .sig_mask = 0x1ff, .sig_invert = 1 << 9, .sig_gpio = 256, .sig_uart = { 12, 15, 18 },
++        .sig_ledc_first = 73, .sig_ledc_last = 80,
++        .pwm = pwm, .set_adc = set_adc,
++        .i2cs = 2, .sig_scl = { 89, 91 },
++    };
++
++    memory_region_init_io(&l->iomux_mem, NULL, &iomux_ops, l, "simcircuito.iomux", 0x100);
++    memory_region_add_subregion_overlap(mem, IO_MUX_BASE, &l->iomux_mem, 1);
++    memory_region_init_io(&l->sens_mem, NULL, &sens_ops, l, "simcircuito.sens", SENS_SIZE);
++    memory_region_add_subregion_overlap(mem, SENS_BASE, &l->sens_mem, 1);
++    memory_region_init_io(&l->ana_mem, NULL, &ana_ops, l, "simcircuito.ana", 0x100);
++    memory_region_add_subregion_overlap(mem, ANA_BASE, &l->ana_mem, 1);
++    memory_region_init_io(&l->radio_mem, NULL, &radio_ops, l, "simcircuito.radio", 4);
++    memory_region_add_subregion_overlap(mem, RADIO_REG, &l->radio_mem, 1);
++    simcircuito_ledc_init(&l->ledc, LEDC_BASE);
++    simcircuito_usb_init(&l->usb, USB_SERIAL_JTAG_BASE, usb_irq);
++    l->rmt = (SimcircuitoRmt) { .channels = 4, .blocks = 8, .mem_at = 0x800, .conf0 = 0x20, .raw = 0x70,
++                                .tx_lim = 0xa0, .sys_conf = 0xc0, .sig = 81 };
++    simcircuito_rmt_init(&l->rmt, RMT_BASE, rmt_irq);
++
++    /* The machine has no I2C; the controllers are the ones of the ESP32-C3. */
++    for (int i = 0; i < 2; i++) {
++        DeviceState *dev = qdev_new(TYPE_ESP32_I2C);
++        chip.i2c[i] = Esp32_I2C(dev);
++        chip.i2c[i]->model = I2C_MODEL_ESP32C3;
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(dev), &error_fatal);
++        sysbus_mmio_map_overlap(SYS_BUS_DEVICE(dev), 0, i ? I2C1_BASE : I2C0_BASE, 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(dev), 0, i2c_irq[i]);
++    }
++
++    /* After power-on every pin is an input of its GPIO function, and the
++     * ones that choose the boot mode have their resistors on. */
++    for (int n = 0; n < NGPIO; n++) {
++        l->iomux[1 + n] = (1 << 12) | (1 << 9);
++    }
++    l->iomux[1 + 0] |= 1 << 8;
++    l->iomux[1 + 45] |= 1 << 7;
++    l->iomux[1 + 46] |= 1 << 7;
++    l->iomux[1 + 43] = 1 << 8; /* serial port */
++    l->iomux[1 + 44] = (1 << 9) | (1 << 8);
++
++    simcircuito_link_start(&chip, fd);
++}
+diff --git a/include/hw/gpio/esp32_gpio.h b/include/hw/gpio/esp32_gpio.h
+index 695e573..d6d7331 100644
+--- a/include/hw/gpio/esp32_gpio.h
++++ b/include/hw/gpio/esp32_gpio.h
+@@ -14,6 +14,9 @@ REG32(GPIO_STRAP, 0x0038)
+ #define ESP32_STRAP_MODE_FLASH_BOOT 0x12
+ #define ESP32_STRAP_MODE_UART_BOOT  0x0f
+ 
++/* Pins of the largest chip of the family (the ESP32-S3: 49) */
++#define ESP32_GPIO_MAX 54
++
+ typedef struct Esp32GpioState {
+     SysBusDevice parent_obj;
+ 
+@@ -32,11 +35,11 @@ typedef struct Esp32GpioState {
+     uint32_t gpio_acpu_int1;
+     uint32_t gpio_enable;
+     uint32_t gpio_enable1;
+-    uint32_t gpio_pin[40];
++    uint32_t gpio_pin[ESP32_GPIO_MAX];
+     uint32_t gpio_in_sel[256];
+-    uint32_t gpio_out_sel[40];
+-    qemu_irq gpios[34];
+-    qemu_irq gpios_dir[34];
++    uint32_t gpio_out_sel[ESP32_GPIO_MAX];
++    qemu_irq gpios[ESP32_GPIO_MAX];
++    qemu_irq gpios_dir[ESP32_GPIO_MAX];
+     qemu_irq gpios_sync[1];
+ } Esp32GpioState;
+ 
+@@ -45,6 +48,10 @@ typedef struct Esp32GpioState {
+ #define ESP32_GPIOS_DIR "esp32_gpios_dir"
+ #define ESP32_GPIOS_SYNC "esp32_gpios_sync"
+ 
++/* The registers below 0x74, for the chips that share them */
++uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size);
++void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value, unsigned int size);
++
+ typedef struct Esp32GpioClass {
+     SysBusDeviceClass parent_class;
+ } Esp32GpioClass;
+diff --git a/include/hw/i2c/esp32_i2c.h b/include/hw/i2c/esp32_i2c.h
+index eb17254..dc738a8 100644
+--- a/include/hw/i2c/esp32_i2c.h
++++ b/include/hw/i2c/esp32_i2c.h
+@@ -3,6 +3,7 @@
+ 
+ #include "hw/sysbus.h"
+ #include "qemu/fifo8.h"
++#include "qemu/timer.h"
+ #include "hw/i2c/i2c.h"
+ #include "hw/registerfields.h"
+ 
+@@ -39,6 +40,11 @@ typedef struct Esp32I2CState {
+     uint32_t stop_setup_reg;
+     uint32_t cmd_reg[ESP32_I2C_CMD_COUNT];
+     uint32_t model;
++    uint32_t clk_conf_reg;  /* ESP32-C3, ESP32-S3 */
++    /* SimCircuito: the end of the commands is told after the time that the
++     * bytes take on the wires, as in the real chip. */
++    uint32_t bytes, pending_raw;
++    QEMUTimer *done;
+ } Esp32I2CState;
+ 
+ 
+@@ -89,6 +95,8 @@ REG32(I2C_RSTART_SETUP, 0x44);
+ REG32(I2C_STOP_HOLD, 0x48);
+ REG32(I2C_STOP_SETUP, 0x4c);
+ 
++REG32(I2C_CLK_CONF, 0x54);    // ESP32-C3, ESP32-S3
++
+ REG32(I2C_CMD, 0x58);
+     FIELD(I2C_CMD, BYTE_NUM, 0, 8);
+     FIELD(I2C_CMD, ACK_CHECK_EN, 8, 1);
+diff --git a/include/hw/misc/esp32_ledc.h b/include/hw/misc/esp32_ledc.h
+index 7a41ce8..e9b5727 100644
+--- a/include/hw/misc/esp32_ledc.h
++++ b/include/hw/misc/esp32_ledc.h
+@@ -20,6 +20,7 @@ typedef struct Esp32LEDCState {
+     uint32_t timer_conf_reg[ESP32_LEDC_TIMER_CNT];
+     uint32_t channel_conf0_reg[ESP32_LEDC_CHANNEL_CNT];
+     float duty[ESP32_LEDC_CHANNEL_CNT];
++    uint32_t duty_reg[ESP32_LEDC_CHANNEL_CNT];
+     LEDState led[ESP32_LEDC_CHANNEL_CNT];
+     qemu_irq ledc_sync[1];
+ } Esp32LEDCState;
+diff --git a/include/hw/misc/esp32_sens.h b/include/hw/misc/esp32_sens.h
+index a2f7ed5..098c59f 100644
+--- a/include/hw/misc/esp32_sens.h
++++ b/include/hw/misc/esp32_sens.h
+@@ -15,6 +15,9 @@ typedef struct Esp32SensState {
+     short ADC_values[32];
+     int channel1;
+     int channel2;
++    uint32_t regs[0x100];
++    bool use_mv;   /* SimCircuito: inputs in millivolts */
++    int mv[18];    /* ADC1 channels, then ADC2 ones from 8 on */
+ } Esp32SensState;
+ 
+ //#define ESP32_RNG_BASE (DR_REG_WDEV_BASE + 0x144)
+diff --git a/include/hw/misc/esp32c3_saradc.h b/include/hw/misc/esp32c3_saradc.h
+index 156f81e..af012a8 100644
+--- a/include/hw/misc/esp32c3_saradc.h
++++ b/include/hw/misc/esp32c3_saradc.h
+@@ -18,6 +18,10 @@ typedef struct Esp32c3SarAdcState {
+     uint32_t int_raw_reg;
+     int channel1;
+     int channel2;
++    /* SimCircuito: where the readings come from, or NULL */
++    uint32_t (*sample)(void *opaque, int unit, int channel, int atten);
++    void *sample_opaque;
++    int atten;
+ } Esp32c3SarAdcState;
+ 
+ 
+diff --git a/include/hw/misc/simcircuito_link.h b/include/hw/misc/simcircuito_link.h
+new file mode 100644
+index 0000000..e6dfb14
+--- /dev/null
++++ b/include/hw/misc/simcircuito_link.h
+@@ -0,0 +1,123 @@
++/*
++ * SimCircuito link: runs an ESP32 family chip in lock step with a circuit.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++#include "hw/char/esp32_uart.h"
++#include "hw/gpio/esp32_gpio.h"
++#include "hw/i2c/esp32_i2c.h"
++
++#define SIMCIRCUITO_MAX_PINS 49
++#define SIMCIRCUITO_MAX_UARTS 3
++#define SIMCIRCUITO_MAX_I2C 2
++
++/* What differs from one chip of the family to the next. */
++typedef struct SimcircuitoChip {
++    const char *name;        /* says hello with it */
++    int pins;                /* GPIO0 to pins - 1 */
++    int outputs;             /* the pins from here on are input only */
++    Esp32GpioState *gpio;
++    int uarts;
++    ESP32UARTState *uart[SIMCIRCUITO_MAX_UARTS];
++    void *opaque;            /* first argument of the functions below */
++
++    uint32_t (*pad)(void *opaque, int gpio); /* IO_MUX register of the pin */
++    int pad_gpio;            /* its function that hands the pin to the GPIO matrix */
++    int console;             /* pin of the boot messages (function 0 of the pad) */
++
++    /* GPIO matrix: output signals, and the bits of a pin's selection register */
++    uint32_t sig_mask, sig_invert;
++    int sig_gpio, sig_uart[SIMCIRCUITO_MAX_UARTS], sig_ledc_first, sig_ledc_last;
++
++    /* I2C controllers: SCL is the output signal sig_scl[n], SDA the next one */
++    int i2cs;
++    Esp32I2CState *i2c[SIMCIRCUITO_MAX_I2C];
++    int sig_scl[SIMCIRCUITO_MAX_I2C];
++
++    /* What a PWM channel does now: `duty` (0 to 1) of each period is high.
++     * Returns the period in ns, or 0 when the output is steady at `duty`. */
++    double (*pwm)(void *opaque, int channel, double *duty);
++    /* Voltage of an analog input, in millivolts. */
++    void (*set_adc)(void *opaque, int gpio, int mv);
++    /* Pull resistors, when the IO_MUX does not hold all of them; or NULL. */
++    void (*pulls)(void *opaque, uint64_t *up, uint64_t *down);
++    /* Level (0 to 1) of a pin driven by a DAC, false if it is not; or NULL. */
++    bool (*dac)(void *opaque, int gpio, double *level);
++} SimcircuitoChip;
++
++/* Takes over the pins of the chip and waits for commands on `fd`. */
++void simcircuito_link_start(const SimcircuitoChip *chip, int fd);
++
++/* Colour (0xRRGGBB) that the program sent to an addressable LED, through the
++ * output signal `sig` of the GPIO matrix. */
++void simcircuito_link_colour(int sig, uint32_t rgb);
++
++/* A byte that the program sent through the serial port n. */
++void simcircuito_link_sent(int n, uint8_t value);
++
++/* The program turned on the Wi-Fi or the Bluetooth of a chip simulated
++ * without a radio: it is going to stop there. */
++void simcircuito_link_radio(void);
++
++/* Adds the machine property "simcircuito-fd", kept in the int32_t at `offset`. */
++void simcircuito_add_property(ObjectClass *oc, size_t offset);
++
++/* ---- parts that the ESP32-C3 and the ESP32-S3 have in common ---- */
++
++/* PWM controller, over whatever the machine has at that address. */
++typedef struct SimcircuitoLedc {
++    MemoryRegion iomem;
++    uint32_t regs[0x40];
++} SimcircuitoLedc;
++
++void simcircuito_ledc_init(SimcircuitoLedc *s, hwaddr base);
++double simcircuito_ledc_pwm(SimcircuitoLedc *s, int channel, double *duty);
++
++/* USB serial port inside the chip: always connected, sends to serial port 0. */
++typedef struct SimcircuitoUsb {
++    MemoryRegion iomem;
++    uint32_t raw, enable;
++    qemu_irq irq;
++    QEMUTimer *poll;
++} SimcircuitoUsb;
++
++void simcircuito_usb_init(SimcircuitoUsb *s, hwaddr base, qemu_irq irq);
++
++/* Remote control transmitter (RMT), mostly used for addressable LEDs: takes
++ * the time of the real one, and the colour of the first LED is reported. The
++ * pin itself does not move: the pulses are shorter than any step. */
++#define SIMCIRCUITO_RMT_CHANNELS 4
++#define SIMCIRCUITO_RMT_BLOCK 48 /* symbols of memory of each channel */
++
++typedef struct SimcircuitoRmt SimcircuitoRmt;
++typedef struct SimcircuitoRmtChannel {
++    SimcircuitoRmt *rmt;
++    int n, pos;       /* next symbol to send */
++    bool running, last;
++    QEMUTimer *timer;
++    uint32_t bits;    /* what an addressable LED reads */
++    int count;
++} SimcircuitoRmtChannel;
++
++struct SimcircuitoRmt {
++    MemoryRegion iomem;
++    int channels, blocks, mem_at;       /* that send; of memory, and where */
++    int conf0, raw, tx_lim, sys_conf;   /* addresses, which differ */
++    int sig;                            /* output signal of the first channel */
++    uint32_t regs[0x100 / 4], mem[8 * SIMCIRCUITO_RMT_BLOCK];
++    SimcircuitoRmtChannel ch[SIMCIRCUITO_RMT_CHANNELS];
++    qemu_irq irq;
++};
++
++void simcircuito_rmt_init(SimcircuitoRmt *s, hwaddr base, qemu_irq irq);
++
++/* Raw reading (0 to 4095) of a voltage, from the voltages that equally
++ * spaced readings stand for: `points` of them, 0 first and 4095 last. */
++uint32_t simcircuito_adc_raw(const uint16_t *curve, int points, int mv);
+diff --git a/include/hw/riscv/simcircuito_esp32c3.h b/include/hw/riscv/simcircuito_esp32c3.h
+new file mode 100644
+index 0000000..34664ca
+--- /dev/null
++++ b/include/hw/riscv/simcircuito_esp32c3.h
+@@ -0,0 +1,20 @@
++/*
++ * SimCircuito link: the ESP32-C3.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/char/esp32_uart.h"
++#include "hw/i2c/esp32_i2c.h"
++#include "hw/gpio/esp32_gpio.h"
++#include "hw/misc/esp32_iomux.h"
++#include "hw/misc/esp32c3_saradc.h"
++
++void simcircuito_start_esp32c3(Esp32GpioState *gpio, Esp32IomuxState *iomux, Esp32c3SarAdcState *adc,
++                               ESP32UARTState *const uart[2], Esp32I2CState *i2c, qemu_irq usb_irq,
++                               qemu_irq rmt_irq, int fd);
+diff --git a/include/hw/xtensa/simcircuito_esp32.h b/include/hw/xtensa/simcircuito_esp32.h
+new file mode 100644
+index 0000000..08884d6
+--- /dev/null
++++ b/include/hw/xtensa/simcircuito_esp32.h
+@@ -0,0 +1,14 @@
++/*
++ * SimCircuito link: the ESP32.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/xtensa/esp32.h"
++
++void simcircuito_start_esp32(Esp32SocState *soc, int fd);
+diff --git a/include/hw/xtensa/simcircuito_esp32s3.h b/include/hw/xtensa/simcircuito_esp32s3.h
+new file mode 100644
+index 0000000..2a60157
+--- /dev/null
++++ b/include/hw/xtensa/simcircuito_esp32s3.h
+@@ -0,0 +1,16 @@
++/*
++ * SimCircuito link: the ESP32-S3.
++ *
++ * Copyright (C) 2026 The SimCircuito contributors
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 or
++ * (at your option) any later version.
++ */
++#pragma once
++
++#include "hw/char/esp32_uart.h"
++#include "hw/gpio/esp32_gpio.h"
++
++void simcircuito_start_esp32s3(Esp32GpioState *gpio, ESP32UARTState *const uart[3], qemu_irq usb_irq,
++                              qemu_irq rmt_irq, const qemu_irq i2c_irq[2], int fd);
+diff --git a/include/sysemu/cpu-timers.h b/include/sysemu/cpu-timers.h
+index 7bfa960..8e3c8e1 100644
+--- a/include/sysemu/cpu-timers.h
++++ b/include/sysemu/cpu-timers.h
+@@ -70,6 +70,8 @@ int64_t icount_round(int64_t count);
+ 
+ /* if the CPUs are idle, start accounting real time to virtual clock. */
+ void icount_start_warp_timer(void);
++bool icount_warp_idle_now(void);
++bool icount_never_sleeps(void);
+ void icount_account_warp_timer(void);
+ void icount_notify_exit(void);
+ 
+diff --git a/target/xtensa/translate.c b/target/xtensa/translate.c
+index b511e86..9efa990 100644
+--- a/target/xtensa/translate.c
++++ b/target/xtensa/translate.c
+@@ -823,6 +823,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
+     uint32_t debug_cause = 0;
+     uint32_t windowed_register = 0;
+     uint32_t coprocessor = 0;
++    bool io_likely = false;
+ 
+     if (len == XTENSA_UNDEFINED) {
+         qemu_log_mask(LOG_GUEST_ERROR,
+@@ -1066,6 +1067,16 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
+ 
+     dc->op_flags = op_flags;
+ 
++    /*
++     * With icount a device access must be the last insn of its TB, or the TB
++     * is translated and entered again for each access. The compiler puts a
++     * MEMW before every volatile access, so end the TB right after those.
++     */
++    if (op_flags & XTENSA_OP_LOAD_STORE) {
++        io_likely = dc->after_memw && (tb_cflags(dc->base.tb) & CF_USE_ICOUNT);
++        dc->after_memw = false;
++    }
++
+     for (slot = 0; slot < slots; ++slot) {
+         struct slot_prop *pslot = ordered[slot];
+         XtensaOpcodeOps *ops = pslot->ops;
+@@ -1081,6 +1092,8 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
+             gen_jumpi_check_loop_end(dc, -1);
+         } else if (op_flags & XTENSA_OP_EXIT_TB_0) {
+             gen_jumpi_check_loop_end(dc, 0);
++        } else if (io_likely) {
++            gen_jumpi_check_loop_end(dc, 0);
+         } else {
+             gen_check_loop_end(dc, 0);
+         }
+@@ -1768,6 +1781,7 @@ static void translate_memw(DisasContext *dc, const OpcodeArg arg[],
+                            const uint32_t par[])
+ {
+     tcg_gen_mb(TCG_BAR_SC | TCG_MO_ALL);
++    dc->after_memw = true;
+ }
+ 
+ static void translate_smin(DisasContext *dc, const OpcodeArg arg[],
+diff --git a/target/xtensa/translate.h b/target/xtensa/translate.h
+index ba35bff..8082411 100644
+--- a/target/xtensa/translate.h
++++ b/target/xtensa/translate.h
+@@ -44,6 +44,7 @@ struct DisasContext {
+     unsigned cpenable;
+ 
+     uint32_t op_flags;
++    bool after_memw; /* the next load or store is likely a device register */
+     xtensa_insnbuf_word insnbuf[MAX_INSNBUF_LENGTH];
+     xtensa_insnbuf_word slotbuf[MAX_INSNBUF_LENGTH];
+ };

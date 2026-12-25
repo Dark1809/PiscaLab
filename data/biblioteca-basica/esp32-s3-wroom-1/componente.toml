@@ -1,0 +1,321 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ESP32-S3-WROOM-1"
+categoria = "Microcontroladores"
+descricao = "Módulo ESP32-S3 da Espressif: dois núcleos de 240 MHz e muitos pinos, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial e USB serial. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ESP32-S3"
+subtitulo = "WROOM-1 (40 pinos)"
+chip = "esp32s3"
+clock = 240000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "alimentação (3,0 a 3,6 V)"
+liga = "VCC"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "EN"
+funcao = "liga o chip (em 0 fica em reset)"
+liga = "RESET"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "IO4"
+funcao = "ADC1_3"
+liga = "GPIO4"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "IO5"
+funcao = "ADC1_4"
+liga = "GPIO5"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "IO6"
+funcao = "ADC1_5"
+liga = "GPIO6"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "IO7"
+funcao = "ADC1_6"
+liga = "GPIO7"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "IO15"
+funcao = "ADC2_4"
+liga = "GPIO15"
+lado = "L"
+numero = 8
+
+[[caixa.pinos]]
+nome = "IO16"
+funcao = "ADC2_5"
+liga = "GPIO16"
+lado = "L"
+numero = 9
+
+[[caixa.pinos]]
+nome = "IO17"
+funcao = "ADC2_6"
+liga = "GPIO17"
+lado = "L"
+numero = 10
+
+[[caixa.pinos]]
+nome = "IO18"
+funcao = "ADC2_7"
+liga = "GPIO18"
+lado = "L"
+numero = 11
+
+[[caixa.pinos]]
+nome = "IO8"
+funcao = "ADC1_7 · SDA"
+liga = "GPIO8"
+lado = "L"
+numero = 12
+
+[[caixa.pinos]]
+nome = "IO19"
+funcao = "ADC2_8 · USB D−"
+liga = "GPIO19"
+lado = "L"
+numero = 13
+
+[[caixa.pinos]]
+nome = "IO20"
+funcao = "ADC2_9 · USB D+"
+liga = "GPIO20"
+lado = "L"
+numero = 14
+
+[[caixa.pinos]]
+nome = "IO3"
+funcao = "ADC1_2 · lido ao ligar"
+liga = "GPIO3"
+lado = "B"
+numero = 15
+
+[[caixa.pinos]]
+nome = "IO46"
+funcao = "lido ao ligar"
+liga = "GPIO46"
+lado = "B"
+numero = 16
+
+[[caixa.pinos]]
+nome = "IO9"
+funcao = "ADC1_8 · SCL"
+liga = "GPIO9"
+lado = "B"
+numero = 17
+
+[[caixa.pinos]]
+nome = "IO10"
+funcao = "ADC1_9 · SS"
+liga = "GPIO10"
+lado = "B"
+numero = 18
+
+[[caixa.pinos]]
+nome = "IO11"
+funcao = "ADC2_0 · MOSI"
+liga = "GPIO11"
+lado = "B"
+numero = 19
+
+[[caixa.pinos]]
+nome = "IO12"
+funcao = "ADC2_1 · SCK"
+liga = "GPIO12"
+lado = "B"
+numero = 20
+
+[[caixa.pinos]]
+nome = "IO13"
+funcao = "ADC2_2 · MISO"
+liga = "GPIO13"
+lado = "B"
+numero = 21
+
+[[caixa.pinos]]
+nome = "IO14"
+funcao = "ADC2_3"
+liga = "GPIO14"
+lado = "B"
+numero = 22
+
+[[caixa.pinos]]
+nome = "IO21"
+funcao = ""
+liga = "GPIO21"
+lado = "B"
+numero = 23
+
+[[caixa.pinos]]
+nome = "IO47"
+funcao = ""
+liga = "GPIO47"
+lado = "B"
+numero = 24
+
+[[caixa.pinos]]
+nome = "IO48"
+funcao = ""
+liga = "GPIO48"
+lado = "B"
+numero = 25
+
+[[caixa.pinos]]
+nome = "IO45"
+funcao = "lido ao ligar"
+liga = "GPIO45"
+lado = "B"
+numero = 26
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+numero = 40
+
+[[caixa.pinos]]
+nome = "IO1"
+funcao = "ADC1_0"
+liga = "GPIO1"
+lado = "R"
+numero = 39
+
+[[caixa.pinos]]
+nome = "IO2"
+funcao = "ADC1_1"
+liga = "GPIO2"
+lado = "R"
+numero = 38
+
+[[caixa.pinos]]
+nome = "TXD0"
+funcao = "GPIO43 · serial (saída)"
+liga = "GPIO43"
+lado = "R"
+numero = 37
+
+[[caixa.pinos]]
+nome = "RXD0"
+funcao = "GPIO44 · serial (entrada)"
+liga = "GPIO44"
+lado = "R"
+numero = 36
+
+[[caixa.pinos]]
+nome = "IO42"
+funcao = ""
+liga = "GPIO42"
+lado = "R"
+numero = 35
+
+[[caixa.pinos]]
+nome = "IO41"
+funcao = ""
+liga = "GPIO41"
+lado = "R"
+numero = 34
+
+[[caixa.pinos]]
+nome = "IO40"
+funcao = ""
+liga = "GPIO40"
+lado = "R"
+numero = 33
+
+[[caixa.pinos]]
+nome = "IO39"
+funcao = ""
+liga = "GPIO39"
+lado = "R"
+numero = 32
+
+[[caixa.pinos]]
+nome = "IO38"
+funcao = ""
+liga = "GPIO38"
+lado = "R"
+numero = 31
+
+[[caixa.pinos]]
+nome = "IO37"
+funcao = "ocupado nos módulos com PSRAM octal (R8)"
+liga = "GPIO37"
+lado = "R"
+numero = 30
+
+[[caixa.pinos]]
+nome = "IO36"
+funcao = "ocupado nos módulos com PSRAM octal (R8)"
+liga = "GPIO36"
+lado = "R"
+numero = 29
+
+[[caixa.pinos]]
+nome = "IO35"
+funcao = "ocupado nos módulos com PSRAM octal (R8)"
+liga = "GPIO35"
+lado = "R"
+numero = 28
+
+[[caixa.pinos]]
+nome = "IO0"
+funcao = "lido ao ligar"
+liga = "GPIO0"
+lado = "R"
+numero = 27
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "padrao"
+padrao = true
+fabricante = "Espressif"
+part_number = "ESP32-S3-WROOM-1"
+encapsulamento = "WROOM-1"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

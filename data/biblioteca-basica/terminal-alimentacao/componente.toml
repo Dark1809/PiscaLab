@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Terminal de alimentação (+5V)"
+categoria = "Fontes e terra"
+descricao = "Ponto ligado a uma tensão fixa em relação ao terra (+5V, +12V, -5V...), desenhado como uma bandeirinha. Dispensa puxar fio até a fonte: cada terminal já é a alimentação. Mude a tensão no painel Propriedades."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "vterm"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+voltage = 5.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

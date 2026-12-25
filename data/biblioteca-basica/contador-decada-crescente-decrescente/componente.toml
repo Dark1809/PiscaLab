@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Contador de década crescente e decrescente"
+categoria = "Contadores e registradores"
+descricao = "Conta de 0 a 9 com DN=0 e de 9 a 0 com DN=1. TC=1 no último número da contagem. CLR=1 zera."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "cntudbcd"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

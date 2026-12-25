@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Decodificador hexadecimal para 7 segmentos"
+categoria = "Codificadores e decodificadores"
+descricao = "Como o BCD para 7 segmentos, mas mostra também as letras A, b, C, d, E e F de 10 a 15."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "hex7seg"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

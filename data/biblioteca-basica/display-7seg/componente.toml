@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Display de 7 segmentos (1 dígito)"
+categoria = "Displays"
+descricao = "Oito LEDs em forma de número (a até g e o ponto). Use um resistor em cada segmento, por exemplo 330 Ω em 5 V."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "seg7"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+common = 0.0
+color = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

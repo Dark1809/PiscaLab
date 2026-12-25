@@ -1,0 +1,62 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# This file is part of PiscaLab.
+# Copyright (C) 2026 The PiscaLab contributors
+#
+# Puts the icon on the desktop of the person who installs, once: an update
+# does not bring back an icon the person deleted. It never fails, because
+# the application works from the menu anyway.
+set -e
+[ "$1" = configure ] || exit 0
+[ -z "$2" ] || exit 0
+
+launcher=/usr/share/applications/piscalab.desktop
+list=/var/lib/piscalab/icones
+
+# Who is installing: the package window tells it, or it is who is at the screen.
+person() {
+    for id in "$PKEXEC_UID" "$SUDO_UID"; do
+        if [ -n "$id" ] && [ "$id" -ge 1000 ] 2>/dev/null; then echo "$id"; return; fi
+    done
+    # The installer of Mint works through a service that does not say who asked.
+    session=$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null) || session=
+    if [ -n "$session" ]; then
+        id=$(loginctl show-session "$session" -p User --value 2>/dev/null) || id=
+        if [ "$id" -ge 1000 ] 2>/dev/null; then echo "$id"; return; fi
+    fi
+    # Otherwise, the only person logged in, if there is just one.
+    found=
+    for dir in /run/user/*; do
+        id=${dir##*/}
+        [ "$id" -ge 1000 ] 2>/dev/null || continue
+        [ -z "$found" ] || return 0
+        found=$id
+    done
+    echo "$found"
+}
+
+add_icon() {
+    uid=$(person)
+    [ -n "$uid" ] || return 0
+    entry=$(getent passwd "$uid") || return 0
+    user=${entry%%:*}
+    home=$(echo "$entry" | cut -d: -f6)
+    as_user() { runuser -u "$user" -- env HOME="$home" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" "$@"; }
+    folder=$(as_user xdg-user-dir DESKTOP 2>/dev/null) || return 0
+    [ -d "$folder" ] && [ "$folder" != "$home" ] && [ "$folder" != "$home/" ] || return 0
+    icon=$folder/piscalab.desktop
+    [ ! -e "$icon" ] || return 0
+    # Ready before it shows up, so the desktop never sees it without permission.
+    as_user install -m 755 "$launcher" "$folder/.piscalab.novo" || return 0
+    as_user mv -f "$folder/.piscalab.novo" "$icon" || return 0
+    # GNOME only opens desktop icons marked as trusted.
+    as_user timeout 10 gio set "$icon" metadata::trusted true >/dev/null 2>&1 || true
+    # XFCE asks to "mark as executable" unless it finds the sum of the file.
+    sum=$(sha256sum "$icon") && sum=${sum%% *}
+    as_user timeout 10 gio set "$icon" metadata::xfce-exe-checksum "$sum" >/dev/null 2>&1 || true
+    mkdir -p "${list%/*}"
+    printf '%s\t%s\n' "$user" "$icon" >>"$list"
+}
+
+add_icon || true
+exit 0

@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Decodificador BCD para 7 segmentos"
+categoria = "Codificadores e decodificadores"
+descricao = "Acende os segmentos a até g do número em A3 A2 A1 A0. Saída 1 acende: use display de catodo comum, com um resistor em cada segmento e o modo Digital: Preciso. De 10 a 15 fica apagado."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "bcd7seg"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

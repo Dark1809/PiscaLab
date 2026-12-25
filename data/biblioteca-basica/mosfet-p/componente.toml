@@ -1,0 +1,35 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "MOSFET canal P genérico"
+categoria = "Semicondutores genéricos"
+descricao = "Parâmetros padrão do SPICE (nível 1). Duplique e ajuste com o datasheet."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "pmos"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+vto = 0.0
+kp = 2e-05
+lambda = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo
+"D" = "1"
+"G" = "2"
+"S" = "3"

@@ -1,0 +1,36 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Motor de passo bipolar (4 fios)"
+categoria = "Motores"
+descricao = "Duas bobinas (A e B). 100 polos, 200 passos por volta (1,8°); os polos e a redução se mudam à vontade. Mostra o ângulo durante a simulação."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "stepper"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+poles = 100.0
+gear = 1.0
+r = 10.0
+l = 0.005
+km = 0.1
+j = 1e-05
+b = 0.0002
+
+[variantes.pinos] # pino do símbolo = pino do modelo

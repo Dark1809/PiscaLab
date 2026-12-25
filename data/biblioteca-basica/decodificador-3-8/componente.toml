@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Decodificador 3:8"
+categoria = "Codificadores e decodificadores"
+descricao = "Liga a saída Yn do número em A2 A1 A0. E̅=1 desliga todas as saídas; para usar sempre ligado, ponha no GND."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "dec3to8"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

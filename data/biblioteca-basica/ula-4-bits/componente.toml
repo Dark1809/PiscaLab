@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ULA de 4 bits (ALU)"
+categoria = "Aritmética"
+descricao = "Unidade lógica e aritmética. S2 S1 S0 escolhe a operação: 0 A+B, 1 A−B, 2 A AND B, 3 A OR B, 4 A XOR B, 5 NOT A, 6 A vezes 2, 7 copia B. Z=1 quando o resultado é zero."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "alu4"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

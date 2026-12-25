@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Flip-flop JK com preset e clear"
+categoria = "Memória"
+descricao = "J liga, K desliga, os dois invertem, na borda de subida. PR=1 liga e CLR=1 desliga na hora."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "jkffpc"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

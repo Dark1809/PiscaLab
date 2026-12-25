@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Gerador de sinal (DC, seno, PWM...)"
+categoria = "Fontes e terra"
+descricao = "Tensão ou sinal num ponto do circuito, em relação ao terra: DC, seno, cosseno, quadrada, PWM, triangular, dente de serra, pulso, degrau, exponencial, AM, FM e ruído. Tem um pino só: encoste a ponta da haste no fio. Escolha a forma de onda no painel Propriedades."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "vgen"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+wave = 0.0
+voltage = 12.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

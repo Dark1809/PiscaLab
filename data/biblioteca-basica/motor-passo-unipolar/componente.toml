@@ -1,0 +1,36 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Motor de passo unipolar (5 fios)"
+categoria = "Motores"
+descricao = "Fio comum + 4 meias-bobinas (A, B, C, D). 16 polos e redução 64 = 2048 passos por volta; polos e redução se mudam à vontade. Ligue o COM no +."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "stepper-uni"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+poles = 16.0
+gear = 64.0
+r = 50.0
+l = 0.02
+km = 0.3
+j = 1e-05
+b = 0.001
+
+[variantes.pinos] # pino do símbolo = pino do modelo

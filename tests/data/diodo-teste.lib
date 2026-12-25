@@ -1,0 +1,13 @@
+* Modelo de teste do PiscaLab (CC0-1.0). Escrito para os testes do
+* importador; não é arquivo de fabricante. Imita o formato comum deles:
+* NOTE: the SPICE node order is not the package pin order.
+*       Node 1 = cathode, node 2 = anode.
+.SUBCKT DTESTE 1 2
+D1 2 3 DMAIN
+R1 3 1 0.5
+.ENDS DTESTE
+*
+.MODEL DMAIN D(IS=2.5n N=1.75 CJO=4p
++ BV=100 IBV=100u) ; parametros tipicos
+*
+.model DSOLTO D(Is=1e-14 N=1)

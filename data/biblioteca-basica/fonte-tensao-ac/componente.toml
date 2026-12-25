@@ -1,0 +1,32 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Fonte de tensão AC"
+categoria = "Fontes e terra"
+descricao = "Fonte senoidal ideal."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "vac"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+amplitude = 1.0
+frequency = 60.0
+offset = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

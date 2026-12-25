@@ -1,0 +1,35 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Motor DC (com parâmetros)"
+categoria = "Motores"
+descricao = "Modelo completo: resistência, indutância, constante Ke, inércia, atrito e carga. Valores iniciais de exemplo: troque pelos do datasheet."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "motor-dcp"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+r = 2.0
+l = 0.001
+ke = 0.01
+j = 1e-05
+b = 1e-06
+tload = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

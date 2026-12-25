@@ -1,0 +1,32 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Amplificador operacional ideal"
+categoria = "Circuitos integrados (ideais)"
+descricao = "Ganho alto, saída limitada pelas alimentações V+ e V−."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "opamp"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+gain = 100000.0
+gbw = 1000000.0
+rout = 1.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

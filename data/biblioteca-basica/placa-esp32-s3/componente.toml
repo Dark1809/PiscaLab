@@ -1,0 +1,306 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Placa ESP32-S3 (44 pinos, LED RGB)"
+categoria = "Microcontroladores"
+descricao = "Placa de desenvolvimento com o ESP32-S3, na pinagem da DevKitC-1: duas fileiras de 22 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO48 (na versão 1.1 da placa ele fica no GPIO38). Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial, USB serial e LED RGB. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-rgb.bin muda a cor do LED com um potenciômetro no pino 4."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ESP32-S3"
+subtitulo = "placa de 44 pinos"
+chip = "esp32s3"
+clock = 240000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = "GPIO48"
+led_tipo = "rgb"
+regulador = true
+adc = true
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "3,3 V: saída do regulador, ou entrada de 3,3 V"
+liga = "VCC"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "3,3 V: saída do regulador, ou entrada de 3,3 V"
+liga = "VCC"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "RST"
+funcao = "liga o chip (em 0 fica em reset)"
+liga = "RESET"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "4"
+funcao = "ADC1_3"
+liga = "GPIO4"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "5"
+funcao = "ADC1_4"
+liga = "GPIO5"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "6"
+funcao = "ADC1_5"
+liga = "GPIO6"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "7"
+funcao = "ADC1_6"
+liga = "GPIO7"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "15"
+funcao = "ADC2_4"
+liga = "GPIO15"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "16"
+funcao = "ADC2_5"
+liga = "GPIO16"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "17"
+funcao = "ADC2_6"
+liga = "GPIO17"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "18"
+funcao = "ADC2_7"
+liga = "GPIO18"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "8"
+funcao = "ADC1_7 · SDA"
+liga = "GPIO8"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "3"
+funcao = "ADC1_2 · lido ao ligar"
+liga = "GPIO3"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "46"
+funcao = "lido ao ligar"
+liga = "GPIO46"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "9"
+funcao = "ADC1_8 · SCL"
+liga = "GPIO9"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "10"
+funcao = "ADC1_9 · SS"
+liga = "GPIO10"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "11"
+funcao = "ADC2_0 · MOSI"
+liga = "GPIO11"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "12"
+funcao = "ADC2_1 · SCK"
+liga = "GPIO12"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "13"
+funcao = "ADC2_2 · MISO"
+liga = "GPIO13"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "14"
+funcao = "ADC2_3"
+liga = "GPIO14"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "5V"
+funcao = "entrada de 5 V (a mesma do USB)"
+liga = "VIN"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "TX"
+funcao = "GPIO43 · serial (saída)"
+liga = "GPIO43"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "RX"
+funcao = "GPIO44 · serial (entrada)"
+liga = "GPIO44"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "1"
+funcao = "ADC1_0"
+liga = "GPIO1"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "2"
+funcao = "ADC1_1"
+liga = "GPIO2"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "42"
+funcao = ""
+liga = "GPIO42"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "41"
+funcao = ""
+liga = "GPIO41"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "40"
+funcao = ""
+liga = "GPIO40"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "39"
+funcao = ""
+liga = "GPIO39"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "38"
+funcao = ""
+liga = "GPIO38"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "37"
+funcao = "ocupado nos módulos com PSRAM octal (R8)"
+liga = "GPIO37"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "36"
+funcao = "ocupado nos módulos com PSRAM octal (R8)"
+liga = "GPIO36"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "35"
+funcao = "ocupado nos módulos com PSRAM octal (R8)"
+liga = "GPIO35"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "0"
+funcao = "lido ao ligar"
+liga = "GPIO0"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "45"
+funcao = "lido ao ligar"
+liga = "GPIO45"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "48"
+funcao = ""
+liga = "GPIO48"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "47"
+funcao = ""
+liga = "GPIO47"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "21"
+funcao = ""
+liga = "GPIO21"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "20"
+funcao = "ADC2_9 · USB D+"
+liga = "GPIO20"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "19"
+funcao = "ADC2_8 · USB D−"
+liga = "GPIO19"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "padrao"
+padrao = true
+fabricante = ""
+part_number = "Placa ESP32-S3"
+encapsulamento = "2 x 22 pinos"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

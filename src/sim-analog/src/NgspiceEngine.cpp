@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// This file is part of PiscaLab.
+// Copyright (C) 2026 The PiscaLab contributors
+//
+// PiscaLab is free software: you can redistribute it and/or modify it
+// under the terms of the GNU General Public License as published by the Free
+// Software Foundation, either version 3 of the License, or (at your option)
+// any later version. It is distributed WITHOUT ANY WARRANTY; see the LICENSE
+// file for details.
+
+#include "simc/sim/NgspiceEngine.h"
+
+#include "simc/core/Text.h"
+
+#include <ngspice/sharedspice.h>
+
+#include <cctype>
+#include <clocale>
+#include <set>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+
+namespace simc {
+
+namespace {
+
+std::string lower(std::string s) {
+    for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+}
+
+bool containsNoCase(const std::string& hay, const char* needle) {
+    return lower(hay).find(needle) != std::string::npos;
+}
+
+bool isScaleName(const std::string& n) {
+    return n == "time" || n == "frequency" || n == "v-sweep" || n == "i-sweep" ||
+           n == "temp-sweep" || n == "res-sweep";
+}
+
+} // namespace
+
+NgspiceEngine& NgspiceEngine::instance() {
+    static NgspiceEngine engine;
+    return engine;
+}
+
+// ngspice reads and writes numbers with the C library, so a locale that
+// uses a decimal comma (pt_BR, de_DE...) breaks every netlist line.
+// Qt sets the locale from the environment at startup; force "C" for numbers.
+static void useCNumbers() { std::setlocale(LC_NUMERIC, "C"); }
+
+NgspiceEngine::NgspiceEngine() {
+    useCNumbers();
+    const int rc = ngSpice_Init(&NgspiceEngine::onOutput, &NgspiceEngine::onStatus,
+                                &NgspiceEngine::onExit, &NgspiceEngine::onData, &NgspiceEngine::onInitData,
+                                &NgspiceEngine::onBackgroundRunning, this);
+    usable_ = (rc == 0);
+    // "external" sources and step control for the co-simulation.
+    if (usable_)
+        ngSpice_Init_Sync(&NgspiceEngine::onVsrc, &NgspiceEngine::onIsrc, &NgspiceEngine::onSync, &ident_, this);
+}
+
+NgspiceEngine::~NgspiceEngine() = default;
+
+bool NgspiceEngine::command(const std::string& cmd) {
+    std::vector<char> buf(cmd.begin(), cmd.end());
+    buf.push_back('\0');
+    return ngSpice_Command(buf.data()) == 0;
+}
+
+int NgspiceEngine::onOutput(char* text, int, void* self) {
+    auto* e = static_cast<NgspiceEngine*>(self);
+    std::string line = text ? text : "";
+    std::lock_guard<std::mutex> lock(e->stateMutex_);
+    constexpr const char* kErr = "stderr ";
+    if (line.rfind(kErr, 0) == 0) {
+        line.erase(0, std::strlen(kErr));
+        // Asking a purely analog circuit for its event (digital) nodes makes
+        // XSPICE print this; it is not a failure.
+        const bool harmless = containsNoCase(line, "no event nodes found");
+        if (containsNoCase(line, "error") && !harmless) e->errors_ += line + "\n";
+    } else if (line.rfind("stdout ", 0) == 0) {
+        line.erase(0, 7);
+    }
+    e->log_ += line + "\n";
+    return 0;
+}
+
+int NgspiceEngine::onStatus(char* text, int, void* self) {
+    auto* e = static_cast<NgspiceEngine*>(self);
+    if (!text) return 0;
+    // Status strings look like "tran: 45.3%" or "--ready--".
+    const char* pct = std::strrchr(text, '%');
+    if (!pct) return 0;
+    const char* start = pct;
+    while (start > text && (std::isdigit(static_cast<unsigned char>(start[-1])) || start[-1] == '.'))
+        --start;
+    if (start == pct) return 0;
+    const double value = std::strtod(std::string(start, pct).c_str(), nullptr);
+    ProgressFn fn;
+    {
+        std::lock_guard<std::mutex> lock(e->stateMutex_);
+        fn = e->progress_;
+    }
+    if (fn) fn(value);
+    return 0;
+}
+
+int NgspiceEngine::onExit(int, bool, bool, int, void* self) {
+    // ngspice wants to quit (fatal error). The library must not be used
+    // again in this process; we report it instead of crashing.
+    auto* e = static_cast<NgspiceEngine*>(self);
+    e->usable_ = false;
+    {
+        std::lock_guard<std::mutex> lock(e->stateMutex_);
+        e->errors_ += translate("Core", "ngspice encerrou") + "\n";
+        e->bgFinished_ = true;
+    }
+    e->bgCv_.notify_all();
+    return 0;
+}
+
+int NgspiceEngine::onBackgroundRunning(bool notRunning, int, void* self) {
+    auto* e = static_cast<NgspiceEngine*>(self);
+    if (notRunning) {
+        {
+            std::lock_guard<std::mutex> lock(e->stateMutex_);
+            e->bgFinished_ = true;
+        }
+        e->bgCv_.notify_all();
+    }
+    return 0;
+}
+
+int NgspiceEngine::onInitData(pvecinfoall data, int, void* self) {
+    auto* e = static_cast<NgspiceEngine*>(self);
+    if (!e->cosim_ || !data) return 0;
+    std::vector<std::string> names;
+    for (int i = 0; i < data->veccount; ++i) names.push_back(lower(data->vecs[i]->vecname));
+    e->values_.assign(names.size(), 0.0);
+    e->cosim_->begin(names);
+    return 0;
+}
+
+int NgspiceEngine::onData(pvecvaluesall data, int, int, void* self) {
+    auto* e = static_cast<NgspiceEngine*>(self);
+    if (!e->cosim_ || !data) return 0;
+    const int n = data->veccount;
+    if (int(e->values_.size()) != n) e->values_.assign(n, 0.0);
+    for (int i = 0; i < n; ++i) e->values_[i] = data->vecsa[i]->creal;
+    e->cosim_->accepted(e->values_.data(), n);
+    return 0;
+}
+
+int NgspiceEngine::onVsrc(double* value, double time, char* name, int, void* self) {
+    auto* e = static_cast<NgspiceEngine*>(self);
+    *value = e->cosim_ && name ? e->cosim_->sourceValue(lower(name), time) : 0.0;
+    return 0;
+}
+
+int NgspiceEngine::onIsrc(double* value, double, char*, int, void*) {
+    *value = 0.0;
+    return 0;
+}
+
+int NgspiceEngine::onSync(double time, double* delta, double, int, int, int, void* self) {
+    auto* e = static_cast<NgspiceEngine*>(self);
+    if (!e->cosim_ || !delta) return 0;
+    const double limit = e->cosim_->maxStep(time);
+    if (limit > 0 && *delta > limit) *delta = limit;
+    return 0;
+}
+
+void NgspiceEngine::requestStop() {
+    stopRequested_ = true;
+    if (ngSpice_running()) command("bg_halt");
+}
+
+void NgspiceEngine::collectVectors(SimulationResult& out) {
+    char* plot = ngSpice_CurPlot();
+    if (!plot) return;
+    const std::string plotName = plot;
+    if (plotName == "const") return; // no analysis output was produced
+
+    char** names = ngSpice_AllVecs(plot);
+    for (int i = 0; names && names[i]; ++i) {
+        const std::string full = plotName + "." + names[i];
+        std::vector<char> key(full.begin(), full.end());
+        key.push_back('\0');
+        pvector_info info = ngGet_Vec_Info(key.data());
+        if (!info || info->v_length <= 0) continue;
+
+        SimVector v;
+        v.name = lower(names[i]);
+        if (info->v_compdata) {
+            v.complex.reserve(info->v_length);
+            for (int k = 0; k < info->v_length; ++k)
+                v.complex.emplace_back(info->v_compdata[k].cx_real, info->v_compdata[k].cx_imag);
+        } else if (info->v_realdata) {
+            v.real.assign(info->v_realdata, info->v_realdata + info->v_length);
+        }
+        if (isScaleName(v.name)) out.scaleName = v.name;
+        out.vectors.push_back(std::move(v));
+    }
+    // Event (logic) nodes of XSPICE digital models. Mixed-signal nets use
+    // "<net>_d" on the logic side; results are stored under the net name.
+    std::set<std::string> known(out.nets.netNames().begin(), out.nets.netNames().end());
+    char** evtNodes = ngSpice_AllEvtNodes();
+    for (int i = 0; evtNodes && evtNodes[i]; ++i) {
+        std::string node = lower(evtNodes[i]);
+        std::string net = node;
+        if (!known.count(net) && net.size() > 2 && net.compare(net.size() - 2, 2, "_d") == 0)
+            net = net.substr(0, net.size() - 2);
+        if (!known.count(net) || net == "0") continue;
+        pevt_shared_data data = ngGet_Evt_NodeInfo(evtNodes[i]);
+        if (!data) continue;
+        LogicTrace trace;
+        for (int k = 0; k < data->num_steps; ++k) {
+            const evt_data* e = data->evt_dect[k];
+            if (!e || !e->node_value) continue;
+            const char v = e->node_value[0];
+            const char strength = e->node_value[1];
+            Logic l = v == '0' ? Logic::Low : v == '1' ? Logic::High : Logic::Unknown;
+            if (strength == 'z') l = Logic::HighZ;
+            if (!trace.empty() && trace.back().value == l) continue;
+            if (!trace.empty() && trace.back().time == e->step) trace.back().value = l;
+            else trace.push_back({e->step, l});
+        }
+        out.digital[net] = std::move(trace);
+    }
+
+    // AC: the frequency scale is complex in ngspice; keep a real copy.
+    if (SimVector* f = const_cast<SimVector*>(out.find("frequency")); f && f->isComplex()) {
+        for (const auto& c : f->complex) f->real.push_back(c.real());
+        f->complex.clear();
+    }
+}
+
+SimulationResult NgspiceEngine::run(const Netlist& netlist, const ProgressFn& progress, CoSimulation* cosim) {
+    std::lock_guard<std::mutex> runLock(runMutex_);
+    // Cleared on every way out of this function.
+    struct CoSimGuard {
+        CoSimulation*& slot;
+        ~CoSimGuard() { slot = nullptr; }
+    } guard{cosim_};
+    SimulationResult result;
+    result.kind = netlist.analysis;
+    result.nets = netlist.nets;
+
+    if (!usable_) {
+        result.diagnostics.error(DiagCode::SimulatorError, {}, translate("Core", "libngspice indisponível"));
+        return result;
+    }
+
+    // Drop the previous circuit and its plots.
+    command("destroy all");
+    if (ngSpice_CurPlot() && std::string(ngSpice_CurPlot()) != "const") command("remcirc");
+    {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        log_.clear();
+        errors_.clear();
+        progress_ = progress;
+    }
+    stopRequested_ = false;
+
+    std::vector<std::vector<char>> storage;
+    std::vector<char*> lines;
+    storage.reserve(netlist.lines.size());
+    for (const auto& l : netlist.lines) {
+        storage.emplace_back(l.begin(), l.end());
+        storage.back().push_back('\0');
+        lines.push_back(storage.back().data());
+    }
+    lines.push_back(nullptr);
+    useCNumbers();
+    cosim_ = cosim; // before loading: the operating point already asks the sources
+    ngSpice_Circ(lines.data());
+
+    bool loadFailed = false;
+    {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        loadFailed = !errors_.empty();
+    }
+
+    if (!loadFailed && usable_) {
+        {
+            std::lock_guard<std::mutex> lock(stateMutex_);
+            bgFinished_ = false;
+        }
+        if (command("bg_run")) {
+            std::unique_lock<std::mutex> lock(stateMutex_);
+            bgCv_.wait(lock, [this] { return bgFinished_; });
+        }
+        collectVectors(result);
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(stateMutex_);
+        result.log = log_;
+        progress_ = nullptr;
+        if (!errors_.empty()) result.diagnostics.error(DiagCode::SimulatorError, {}, errors_);
+    }
+    if (cosim) cosim->finish(result);
+    if (stopRequested_) result.diagnostics.warn(DiagCode::SimulatorStopped);
+    else if (result.vectors.empty() && !result.diagnostics.hasErrors())
+        result.diagnostics.error(DiagCode::SimulatorError, {}, translate("Core", "sem resultados"));
+    return result;
+}
+
+} // namespace simc

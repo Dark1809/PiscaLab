@@ -1,0 +1,34 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Fonte de pulso de corrente"
+categoria = "Fontes e terra"
+descricao = "Corrente em onda quadrada entre dois níveis."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "ipulse"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+low = 0.0
+high = 0.001
+frequency = 20.0
+duty = 50.0
+delay = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

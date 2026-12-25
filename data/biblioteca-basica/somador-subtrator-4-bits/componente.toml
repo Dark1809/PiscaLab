@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Somador e subtrator de 4 bits"
+categoria = "Aritmética"
+descricao = "SUB=0 faz A + B e SUB=1 faz A − B em complemento de 2. Na subtração, CO=1 quer dizer que não houve empréstimo. V=1 avisa que o resultado com sinal não coube."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "addsub4"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

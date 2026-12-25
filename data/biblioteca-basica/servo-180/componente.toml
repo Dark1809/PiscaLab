@@ -1,0 +1,33 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Servo motor 180°"
+categoria = "Motores"
+descricao = "Pino SIG recebe pulso de 1 ms (0°) a 2 ms (180°) a cada 20 ms. Mostra o ângulo durante a simulação."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "servo"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+anglemax = 180.0
+pmin = 0.001
+pmax = 0.002
+t60 = 0.1
+
+[variantes.pinos] # pino do símbolo = pino do modelo

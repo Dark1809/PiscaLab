@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Display OLED 128x64 I²C"
+categoria = "Displays"
+descricao = "Tela de desenho com 128 x 64 pontos, de 3,3 V a 5 V, com SDA e SCL. Entende os comandos do controlador SSD1306, endereço 0x3C ou 0x3D."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "oled12864"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+address = 0.0
+screen = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

@@ -1,0 +1,32 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "LED vermelho"
+categoria = "Semicondutores genéricos"
+descricao = "LED genérico, cerca de 2 V a 10 mA. Acende na tela quando passa corrente."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "led"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+color = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo
+"A" = "1"
+"K" = "2"

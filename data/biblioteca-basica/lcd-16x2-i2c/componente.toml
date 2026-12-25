@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "LCD de texto 16x2 com I²C"
+categoria = "Displays"
+descricao = "O LCD 16x2 com o adaptador atrás: só dois fios (SDA e SCL) além da alimentação. Endereço 0x27 ou 0x3F."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "lcd1602i2c"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+address = 0.0
+screen = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

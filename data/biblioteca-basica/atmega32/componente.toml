@@ -1,0 +1,322 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ATmega32"
+categoria = "Microcontroladores"
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-40 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ATmega32"
+subtitulo = "PDIP-40"
+chip = "atmega32"
+clock = 16000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "PB0"
+funcao = "XCK0 · T0"
+liga = "PB0"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "PB1"
+funcao = "T1"
+liga = "PB1"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "PB2"
+funcao = "INT2 · AIN0"
+liga = "PB2"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "PB3"
+funcao = "OC0A (PWM) · AIN1"
+liga = "PB3"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "PB4"
+funcao = "SS · OC0B (PWM)"
+liga = "PB4"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "PB5"
+funcao = "MOSI"
+liga = "PB5"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "PB6"
+funcao = "MISO"
+liga = "PB6"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "PB7"
+funcao = "SCK"
+liga = "PB7"
+lado = "L"
+numero = 8
+
+[[caixa.pinos]]
+nome = "RESET"
+funcao = "reset (ativo em 0)"
+liga = "RESET"
+lado = "L"
+numero = 9
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "L"
+numero = 10
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+numero = 11
+
+[[caixa.pinos]]
+nome = "XTAL2"
+funcao = "cristal"
+liga = "XTAL2"
+lado = "L"
+numero = 12
+
+[[caixa.pinos]]
+nome = "XTAL1"
+funcao = "cristal (o clock vem do parâmetro Clock)"
+liga = "XTAL1"
+lado = "L"
+numero = 13
+
+[[caixa.pinos]]
+nome = "PD0"
+funcao = "RXD0 (serial)"
+liga = "PD0"
+lado = "L"
+numero = 14
+
+[[caixa.pinos]]
+nome = "PD1"
+funcao = "TXD0 (serial)"
+liga = "PD1"
+lado = "L"
+numero = 15
+
+[[caixa.pinos]]
+nome = "PD2"
+funcao = "INT0"
+liga = "PD2"
+lado = "L"
+numero = 16
+
+[[caixa.pinos]]
+nome = "PD3"
+funcao = "INT1"
+liga = "PD3"
+lado = "L"
+numero = 17
+
+[[caixa.pinos]]
+nome = "PD4"
+funcao = "OC1B (PWM)"
+liga = "PD4"
+lado = "L"
+numero = 18
+
+[[caixa.pinos]]
+nome = "PD5"
+funcao = "OC1A (PWM)"
+liga = "PD5"
+lado = "L"
+numero = 19
+
+[[caixa.pinos]]
+nome = "PD6"
+funcao = "ICP1"
+liga = "PD6"
+lado = "L"
+numero = 20
+
+[[caixa.pinos]]
+nome = "PA0"
+funcao = "ADC0"
+liga = "PA0"
+lado = "R"
+numero = 40
+
+[[caixa.pinos]]
+nome = "PA1"
+funcao = "ADC1"
+liga = "PA1"
+lado = "R"
+numero = 39
+
+[[caixa.pinos]]
+nome = "PA2"
+funcao = "ADC2"
+liga = "PA2"
+lado = "R"
+numero = 38
+
+[[caixa.pinos]]
+nome = "PA3"
+funcao = "ADC3"
+liga = "PA3"
+lado = "R"
+numero = 37
+
+[[caixa.pinos]]
+nome = "PA4"
+funcao = "ADC4"
+liga = "PA4"
+lado = "R"
+numero = 36
+
+[[caixa.pinos]]
+nome = "PA5"
+funcao = "ADC5"
+liga = "PA5"
+lado = "R"
+numero = 35
+
+[[caixa.pinos]]
+nome = "PA6"
+funcao = "ADC6"
+liga = "PA6"
+lado = "R"
+numero = 34
+
+[[caixa.pinos]]
+nome = "PA7"
+funcao = "ADC7"
+liga = "PA7"
+lado = "R"
+numero = 33
+
+[[caixa.pinos]]
+nome = "AREF"
+funcao = "referência do ADC"
+liga = "AREF"
+lado = "R"
+numero = 32
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+numero = 31
+
+[[caixa.pinos]]
+nome = "AVCC"
+funcao = "alimentação do ADC"
+liga = "AVCC"
+lado = "R"
+numero = 30
+
+[[caixa.pinos]]
+nome = "PC7"
+funcao = "TOSC2"
+liga = "PC7"
+lado = "R"
+numero = 29
+
+[[caixa.pinos]]
+nome = "PC6"
+funcao = "TOSC1"
+liga = "PC6"
+lado = "R"
+numero = 28
+
+[[caixa.pinos]]
+nome = "PC5"
+funcao = "TDI"
+liga = "PC5"
+lado = "R"
+numero = 27
+
+[[caixa.pinos]]
+nome = "PC4"
+funcao = "TDO"
+liga = "PC4"
+lado = "R"
+numero = 26
+
+[[caixa.pinos]]
+nome = "PC3"
+funcao = "TMS"
+liga = "PC3"
+lado = "R"
+numero = 25
+
+[[caixa.pinos]]
+nome = "PC2"
+funcao = "TCK"
+liga = "PC2"
+lado = "R"
+numero = 24
+
+[[caixa.pinos]]
+nome = "PC1"
+funcao = "SDA"
+liga = "PC1"
+lado = "R"
+numero = 23
+
+[[caixa.pinos]]
+nome = "PC0"
+funcao = "SCL"
+liga = "PC0"
+lado = "R"
+numero = 22
+
+[[caixa.pinos]]
+nome = "PD7"
+funcao = "OC2 (PWM)"
+liga = "PD7"
+lado = "R"
+numero = 21
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "dip40"
+padrao = true
+fabricante = "Microchip"
+part_number = "ATmega32"
+encapsulamento = "PDIP-40"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+clock = 16000000.0
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

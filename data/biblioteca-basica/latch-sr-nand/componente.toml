@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Latch S̅R̅ (com NAND)"
+categoria = "Memória"
+descricao = "O latch de portas NAND: as entradas agem em 0. S̅=0 liga, R̅=0 desliga, as duas em 1 guardam."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "srnand"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

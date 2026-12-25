@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "LCD de texto 20x4"
+categoria = "Displays"
+descricao = "4 linhas de 20 letras, com 4 ou 8 fios de dados. O pino V0 ajusta o contraste. Funciona com a biblioteca LiquidCrystal."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "lcd2004"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+screen = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

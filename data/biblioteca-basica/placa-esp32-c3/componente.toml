@@ -1,0 +1,222 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Placa ESP32-C3 (30 pinos, LED RGB)"
+categoria = "Microcontroladores"
+descricao = "Placa de desenvolvimento com o ESP32-C3, na pinagem da DevKitM-1: duas fileiras de 15 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO8. Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial, USB serial e LED RGB. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/botao-rgb.bin troca a cor do LED com um botão no IO4."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ESP32-C3"
+subtitulo = "placa de 30 pinos"
+chip = "esp32c3"
+clock = 160000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = "GPIO8"
+led_tipo = "rgb"
+regulador = true
+adc = true
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "3,3 V: saída do regulador, ou entrada de 3,3 V"
+liga = "VCC"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "3,3 V: saída do regulador, ou entrada de 3,3 V"
+liga = "VCC"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "IO2"
+funcao = "ADC1_2 · lido ao ligar"
+liga = "GPIO2"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "IO3"
+funcao = "ADC1_3"
+liga = "GPIO3"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "RST"
+funcao = "liga o chip (em 0 fica em reset)"
+liga = "RESET"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "IO0"
+funcao = "ADC1_0"
+liga = "GPIO0"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "IO1"
+funcao = "ADC1_1"
+liga = "GPIO1"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "IO10"
+funcao = ""
+liga = "GPIO10"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "5V"
+funcao = "entrada de 5 V (a mesma do USB)"
+liga = "VIN"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "5V"
+funcao = "entrada de 5 V (a mesma do USB)"
+liga = "VIN"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "TX"
+funcao = "GPIO21 · serial (saída)"
+liga = "GPIO21"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "RX"
+funcao = "GPIO20 · serial (entrada)"
+liga = "GPIO20"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO9"
+funcao = "SCL · lido ao ligar"
+liga = "GPIO9"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO8"
+funcao = "SDA · lido ao ligar"
+liga = "GPIO8"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO7"
+funcao = "SS"
+liga = "GPIO7"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO6"
+funcao = "MOSI"
+liga = "GPIO6"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO5"
+funcao = "MISO · sem leitura analógica"
+liga = "GPIO5"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO4"
+funcao = "ADC1_4 · SCK"
+liga = "GPIO4"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO18"
+funcao = "USB D−"
+liga = "GPIO18"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "IO19"
+funcao = "USB D+"
+liga = "GPIO19"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "padrao"
+padrao = true
+fabricante = ""
+part_number = "Placa ESP32-C3"
+encapsulamento = "2 x 15 pinos"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

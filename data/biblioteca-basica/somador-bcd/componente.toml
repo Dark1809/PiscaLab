@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Somador BCD"
+categoria = "Aritmética"
+descricao = "Soma dois dígitos decimais (0 a 9). S é o dígito do resultado e CO=1 quando passa de 9."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "addbcd"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

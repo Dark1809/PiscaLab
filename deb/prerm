@@ -1,0 +1,17 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# This file is part of PiscaLab.
+# Copyright (C) 2026 The PiscaLab contributors
+#
+# Takes away the desktop icon that postinst created. Circuits and the user's
+# library (~/.local/share/simcircuito) are never touched.
+set -e
+[ "$1" = remove ] || exit 0
+list=/var/lib/piscalab/icones
+if [ -f "$list" ]; then
+    while IFS="$(printf '\t')" read -r user icon; do
+        runuser -u "$user" -- sh -c 'grep -qs "^Exec=/usr/bin/simcircuito" "$1" && rm -f "$1"' sh "$icon" </dev/null || true
+    done <"$list"
+    rm -rf /var/lib/piscalab
+fi
+exit 0

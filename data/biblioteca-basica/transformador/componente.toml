@@ -1,0 +1,33 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Transformador"
+categoria = "Passivos"
+descricao = "Dois enrolamentos acoplados. Relação 10 = o secundário tem 1/10 da tensão."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "transformer"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+lp = 1.0
+ratio = 10.0
+k = 0.999
+rw = 0.1
+
+[variantes.pinos] # pino do símbolo = pino do modelo

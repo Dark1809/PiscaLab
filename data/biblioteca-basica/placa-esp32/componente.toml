@@ -1,0 +1,269 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Placa ESP32 (38 pinos)"
+categoria = "Microcontroladores"
+descricao = "Placa de desenvolvimento comum com o ESP32 clássico: duas fileiras de 19 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO2 (muitas placas têm; confira a sua). O número escrito no pino é o número usado no programa. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-pwm.bin controla o brilho do LED com um potenciômetro no pino 34, e exemplos/oled-i2c.bin mostra os segundos num display OLED (SDA no 21, SCL no 22)."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ESP32"
+subtitulo = "placa de 38 pinos"
+chip = "esp32"
+clock = 240000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = "GPIO2"
+regulador = true
+adc = true
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "3,3 V: saída do regulador, ou entrada de 3,3 V"
+liga = "VCC"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "EN"
+funcao = "liga o chip (em 0 fica em reset)"
+liga = "RESET"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "VP"
+funcao = "GPIO36 · ADC1_0 · só entrada"
+liga = "GPIO36"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "VN"
+funcao = "GPIO39 · ADC1_3 · só entrada"
+liga = "GPIO39"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "34"
+funcao = "ADC1_6 · só entrada"
+liga = "GPIO34"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "35"
+funcao = "ADC1_7 · só entrada"
+liga = "GPIO35"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "32"
+funcao = "ADC1_4"
+liga = "GPIO32"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "33"
+funcao = "ADC1_5"
+liga = "GPIO33"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "25"
+funcao = "DAC1 · ADC2_8"
+liga = "GPIO25"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "26"
+funcao = "DAC2 · ADC2_9"
+liga = "GPIO26"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "27"
+funcao = "ADC2_7"
+liga = "GPIO27"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "14"
+funcao = "ADC2_6"
+liga = "GPIO14"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "12"
+funcao = "ADC2_5 · lido ao ligar"
+liga = "GPIO12"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "13"
+funcao = "ADC2_4"
+liga = "GPIO13"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "D2"
+funcao = "memória flash do módulo: não use"
+liga = ""
+lado = "L"
+
+[[caixa.pinos]]
+nome = "D3"
+funcao = "memória flash do módulo: não use"
+liga = ""
+lado = "L"
+
+[[caixa.pinos]]
+nome = "CMD"
+funcao = "memória flash do módulo: não use"
+liga = ""
+lado = "L"
+
+[[caixa.pinos]]
+nome = "5V"
+funcao = "entrada de 5 V (a mesma do USB)"
+liga = "VIN"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "23"
+funcao = "MOSI"
+liga = "GPIO23"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "22"
+funcao = "SCL"
+liga = "GPIO22"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "TX"
+funcao = "GPIO1 · serial (saída)"
+liga = "GPIO1"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "RX"
+funcao = "GPIO3 · serial (entrada)"
+liga = "GPIO3"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "21"
+funcao = "SDA"
+liga = "GPIO21"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "19"
+funcao = "MISO"
+liga = "GPIO19"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "18"
+funcao = "SCK"
+liga = "GPIO18"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "5"
+funcao = "SS · lido ao ligar"
+liga = "GPIO5"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "17"
+funcao = "TX2"
+liga = "GPIO17"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "16"
+funcao = "RX2"
+liga = "GPIO16"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "4"
+funcao = "ADC2_0"
+liga = "GPIO4"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "0"
+funcao = "ADC2_1 · lido ao ligar"
+liga = "GPIO0"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "2"
+funcao = "ADC2_2 · lido ao ligar"
+liga = "GPIO2"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "15"
+funcao = "ADC2_3 · lido ao ligar"
+liga = "GPIO15"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "D1"
+funcao = "memória flash do módulo: não use"
+liga = ""
+lado = "R"
+
+[[caixa.pinos]]
+nome = "D0"
+funcao = "memória flash do módulo: não use"
+liga = ""
+lado = "R"
+
+[[caixa.pinos]]
+nome = "CLK"
+funcao = "memória flash do módulo: não use"
+liga = ""
+lado = "R"
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "padrao"
+padrao = true
+fabricante = ""
+part_number = "Placa ESP32"
+encapsulamento = "2 x 19 pinos"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

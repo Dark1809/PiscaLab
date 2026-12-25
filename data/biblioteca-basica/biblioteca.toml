@@ -1,0 +1,5 @@
+# Biblioteca do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Básica (comunidade)"
+descricao = "Componentes ideais e genéricos, sem nada de fabricante. Somente leitura."
+licenca = "CC0-1.0"

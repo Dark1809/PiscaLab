@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Gerador de paridade de 8 bits"
+categoria = "Aritmética"
+descricao = "P=1 quando a quantidade de entradas em 1 é ímpar (bit de paridade par). P̅ é o contrário (bit de paridade ímpar)."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "parity8"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

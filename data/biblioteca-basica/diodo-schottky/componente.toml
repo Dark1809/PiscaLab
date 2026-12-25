@@ -1,0 +1,36 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Diodo Schottky genérico"
+categoria = "Semicondutores genéricos"
+descricao = "Queda direta baixa (cerca de 0,3 V)."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "schottky"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+is = 1.6e-07
+n = 1.05
+rs = 0.1
+cjo = 0.0
+bv = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo
+"A" = "1"
+"K" = "2"

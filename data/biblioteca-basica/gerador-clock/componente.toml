@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Gerador de clock"
+categoria = "Entradas e saídas digitais"
+descricao = "Onda quadrada lógica."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "clock"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+frequency = 1.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

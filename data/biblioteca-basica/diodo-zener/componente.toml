@@ -1,0 +1,36 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Diodo zener genérico"
+categoria = "Semicondutores genéricos"
+descricao = "Regula a tensão quando ligado ao contrário. Ajuste a tensão de ruptura."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "zener"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+bv = 5.1
+ibv = 0.001
+is = 1e-14
+n = 1.0
+rs = 1.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo
+"A" = "1"
+"K" = "2"

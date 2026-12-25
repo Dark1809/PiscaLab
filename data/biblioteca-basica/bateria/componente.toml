@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Bateria"
+categoria = "Fontes e terra"
+descricao = "Fonte DC com resistência interna."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "battery"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+voltage = 9.0
+rint = 0.5
+
+[variantes.pinos] # pino do símbolo = pino do modelo

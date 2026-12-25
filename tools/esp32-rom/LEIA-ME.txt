@@ -1,0 +1,16 @@
+ROM do ESP32, do ESP32-C3 e do ESP32-S3
+(esp32-v3-rom.bin, esp32-v3-rom-app.bin, esp32c3-rom.bin, esp32s3_rev0_rom.bin)
+
+É o código que vem gravado nos chips. O QEMU precisa dele para ligar cada um.
+Copyright (c) 2015-2024 Espressif Systems (Shanghai) Co. Ltd.
+
+A Espressif publica essas ROMs em https://github.com/espressif/esp-rom-elfs
+(versão 20241011) sob a licença Apache 2.0, que está em
+LICENSE-Apache-2.0.txt. Os arquivos usados são esp32_rev300_rom.elf,
+esp32c3_rev3_rom.elf e esp32s3_rev0_rom.elf. Os .bin são o conteúdo deles
+arrumado como fica na memória do chip: conferir.py refaz os quatro a partir
+dos ELF, e eles saem iguais, byte a byte. No esp32-v3-rom-app.bin (segundo
+núcleo do ESP32) 51 endereços apontam para a memória do segundo núcleo.
+
+As ROMs incluem bibliotecas de terceiros; a lista e as licenças estão em
+https://docs.espressif.com/projects/esp-idf/en/latest/esp32/COPYRIGHT.html

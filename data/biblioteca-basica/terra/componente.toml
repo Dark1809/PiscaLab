@@ -1,0 +1,29 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Terra"
+categoria = "Fontes e terra"
+descricao = "Referência de 0 V do circuito."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "ground"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+
+[variantes.pinos] # pino do símbolo = pino do modelo

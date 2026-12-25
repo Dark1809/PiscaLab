@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "SCR (tiristor) genérico"
+categoria = "Semicondutores genéricos"
+descricao = "Dispara com um pulso no gate e fica conduzindo até a corrente cair. Modelo aproximado."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "scr"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+rgk = 1000.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

@@ -1,0 +1,36 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Diodo genérico"
+categoria = "Semicondutores genéricos"
+descricao = "Parâmetros padrão do SPICE. Duplique e ajuste com o datasheet."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "diode"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+is = 1e-14
+n = 1.0
+rs = 0.0
+cjo = 0.0
+tt = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo
+"A" = "1"
+"K" = "2"

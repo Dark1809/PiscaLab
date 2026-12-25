@@ -1,0 +1,80 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# This file is part of PiscaLab.
+# Copyright (C) 2026 The PiscaLab contributors
+#
+# "Desinstalar PiscaLab" in the menu: takes away the package and also the
+# ones that came along with it, which the system would otherwise leave
+# behind. Packages that another program needs stay, and so do the circuits,
+# the library and the settings of the person.
+#   desinstalar             asks, with windows
+#   desinstalar --remover   does it, as root (called by the first)
+
+unneeded() { apt-get -s "$@" 2>/dev/null | awk '$1 == "Remv" || $1 == "Purg" { print $2 }' | sort -u; }
+
+# What nobody needs any more once PiscaLab is gone, and only that: leftovers
+# of other programs, already there before, are not our business.
+packages() {
+    tmp=$(mktemp -d) || return 1
+    unneeded autoremove >"$tmp/before"
+    unneeded autoremove piscalab >"$tmp/after"
+    comm -13 "$tmp/before" "$tmp/after"
+    rm -rf "$tmp"
+}
+
+remove() {
+    list=$(packages)
+    echo "$list" | grep -qx piscalab || { echo "PiscaLab: apt"; return 1; }
+    # shellcheck disable=SC2086
+    [ "$(unneeded purge $list)" = "$list" ] || list=piscalab # never more than listed
+    # shellcheck disable=SC2086
+    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=60 purge -y $list
+}
+
+ask() {
+    case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in
+    pt*)
+        title="Desinstalar PiscaLab"
+        question="Remover o PiscaLab e os pacotes que vieram junto com ele?\n\nPacotes que outros programas usam ficam. Seus circuitos, sua biblioteca e suas configurações também ficam."
+        yes=Desinstalar no=Cancelar
+        working="Removendo..."
+        finished="Pronto. O PiscaLab foi removido."
+        failed="Não consegui remover o PiscaLab. Feche outros instaladores de programas e tente de novo."
+        ;;
+    zh*)
+        title="解除安裝 PiscaLab"
+        question="要移除 PiscaLab 以及隨它安裝的套件嗎？\n\n其他程式需要的套件會保留。您的電路、元件庫和設定也會保留。"
+        yes=解除安裝 no=取消
+        working="正在移除..."
+        finished="完成。PiscaLab 已移除。"
+        failed="無法移除 PiscaLab。請關閉其他安裝程式後再試一次。"
+        ;;
+    *)
+        title="Uninstall PiscaLab"
+        question="Remove PiscaLab and the packages that came with it?\n\nPackages that other programs use stay. Your circuits, library and settings also stay."
+        yes=Uninstall no=Cancel
+        working="Removing..."
+        finished="Done. PiscaLab was removed."
+        failed="PiscaLab could not be removed. Close other installers and try again."
+        ;;
+    esac
+    zenity --question --title="$title" --icon=piscalab --width=420 \
+        --ok-label="$yes" --cancel-label="$no" --text="$question" || return 0
+    # One window until the end: zenity itself may be among what is removed.
+    {
+        echo "# $working"
+        LC_ALL=C pkexec /usr/lib/simcircuito/desinstalar --remover >/dev/null 2>&1
+        case $? in
+        0) echo "# $finished" ;;
+        126) echo "# $no" ;; # the person closed the password window
+        *) echo "# $failed" ;;
+        esac
+        echo 100
+    } | zenity --progress --pulsate --no-cancel --title="$title" --width=420 --text="$working"
+}
+
+# The shell has read everything by now, so this file can go away.
+case ${1:-} in
+--remover) export LC_ALL=C; remove; exit ;;
+*) ask; exit ;;
+esac

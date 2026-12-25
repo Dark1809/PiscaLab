@@ -1,0 +1,182 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ATtiny2313"
+categoria = "Microcontroladores"
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-20 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ATtiny2313"
+subtitulo = "PDIP-20"
+chip = "attiny2313"
+clock = 8000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "RESET"
+funcao = "PA2 · reset (ativo em 0)"
+liga = "RESET"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "PD0"
+funcao = "RXD (serial)"
+liga = "PD0"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "PD1"
+funcao = "TXD (serial)"
+liga = "PD1"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "PA1"
+funcao = "XTAL2"
+liga = "PA1"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "PA0"
+funcao = "XTAL1"
+liga = "PA0"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "PD2"
+funcao = "INT0"
+liga = "PD2"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "PD3"
+funcao = "INT1"
+liga = "PD3"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "PD4"
+funcao = "T0"
+liga = "PD4"
+lado = "L"
+numero = 8
+
+[[caixa.pinos]]
+nome = "PD5"
+funcao = "T1 · OC0B (PWM)"
+liga = "PD5"
+lado = "L"
+numero = 9
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+numero = 10
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "R"
+numero = 20
+
+[[caixa.pinos]]
+nome = "PB7"
+funcao = "SCK · SCL"
+liga = "PB7"
+lado = "R"
+numero = 19
+
+[[caixa.pinos]]
+nome = "PB6"
+funcao = "MISO"
+liga = "PB6"
+lado = "R"
+numero = 18
+
+[[caixa.pinos]]
+nome = "PB5"
+funcao = "MOSI · SDA"
+liga = "PB5"
+lado = "R"
+numero = 17
+
+[[caixa.pinos]]
+nome = "PB4"
+funcao = "OC1B (PWM)"
+liga = "PB4"
+lado = "R"
+numero = 16
+
+[[caixa.pinos]]
+nome = "PB3"
+funcao = "OC1A (PWM)"
+liga = "PB3"
+lado = "R"
+numero = 15
+
+[[caixa.pinos]]
+nome = "PB2"
+funcao = "OC0A (PWM)"
+liga = "PB2"
+lado = "R"
+numero = 14
+
+[[caixa.pinos]]
+nome = "PB1"
+funcao = "AIN1"
+liga = "PB1"
+lado = "R"
+numero = 13
+
+[[caixa.pinos]]
+nome = "PB0"
+funcao = "AIN0"
+liga = "PB0"
+lado = "R"
+numero = 12
+
+[[caixa.pinos]]
+nome = "PD6"
+funcao = "ICP"
+liga = "PD6"
+lado = "R"
+numero = 11
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "dip20"
+padrao = true
+fabricante = "Microchip"
+part_number = "ATtiny2313"
+encapsulamento = "PDIP-20"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+clock = 8000000.0
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Flip-flop JK de borda de descida"
+categoria = "Memória"
+descricao = "Como o JK, mas muda quando o clock desce (a bolinha no clock). É o que os livros usam no contador assíncrono."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "jkffn"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo

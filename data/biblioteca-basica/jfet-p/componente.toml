@@ -1,0 +1,35 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "JFET canal P genérico"
+categoria = "Semicondutores genéricos"
+descricao = "Parâmetros padrão do SPICE."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "pjf"
+niveis = ["basico", "intermediario"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+vto = -2.0
+beta = 0.0001
+lambda = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo
+"D" = "1"
+"G" = "2"
+"S" = "3"

@@ -1,0 +1,26 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: PiscaLab
+Comment: Everything the package uses, with licences and origins, is listed in
+ THIRD_PARTY.md, in this folder. The source code of PiscaLab and of the QEMU
+ in this package is in PiscaLab-fontes.tar, delivered next to it.
+
+Files: *
+Copyright: 2026 The PiscaLab contributors
+License: GPL-3+
+ On Debian systems, the full text is in /usr/share/common-licenses/GPL-3.
+
+Files: usr/share/simcircuito/biblioteca-basica/*
+Copyright: 2026 The PiscaLab contributors
+License: CC0-1.0
+ On Debian systems, the full text is in /usr/share/common-licenses/CC0-1.0.
+ The example programs of the chips carry their own notices next to them.
+
+Files: usr/lib/simcircuito/qemu-esp32/*
+Copyright: Fabrice Bellard and the QEMU contributors; Espressif; lcgamboa
+License: GPL-2
+ On Debian systems, the full text is in /usr/share/common-licenses/GPL-2.
+
+Files: usr/lib/simcircuito/qemu-esp32/rom/*
+Copyright: 2015-2022 Espressif Systems (Shanghai) Co. Ltd.
+License: Apache-2.0
+ On Debian systems, the full text is in /usr/share/common-licenses/Apache-2.0.

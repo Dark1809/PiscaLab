@@ -1,0 +1,140 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ATtiny84"
+categoria = "Microcontroladores"
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-14 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB2."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ATtiny84"
+subtitulo = "PDIP-14"
+chip = "attiny84"
+clock = 8000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "PB0"
+funcao = "XTAL1"
+liga = "PB0"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "PB1"
+funcao = "XTAL2"
+liga = "PB1"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "RESET"
+funcao = "PB3 · reset (ativo em 0)"
+liga = "RESET"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "PB2"
+funcao = "INT0 · OC0A (PWM)"
+liga = "PB2"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "PA7"
+funcao = "ADC7 · OC0B (PWM)"
+liga = "PA7"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "PA6"
+funcao = "ADC6 · MOSI · SDA · OC1A (PWM)"
+liga = "PA6"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+numero = 14
+
+[[caixa.pinos]]
+nome = "PA0"
+funcao = "ADC0 · AREF"
+liga = "PA0"
+lado = "R"
+numero = 13
+
+[[caixa.pinos]]
+nome = "PA1"
+funcao = "ADC1 · AIN0"
+liga = "PA1"
+lado = "R"
+numero = 12
+
+[[caixa.pinos]]
+nome = "PA2"
+funcao = "ADC2 · AIN1"
+liga = "PA2"
+lado = "R"
+numero = 11
+
+[[caixa.pinos]]
+nome = "PA3"
+funcao = "ADC3"
+liga = "PA3"
+lado = "R"
+numero = 10
+
+[[caixa.pinos]]
+nome = "PA4"
+funcao = "ADC4 · SCK · SCL"
+liga = "PA4"
+lado = "R"
+numero = 9
+
+[[caixa.pinos]]
+nome = "PA5"
+funcao = "ADC5 · MISO · OC1B (PWM)"
+liga = "PA5"
+lado = "R"
+numero = 8
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "dip14"
+padrao = true
+fabricante = "Microchip"
+part_number = "ATtiny84"
+encapsulamento = "PDIP-14"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+clock = 8000000.0
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

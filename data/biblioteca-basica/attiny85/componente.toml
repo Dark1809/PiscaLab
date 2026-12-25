@@ -1,0 +1,98 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "ATtiny85"
+categoria = "Microcontroladores"
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-8 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB0."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "ATtiny85"
+subtitulo = "PDIP-8"
+chip = "attiny85"
+clock = 8000000.0
+programa = "" # .hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "RESET"
+funcao = "PB5 · reset (ativo em 0) · ADC0"
+liga = "RESET"
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "PB3"
+funcao = "ADC3 · XTAL1"
+liga = "PB3"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "PB4"
+funcao = "ADC2 · XTAL2 · OC1B (PWM)"
+liga = "PB4"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra"
+liga = "GND"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "VCC"
+funcao = "alimentação"
+liga = "VCC"
+lado = "R"
+numero = 8
+
+[[caixa.pinos]]
+nome = "PB2"
+funcao = "SCK · SCL · ADC1 · INT0"
+liga = "PB2"
+lado = "R"
+numero = 7
+
+[[caixa.pinos]]
+nome = "PB1"
+funcao = "MISO · OC0B · OC1A (PWM)"
+liga = "PB1"
+lado = "R"
+numero = 6
+
+[[caixa.pinos]]
+nome = "PB0"
+funcao = "MOSI · SDA · OC0A (PWM) · AREF"
+liga = "PB0"
+lado = "R"
+numero = 5
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "dip8"
+padrao = true
+fabricante = "Microchip"
+part_number = "ATtiny85"
+encapsulamento = "PDIP-8"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+clock = 8000000.0
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Motor DC 5 V pequeno (ideal)"
+categoria = "Motores"
+descricao = "Motorzinho de brinquedo/robô: 5 V e rotação alta. Só dados de placa."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "motor-dc"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+vnom = 5.0
+rpm = 9000.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

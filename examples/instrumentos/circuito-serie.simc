@@ -1,0 +1,208 @@
+{
+    "componentes": [
+        {
+            "biblioteca": {
+            },
+            "espelhado": false,
+            "ordem_parametros": [
+                "dc"
+            ],
+            "parametros": {
+                "dc": 9
+            },
+            "posicao": [
+                0,
+                0
+            ],
+            "precisao": "basico",
+            "referencia": "V1",
+            "rotacao": 0,
+            "tipo": "vdc"
+        },
+        {
+            "biblioteca": {
+            },
+            "espelhado": false,
+            "ordem_parametros": [
+                "value",
+                "tolerance"
+            ],
+            "parametros": {
+                "tolerance": 5,
+                "value": 1000
+            },
+            "posicao": [
+                8,
+                -10
+            ],
+            "precisao": "basico",
+            "referencia": "R1",
+            "rotacao": 0,
+            "tipo": "resistor"
+        },
+        {
+            "biblioteca": {
+            },
+            "espelhado": false,
+            "ordem_parametros": [
+                "value",
+                "tolerance"
+            ],
+            "parametros": {
+                "tolerance": 5,
+                "value": 2000
+            },
+            "posicao": [
+                16,
+                -2
+            ],
+            "precisao": "basico",
+            "referencia": "R2",
+            "rotacao": 90,
+            "tipo": "resistor"
+        },
+        {
+            "biblioteca": {
+            },
+            "espelhado": false,
+            "ordem_parametros": [
+            ],
+            "parametros": {
+            },
+            "posicao": [
+                8,
+                10
+            ],
+            "precisao": "basico",
+            "referencia": "AM1",
+            "rotacao": 180,
+            "tipo": "ammeter"
+        },
+        {
+            "biblioteca": {
+            },
+            "espelhado": false,
+            "ordem_parametros": [
+            ],
+            "parametros": {
+            },
+            "posicao": [
+                24,
+                -2
+            ],
+            "precisao": "basico",
+            "referencia": "VM1",
+            "rotacao": 90,
+            "tipo": "voltmeter"
+        },
+        {
+            "biblioteca": {
+            },
+            "espelhado": false,
+            "ordem_parametros": [
+            ],
+            "parametros": {
+            },
+            "posicao": [
+                0,
+                10
+            ],
+            "precisao": "basico",
+            "referencia": "GND",
+            "rotacao": 0,
+            "tipo": "ground"
+        }
+    ],
+    "fios": [
+        [
+            [
+                0,
+                -4
+            ],
+            [
+                0,
+                -10
+            ],
+            [
+                5,
+                -10
+            ]
+        ],
+        [
+            [
+                11,
+                -10
+            ],
+            [
+                16,
+                -10
+            ],
+            [
+                16,
+                -5
+            ]
+        ],
+        [
+            [
+                16,
+                1
+            ],
+            [
+                16,
+                10
+            ],
+            [
+                11,
+                10
+            ]
+        ],
+        [
+            [
+                5,
+                10
+            ],
+            [
+                0,
+                10
+            ],
+            [
+                0,
+                4
+            ]
+        ],
+        [
+            [
+                24,
+                -5
+            ],
+            [
+                24,
+                -7
+            ],
+            [
+                16,
+                -7
+            ]
+        ],
+        [
+            [
+                24,
+                1
+            ],
+            [
+                24,
+                4
+            ],
+            [
+                16,
+                4
+            ]
+        ]
+    ],
+    "formato": "simcircuito-esquema",
+    "pontas": [
+    ],
+    "rotulos": [
+    ],
+    "versao": 1
+}

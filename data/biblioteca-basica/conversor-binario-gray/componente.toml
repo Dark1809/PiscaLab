@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Conversor binário para Gray"
+categoria = "Codificadores e decodificadores"
+descricao = "Converte 4 bits para código Gray, em que só um bit muda de um número para o próximo."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "bin2gray"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+tpd = 1e-08
+
+[variantes.pinos] # pino do símbolo = pino do modelo
