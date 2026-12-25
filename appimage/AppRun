@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# This file is part of PiscaLab.
+# Copyright (C) 2026 The PiscaLab contributors
+#
+# First thing that runs when the AppImage opens.
+here=$(CDPATH='' cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)
+
+# Too old a system: say so in a window, since nobody sees the terminal.
+if ! problem=$("$here/usr/bin/simcircuito" --version 2>&1 >/dev/null) && [ -n "$problem" ]; then
+    case $problem in
+    *GLIBC*)
+        text="O PiscaLab precisa de um Linux de 2022 ou mais novo.
+PiscaLab needs a Linux from 2022 or newer.
+PiscaLab 需要 2022 年或更新的 Linux。"
+        echo "$text" >&2
+        zenity --error --text="$text" 2>/dev/null || kdialog --error "$text" 2>/dev/null || xmessage "$text" 2>/dev/null
+        exit 1
+        ;;
+    esac
+fi
+
+# The window plugin that goes along is the X11 one; Wayland desktops show it.
+[ -n "${QT_QPA_PLATFORM:-}" ] && [ "${QT_QPA_PLATFORM#wayland}" = "$QT_QPA_PLATFORM" ] || export QT_QPA_PLATFORM=xcb
+# Settings of the Qt of the system do not fit the Qt that goes along.
+unset QT_PLUGIN_PATH QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE LD_LIBRARY_PATH
+exec "$here/usr/bin/simcircuito" "$@"

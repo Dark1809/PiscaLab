@@ -45,15 +45,25 @@
 
 ## 安裝
 
-適用於 64 位元的 **Linux Mint 22** 與 **Ubuntu 24.04**。
+適用於 2022 年以後的 64 位元（Intel 或 AMD）Linux 發行版：Ubuntu、Linux Mint、Debian、Fedora、Arch、openSUSE 等。本儲存庫的 **Releases** 頁面有兩個檔案，只需下載其中一個。
 
-### 使用現成套件
+### 任何 Linux：`PiscaLab.AppImage`
 
-1. 從本儲存庫的 **Releases** 頁面下載 `PiscaLab.deb`。
-2. 按兩下該檔案並點擊「安裝」。
-3. 從選單或桌面的 **PiscaLab** 圖示開啟。
+單一檔案，內含所有需要的內容。不需要安裝，也不需要密碼。
+
+1. 下載 `PiscaLab.AppImage`。
+2. 在檔案上按右鍵，開啟「內容 → 權限」，勾選「允許執行檔案」。
+3. 按兩下該檔案。
+
+使用終端機：`chmod +x PiscaLab.AppImage && ./PiscaLab.AppImage`
+
+### Linux Mint 22 與 Ubuntu 24.04：`PiscaLab.deb`
+
+按兩下即可安裝，並在選單和桌面加入 **PiscaLab** 圖示。
 
 ### 自行編譯
+
+在 Linux Mint 22 與 Ubuntu 24.04 上，`make all` 會自動安裝所需套件。其他發行版請參閱[事先需要安裝的項目](docs/instalar.md#compilar-em-outra-distribuição)（葡萄牙文）。
 
 下載程式碼（本頁的 **Code** 按鈕），在該資料夾開啟終端機並執行：
 
@@ -153,7 +163,6 @@ PiscaLab 由一個人開始，但一個人無法完成所有事情。不論是�
 
 - **發現問題？** 在 PiscaLab 中開啟 **說明 → 回報問題**。它會把電路、晶片程式和版本資訊放進一個 `.zip`，不會自行傳送任何資料。接著請把 `.zip` 附加到[新的 issue](../../issues/new/choose)。表單提供三種語言。
 - **想提交程式碼？** 請先執行 `make ci`。程式碼與註解使用英文；文件與畫面文字以葡萄牙文撰寫，再翻譯成其他語言。
-- **元件與模型：** 請勿提交 LTspice、Proteus 的檔案或廠商的 SPICE 模型。它們各有授權條款，不能收錄在此。
 - **翻譯：** 請見 [docs/traducao.md](docs/traducao.md)（葡萄牙文）。
 
 ## 授權

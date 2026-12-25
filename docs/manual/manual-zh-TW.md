@@ -4,15 +4,26 @@
 
 ## 安裝與開啟
 
-PiscaLab 適用於 64 位元的 **Linux Mint 22** 與 **Ubuntu 24.04**。
+PiscaLab 適用於 2022 年以後的 64 位元 Linux 發行版：Ubuntu、Linux Mint、Debian、Fedora、Arch、openSUSE 等。專案的 **Releases** 頁面有兩個檔案，只需下載其中一個。
 
-1. 從專案的 **Releases** 頁面下載 `PiscaLab.deb`。
-2. 按兩下該檔案，點擊「安裝」並輸入你的密碼。
-3. 從系統選單或桌面的 **PiscaLab** 圖示開啟程式。
+### 任何 Linux：PiscaLab.AppImage
 
-要更新時，用新檔案重複以上步驟即可，你的電路會保留在原處。要移除時，請開啟系統選單中的 **解除安裝 PiscaLab**。
+1. 下載 `PiscaLab.AppImage`。這是內含所有內容的單一檔案，不需要安裝。
+2. 在檔案上按右鍵，開啟「內容 → 權限」，勾選允許執行檔案的選項。
+3. 按兩下該檔案。
 
-安裝檔已附上本手冊。在 PiscaLab 中選擇 **說明 → 使用手冊（PDF）**，會以應用程式目前的語言開啟。
+要更新時，請下載新檔案取代舊檔案。要移除時，刪除該檔案即可。
+
+### Linux Mint 22 與 Ubuntu 24.04：PiscaLab.deb
+
+1. 下載 `PiscaLab.deb`，按兩下該檔案，點擊「安裝」並輸入你的密碼。
+2. 從系統選單或桌面的 **PiscaLab** 圖示開啟程式。
+
+要更新時，用新檔案重複以上步驟。要移除時，請開啟系統選單中的 **解除安裝 PiscaLab**。
+
+無論使用哪一種，更新或移除時你的電路都會保留在原處。
+
+本手冊已隨附。在 PiscaLab 中選擇 **說明 → 使用手冊（PDF）**，會以應用程式目前的語言開啟。
 
 想自行編譯的人，可在 `README.zh-TW.md` 找到所需指令。
 
@@ -411,7 +422,6 @@ PiscaLab 由一個人開始，但一個人無法完成所有事情。如果你�
 2. 用 **Fork** 將專案複製到你的帳號，下載後執行 `make all`。
 3. 從小處開始。執行 `make ci`，再以 **Pull request** 送出。
 
-> 請勿提交 LTspice、Proteus 的檔案或廠商的 SPICE 模型，它們的授權不允許。
 
 ## 授權與協助 {.page}
 

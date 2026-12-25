@@ -56,17 +56,31 @@ Arduino, PlatformIO, avr-gcc, ESP-IDF). Depois, escolha o arquivo no painel
 
 ## Instalar
 
-Feito para **Linux Mint 22** e **Ubuntu 24.04**, de 64 bits.
+Funciona nas distribuições Linux de 2022 em diante, em computadores de 64 bits (Intel
+ou AMD): Ubuntu, Linux Mint, Debian, Fedora, Arch, openSUSE e outras. Há dois arquivos
+na página **Releases** deste repositório. Baixe só um.
 
-### Com o pacote pronto
+### Em qualquer Linux: `PiscaLab.AppImage`
 
-1. Baixe o `PiscaLab.deb` na página **Releases** deste repositório.
-2. Dê dois cliques nele e clique em **Instalar**.
-3. Abra pelo ícone do **PiscaLab**, no menu ou na área de trabalho.
+É um arquivo só, com tudo dentro. Não precisa instalar nem usar a senha.
+
+1. Baixe o `PiscaLab.AppImage`.
+2. Clique nele com o botão direito, abra **Propriedades → Permissões** e marque a opção
+   de **permitir executar como programa**.
+3. Dê dois cliques nele.
+
+Pelo terminal: `chmod +x PiscaLab.AppImage && ./PiscaLab.AppImage`
+
+### No Linux Mint 22 e no Ubuntu 24.04: `PiscaLab.deb`
+
+Instala com dois cliques e põe o ícone do **PiscaLab** no menu e na área de trabalho.
 
 Detalhes, atualização e remoção: [docs/instalar.md](docs/instalar.md).
 
 ### Compilando o código
+
+O `make all` instala os pacotes sozinho no Linux Mint 22 e no Ubuntu 24.04. Em outra
+distribuição, veja [o que instalar antes](docs/instalar.md#compilar-em-outra-distribuição).
 
 Baixe o código (botão **Code** desta página), abra um terminal na pasta e rode:
 
@@ -90,6 +104,7 @@ Nas próximas vezes o comando refaz apenas o que mudou.
 | `make test` | roda os testes |
 | `make ci` | compila do zero em outra pasta e testa tudo |
 | `make deb` | gera o `PiscaLab.deb` (precisa do Docker) |
+| `make appimage` | gera o `PiscaLab.AppImage` (precisa do Docker) |
 | `make install` | instala em `/usr/local` |
 | `make sem-atalho` | tira o ícone do menu e da área de trabalho |
 | `make help` | lista todos |
@@ -187,8 +202,6 @@ coisa, e comece por algo pequeno.
   anexe o `.zip` numa [issue nova](../../issues/new/choose). O formulário está em três idiomas.
 - **Quer mandar código?** Rode `make ci` antes. O código e os comentários são em
   inglês; a documentação e os textos da tela, em português.
-- **Componentes e modelos:** não envie arquivos do LTspice, do Proteus nem modelos
-  SPICE de fabricantes. Cada um tem a sua licença, e eles não podem entrar aqui.
 - **Traduções:** [docs/traducao.md](docs/traducao.md).
 
 ## Licença

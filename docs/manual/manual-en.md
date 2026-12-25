@@ -4,13 +4,24 @@ Version 0.1.0 · Linux
 
 ## Install and open
 
-PiscaLab is made for **Linux Mint 22** and **Ubuntu 24.04**, 64-bit.
+PiscaLab works on 64-bit Linux distributions from 2022 onwards: Ubuntu, Linux Mint, Debian, Fedora, Arch, openSUSE and others. The project's **Releases** page has two files. You only need one.
 
-1. Download `PiscaLab.deb` from the project's **Releases** page.
-2. Double-click it, click **Install** and type your password.
-3. Open it with the **PiscaLab** icon, in the system menu or on the desktop.
+### On any Linux: PiscaLab.AppImage
 
-To update, repeat these steps with the new file. Your circuits stay where they are. To remove it, open **Uninstall PiscaLab** in the system menu.
+1. Download `PiscaLab.AppImage`. It is a single file with everything inside, and there is nothing to install.
+2. Right-click it, open **Properties → Permissions** and tick the option that allows running it as a program.
+3. Double-click it.
+
+To update, download the new file in place of the old one. To remove it, delete the file.
+
+### On Linux Mint 22 and Ubuntu 24.04: PiscaLab.deb
+
+1. Download `PiscaLab.deb`, double-click it, click **Install** and type your password.
+2. Open it with the **PiscaLab** icon, in the system menu or on the desktop.
+
+To update, repeat these steps with the new file. To remove it, open **Uninstall PiscaLab** in the system menu.
+
+Either way, your circuits stay where they are when you update or remove it.
 
 This manual comes with it. In PiscaLab, open **Help → User manual (PDF)**: it appears in the language of the app.
 
@@ -411,7 +422,6 @@ The code is C++17 with Qt 6. These are the parts that need the most help:
 2. Copy the project to your account with **Fork**, download it and run `make all`.
 3. Start with something small. Run `make ci` and send it with a **Pull request**.
 
-> Do not send files from LTspice or Proteus, or SPICE models from manufacturers. Their licenses do not allow it.
 
 ## License and help {.page}
 

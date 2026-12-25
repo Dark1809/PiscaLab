@@ -55,15 +55,29 @@ PlatformIO, avr-gcc, ESP-IDF). Then choose the file in the **Properties** panel 
 
 ## Install
 
-Made for **Linux Mint 22** and **Ubuntu 24.04**, 64-bit.
+It works on Linux distributions from 2022 onwards, on 64-bit computers (Intel or AMD):
+Ubuntu, Linux Mint, Debian, Fedora, Arch, openSUSE and others. There are two files on the
+**Releases** page of this repository. You only need one.
 
-### With the ready-made package
+### On any Linux: `PiscaLab.AppImage`
 
-1. Download `PiscaLab.deb` from the **Releases** page of this repository.
-2. Double-click it and click **Install**.
-3. Open it with the **PiscaLab** icon, in the menu or on the desktop.
+It is a single file with everything inside. No installation and no password needed.
+
+1. Download `PiscaLab.AppImage`.
+2. Right-click it, open **Properties → Permissions** and tick the option that **allows
+   running it as a program**.
+3. Double-click it.
+
+In a terminal: `chmod +x PiscaLab.AppImage && ./PiscaLab.AppImage`
+
+### On Linux Mint 22 and Ubuntu 24.04: `PiscaLab.deb`
+
+It installs with a double click and puts the **PiscaLab** icon in the menu and on the desktop.
 
 ### Building the code
+
+`make all` installs the packages by itself on Linux Mint 22 and Ubuntu 24.04. On other
+distributions, see [what to install first](docs/instalar.md#compilar-em-outra-distribuição) (in Portuguese).
 
 Download the code (**Code** button on this page), open a terminal in the folder and run:
 
@@ -177,8 +191,6 @@ thing, and start with something small.
   `.zip` to a [new issue](../../issues/new/choose). The form comes in three languages.
 - **Want to send code?** Run `make ci` first. Code and comments are in English; the
   documentation and the texts on the screen are in Portuguese, and then translated.
-- **Components and models:** do not send files from LTspice or Proteus, or SPICE models
-  from manufacturers. Each has its own license, and they cannot be included here.
 - **Translations:** see [docs/traducao.md](docs/traducao.md) (in Portuguese).
 
 ## License

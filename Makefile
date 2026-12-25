@@ -7,6 +7,7 @@
 #   make run      compile and open the application
 #   make esp32    download and build the ESP32 simulator (once, takes minutes)
 #   make deb      the package people install with two clicks (docs/instalar.md)
+#   make appimage one file that runs on any Linux, without installing
 #   make docker   one installer file, for people who do not compile
 #   make deps     install the Ubuntu/Mint packages (asks for sudo)
 #   make textos   collect the texts of the interface for translation
@@ -21,7 +22,7 @@ APP        := $(BUILD_DIR)/bin/simcircuito
 
 .DEFAULT_GOAL := build
 
-.PHONY: all configure build test run sem-atalho esp32 textos deb docker deps install clean limpar-pc rebuild ci help \
+.PHONY: all configure build test run sem-atalho esp32 textos deb appimage docker deps install clean limpar-pc rebuild ci help \
     deps-faltando esp32-opcional testes-se-mudou
 
 # The steps of "make all", in order. A new part of the project adds its own
@@ -126,6 +127,10 @@ textos:
 # The package for Ubuntu 24.04 / Mint 22, built inside Docker.
 deb:
 	bash docker/empacotar.sh deb
+
+# One file that runs on any Linux without installing. Needs Docker.
+appimage:
+	bash docker/empacotar.sh appimage
 
 # One installer file with everything inside (docs/docker.md). Needs Docker.
 docker:

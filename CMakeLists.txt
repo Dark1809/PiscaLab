@@ -7,7 +7,7 @@ project(PiscaLab VERSION 0.1.0 LANGUAGES CXX)
 # "https://github.com/someone/PiscaLab". It is where "Relatar um defeito" opens
 # the form and where the program looks for new releases. Empty: the window only
 # saves the package, and there is no notice of new versions.
-set(SIMC_REPOSITORY "")
+set(SIMC_REPOSITORY "https://github.com/Dark1809/PiscaLab")
 
 # Identifier used for install paths:
 #   /usr/share/<APP_ID>/biblioteca-basica  and  ~/.local/share/<APP_ID>/

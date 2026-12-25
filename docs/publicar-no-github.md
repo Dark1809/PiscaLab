@@ -6,15 +6,15 @@ As pessoas contam os defeitos na aba **Issues** do repositório. Os formulários
 português, inglês e chinês já estão em `.github/ISSUE_TEMPLATE/` e aparecem sozinhos.
 
 1. Em **Settings → General → Features**, confira se **Issues** está marcado.
-2. No arquivo `CMakeLists.txt`, perto do começo, escreva o endereço do repositório:
+2. O endereço do repositório fica no arquivo `CMakeLists.txt`, perto do começo:
 
    ```cmake
-   set(SIMC_REPOSITORY "https://github.com/SEU-USUARIO/NOME-DO-REPOSITORIO")
+   set(SIMC_REPOSITORY "https://github.com/Dark1809/PiscaLab")
    ```
 
-   Faça isso antes de gerar o instalador. Com o endereço, a janela **Ajuda → Relatar um
-   defeito…** ganha o botão **Abrir o formulário**, que abre a página certa já preenchida.
-   Sem ele, a janela só salva o pacote `.zip`, e o app não avisa das versões novas.
+   Com ele, a janela **Ajuda → Relatar um defeito…** tem o botão **Abrir o formulário**, que
+   abre a página certa já preenchida, e o app avisa das versões novas. Se o repositório
+   mudar de nome ou de dono, troque a linha antes de gerar o instalador.
 3. Para receber um e-mail a cada relato, clique em **Watch → All Activity** no repositório.
 
 ## A página do projeto (GitHub Pages)
@@ -25,8 +25,8 @@ A pasta `docs/` já tem a página pronta: `index.html` (português), `en.html` e
 1. No repositório, abra **Settings → Pages**.
 2. Em **Source**, escolha **Deploy from a branch**.
 3. Escolha a branch **main** e a pasta **/docs**, e clique em **Save**.
-4. Espere alguns minutos. O endereço aparece ali mesmo, no formato
-   `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+4. Espere alguns minutos. O endereço aparece ali mesmo:
+   `https://dark1809.github.io/PiscaLab/`.
 5. Na página inicial do repositório, clique na engrenagem ao lado de **About** e
    cole o endereço em **Website**, para as pessoas acharem.
 
@@ -46,10 +46,11 @@ em português e tem os links dos outros idiomas no topo.
 
 O botão **Baixar o PiscaLab** abre a página **Releases**:
 
-1. Rode `make deb`. Ele cria `PiscaLab.deb` e `PiscaLab-fontes.tar` em `build-docker/`.
+1. Rode `make deb` e `make appimage`. Eles criam `PiscaLab.deb`, `PiscaLab.AppImage` e
+   `PiscaLab-fontes.tar` em `build-docker/`.
 2. No repositório, abra **Releases → Draft a new release**.
-3. Crie uma etiqueta, por exemplo `v0.1.0`, e anexe **os dois** arquivos. As licenças
-   pedem que as fontes fiquem junto do instalador.
+3. Crie uma etiqueta, por exemplo `v0.1.0`, e anexe **os três** arquivos. As licenças
+   pedem que as fontes fiquem junto dos instaladores.
 4. Clique em **Publish release**.
 
 ## Lançar uma versão nova
@@ -59,7 +60,7 @@ O PiscaLab das pessoas pergunta ao GitHub, uma vez por dia, qual é a última ve
 janela. Para isso funcionar, a cada versão:
 
 1. Aumente o número em `CMakeLists.txt`: `project(PiscaLab VERSION 0.2.0 …)`.
-2. Rode `make deb`.
+2. Rode `make deb` e `make appimage`.
 3. Crie a release com a etiqueta do **mesmo número**, por exemplo `v0.2.0`, e escreva o que
    mudou. Etiquetas com texto, como `v0.2.0-beta`, e releases marcadas como *pre-release*
    não geram aviso.

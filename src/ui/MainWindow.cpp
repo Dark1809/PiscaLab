@@ -763,15 +763,23 @@ bool MainWindow::saveToLibrary(int partId, const QString& givenName) {
     return true;
 }
 
+// The same as QMenu::addAction with a shortcut, which is only in Qt 6.3.
+template <class... Receiver>
+static QAction* withKey(QMenu* menu, const QString& text, const QKeySequence& key, Receiver&&... receiver) {
+    QAction* a = menu->addAction(text, std::forward<Receiver>(receiver)...);
+    a->setShortcut(key);
+    return a;
+}
+
 void MainWindow::buildMenus() {
     using C = SchematicView::Command;
     auto* file = menuBar()->addMenu(tr("&Arquivo"));
-    QAction* newAction = file->addAction(tr("Novo projeto…"), QKeySequence::New, this, &MainWindow::newProject);
+    QAction* newAction = withKey(file, tr("Novo projeto…"), QKeySequence::New, this, &MainWindow::newProject);
     QAction* quickAction = file->addAction(tr("Circuito rápido (sem projeto)"), this, [this] { openInEditor(Schematic()); });
-    QAction* openAction = file->addAction(tr("Abrir projeto…"), QKeySequence::Open, this, &MainWindow::open);
-    editorActions_ << file->addAction(tr("Salvar"), QKeySequence::Save, this, [this] { save(false); });
-    editorActions_ << file->addAction(tr("Salvar como…"), QKeySequence::SaveAs, this, [this] { save(true); });
-    editorActions_ << file->addAction(tr("Fechar a aba"), QKeySequence::Close, this, [this] { closeCircuit(current_); });
+    QAction* openAction = withKey(file, tr("Abrir projeto…"), QKeySequence::Open, this, &MainWindow::open);
+    editorActions_ << withKey(file, tr("Salvar"), QKeySequence::Save, this, [this] { save(false); });
+    editorActions_ << withKey(file, tr("Salvar como…"), QKeySequence::SaveAs, this, [this] { save(true); });
+    editorActions_ << withKey(file, tr("Fechar a aba"), QKeySequence::Close, this, [this] { closeCircuit(current_); });
     file->addSeparator();
     auto* examples = file->addMenu(tr("Abrir exemplo"));
     for (const auto& ex : exampleCatalog(libs_->paths().basicLibrary))
@@ -810,7 +818,7 @@ void MainWindow::buildMenus() {
         editModel(id);
     });
     file->addSeparator();
-    file->addAction(tr("Sair"), QKeySequence::Quit, this, &QWidget::close);
+    withKey(file, tr("Sair"), QKeySequence::Quit, this, &QWidget::close);
 
     auto* edit = menuBar()->addMenu(tr("&Editar"));
     // The toolbar shows only arrows for undo/redo; the menu spells them out.
@@ -892,7 +900,7 @@ void MainWindow::buildMenus() {
             if (!QDesktopServices::openUrl(QUrl::fromLocalFile(file)))
                 QMessageBox::information(this, tr("Manual de uso (PDF)"), tr("Não foi possível abrir o PDF. Ele está em %1").arg(file));
         })->setObjectName(QStringLiteral("openManual"));
-    help->addAction(tr("Atalhos do teclado"), QKeySequence(Qt::Key_F1), this, [this] {
+    withKey(help, tr("Atalhos do teclado"), QKeySequence(Qt::Key_F1), this, [this] {
         QDialog dialog(this);
         dialog.setWindowTitle(tr("Atalhos do teclado"));
         auto* l = new QVBoxLayout(&dialog);

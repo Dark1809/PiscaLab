@@ -11,7 +11,9 @@
 
 #pragma once
 
+#ifndef Q_MOC_RUN // the moc of Qt 6.2 cannot read this one
 #include <filesystem>
+#endif
 #include <map>
 #include <memory>
 #include <optional>

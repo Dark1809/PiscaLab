@@ -18,6 +18,7 @@
 #include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QVersionNumber>
 
@@ -33,9 +34,8 @@ const QString kPage = QStringLiteral("atualizacao/pagina");
 // "v0.2.0" → 0.2.0; null when it is not a plain version number.
 QVersionNumber number(QString text) {
     if (text.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) text.remove(0, 1);
-    qsizetype end = 0;
-    const QVersionNumber n = QVersionNumber::fromString(text, &end);
-    return end == text.size() ? n.normalized() : QVersionNumber();
+    static const QRegularExpression plain(QStringLiteral("^[0-9]+(\\.[0-9]+)*$"));
+    return plain.match(text).hasMatch() ? QVersionNumber::fromString(text).normalized() : QVersionNumber();
 }
 
 } // namespace

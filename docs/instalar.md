@@ -1,3 +1,29 @@
+# Instalar o PiscaLab
+
+| Seu Linux | O que baixar |
+|---|---|
+| Linux Mint 22 ou Ubuntu 24.04 | `PiscaLab.deb` (ou o AppImage) |
+| Qualquer outro, de 2022 em diante | `PiscaLab.AppImage` |
+
+Os dois são para computadores de 64 bits (Intel ou AMD).
+
+# Rodar em qualquer Linux (PiscaLab.AppImage)
+
+1. Clique no arquivo com o botão direito, abra **Propriedades → Permissões** e marque
+   a opção de permitir executar como programa.
+2. Dê **dois cliques** nele.
+
+Não instala nada, não pede senha e não precisa de internet: o Qt, o ngspice, o
+simulador do ESP32 e os manuais vão dentro do arquivo.
+
+- **Atualizar:** baixe o arquivo novo no lugar do antigo.
+- **Remover:** apague o arquivo. Seus circuitos e a sua biblioteca
+  (`~/.local/share/simcircuito`) não são apagados.
+- **Não abre?** Rode no terminal para ver o motivo: `./PiscaLab.AppImage`. Se ele
+  reclamar de `fusermount` ou `FUSE`, use `./PiscaLab.AppImage --appimage-extract-and-run`.
+- Precisa de um sistema com a glibc 2.35 ou mais nova (`ldd --version` mostra). Não
+  roda no Alpine e em outros sistemas sem glibc, nem em processadores ARM.
+
 # Instalar com dois cliques (PiscaLab.deb)
 
 Para Linux Mint 22 e Ubuntu 24.04, de 64 bits (Intel ou AMD).
@@ -30,6 +56,23 @@ programa que você compilou. A pasta do projeto pode ter espaços e acentos. Se
 você apagar o ícone da área de trabalho, ele não volta sozinho. Se mudar a pasta
 de lugar, rode `make` de novo. Para tirar os ícones: `make sem-atalho`.
 
+### Compilar em outra distribuição
+
+O `make all` só sabe instalar pacotes no Linux Mint e no Ubuntu. Em outro sistema,
+instale antes, pelo gerenciador de pacotes dele, estas ferramentas e as bibliotecas
+**com os arquivos de desenvolvimento** (pacotes `-devel` ou `-dev`):
+
+- compilador C++17, CMake 3.21 ou mais novo, pkg-config e git;
+- Qt 6.2 ou mais novo: base (Widgets e Network) e ferramentas de tradução (Linguist);
+- ngspice com a biblioteca compartilhada (`libngspice`) e os modelos digitais (XSPICE);
+- Poppler para Qt 6, libzip, toml++, simavr, libelf e Catch2 3;
+- para o ESP32: Ninja, Python 3 com venv, flex, bison, GLib, pixman, libslirp e libgcrypt.
+
+Depois, `make` compila e `make esp32` prepara o ESP32. Esse caminho ainda não foi
+testado fora do Ubuntu e do Mint: se der errado, abra uma *issue* com a mensagem.
+
+Sem instalar nada disso, quem tem o Docker pode rodar `make appimage`.
+
 ## Testar o pacote num computador que já compilou
 
     make limpar-pc
@@ -56,6 +99,12 @@ Ubuntu 24.04 limpo, seja qual for o seu sistema. O resultado fica em
 - `PiscaLab.deb`: o pacote, para entregar às pessoas;
 - `PiscaLab-fontes.tar`: o código-fonte do app e do QEMU, que as licenças pedem
   para ficar disponível **junto** (`THIRD_PARTY.md`).
+
+    make appimage
+
+Gera o `PiscaLab.AppImage` do mesmo jeito, compilando num Ubuntu 22.04, e o mesmo
+`PiscaLab-fontes.tar`. Na primeira vez demora, porque compila também o Qt e o ngspice
+que vão dentro do arquivo. Por dentro: `appimage/`.
 
 ## Como funciona por dentro
 

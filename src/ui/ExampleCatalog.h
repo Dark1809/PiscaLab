@@ -15,7 +15,9 @@
 #include <QString>
 #include <QVector>
 
+#ifndef Q_MOC_RUN // the moc of Qt 6.2 cannot read this one
 #include <filesystem>
+#endif
 #include <functional>
 
 namespace simc::ui {

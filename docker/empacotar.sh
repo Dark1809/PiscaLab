@@ -4,8 +4,9 @@
 # Copyright (C) 2026 The PiscaLab contributors
 #
 # "make deb": builds PiscaLab.deb, which installs with two clicks (docs/instalar.md).
+# "make appimage": builds PiscaLab.AppImage, one file for any Linux.
 # "make docker": builds the image and writes one installer file (docs/docker.md).
-# Both go to build-docker/, with the source code that has to go along.
+# All go to build-docker/, with the source code that has to go along.
 set -eu
 cd "$(dirname "$0")/.."
 . docker/app.conf
@@ -24,10 +25,20 @@ build() { # extra words come from the environment, so they are split on purpose
     docker build -f "${DOCKERFILE:-docker/Dockerfile}" ${DOCKER_BUILD_ARGS:-} "$@" .
 }
 build --target source --output "$tmp/source"
+# The libraries inside the AppImage; the other packages do not carry them.
+if [ "${1:-docker}" = appimage ]; then
+    DOCKERFILE=${DOCKERFILE_APPIMAGE:-appimage/Dockerfile} build --target library-source --output "$tmp/source/bibliotecas"
+fi
 source=$out/$APP_NAME-fontes.tar
 git archive --prefix="$APP_ID/" -o "$tmp/source/$APP_ID-fonte.tar.gz" HEAD
 tar -cf "$source" -C "$tmp/source" .
 echo "Código-fonte, para entregar junto: $source ($(du -h "$source" | cut -f1))"
+
+if [ "${1:-docker}" = appimage ]; then
+    DOCKERFILE=${DOCKERFILE_APPIMAGE:-appimage/Dockerfile} build --target appimage --output "$out"
+    echo "Pronto: $out/PiscaLab.AppImage ($(du -h "$out/PiscaLab.AppImage" | cut -f1))"
+    exit 0
+fi
 
 if [ "${1:-docker}" = deb ]; then
     build --target deb --output "$out"

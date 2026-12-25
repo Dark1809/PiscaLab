@@ -32,7 +32,16 @@ isso ele roda em outro processo e os dois trocam mensagens de texto simples.
 Quem compila o app usa `make esp32`; o pacote do `make docker` já leva o QEMU
 compilado.
 
-## Pacotes prontos (`make deb` e `make docker`)
+## Pacotes prontos (`make deb`, `make appimage` e `make docker`)
+
+O `PiscaLab.AppImage` leva tudo dentro: o PiscaLab, o QEMU, o Qt, o ngspice, o
+Poppler, o simavr e as bibliotecas que eles usam. O Qt, o ngspice e o Poppler são
+compilados sem alteração a partir dos pacotes-fonte do Ubuntu 24.04; as outras vêm
+prontas do Ubuntu 22.04. A licença de cada uma e a lista com as versões ficam em
+`usr/share/doc/simcircuito/bibliotecas/`, dentro do arquivo. O começo do arquivo é o
+[type2-runtime](https://github.com/AppImage/type2-runtime) do AppImage (MIT). Vale a
+mesma regra do fonte: o `PiscaLab-fontes.tar` vai junto e tem o código das que são GPL
+ou LGPL e foram compiladas por nós; o das outras está no arquivo do Ubuntu.
 
 O `PiscaLab.deb` leva só o PiscaLab e o QEMU; o resto é instalado pelo próprio
 sistema. Vale para ele a mesma regra do fonte, explicada abaixo.

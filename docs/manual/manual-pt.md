@@ -4,13 +4,24 @@ Versão 0.1.0 · Linux
 
 ## Instalar e abrir
 
-O PiscaLab é feito para o **Linux Mint 22** e o **Ubuntu 24.04**, de 64 bits.
+O PiscaLab funciona nas distribuições Linux de 2022 em diante, de 64 bits: Ubuntu, Linux Mint, Debian, Fedora, Arch, openSUSE e outras. Na página **Releases** do projeto há dois arquivos. Baixe só um.
 
-1. Baixe o arquivo `PiscaLab.deb` na página **Releases** do projeto.
-2. Dê dois cliques nele, clique em **Instalar** e digite a sua senha.
-3. Abra pelo ícone do **PiscaLab**, no menu do sistema ou na área de trabalho.
+### Em qualquer Linux: PiscaLab.AppImage
 
-Para atualizar, repita os passos com o arquivo novo. Os seus circuitos continuam no lugar. Para remover, abra **Desinstalar PiscaLab** no menu do sistema.
+1. Baixe o `PiscaLab.AppImage`. É um arquivo só, com tudo dentro, e não precisa instalar.
+2. Clique nele com o botão direito, abra **Propriedades → Permissões** e marque a opção de permitir executar como programa.
+3. Dê dois cliques nele.
+
+Para atualizar, baixe o arquivo novo no lugar do antigo. Para remover, apague o arquivo.
+
+### No Linux Mint 22 e no Ubuntu 24.04: PiscaLab.deb
+
+1. Baixe o `PiscaLab.deb`, dê dois cliques nele, clique em **Instalar** e digite a sua senha.
+2. Abra pelo ícone do **PiscaLab**, no menu do sistema ou na área de trabalho.
+
+Para atualizar, repita os passos com o arquivo novo. Para remover, abra **Desinstalar PiscaLab** no menu do sistema.
+
+Nos dois casos, os seus circuitos continuam no lugar ao atualizar ou remover.
 
 Este manual vem junto. No PiscaLab, abra **Ajuda → Manual de uso (PDF)**: ele aparece no idioma do app.
 
@@ -411,7 +422,6 @@ O código é em C++17 com Qt 6. Estas são as partes em que mais falta ajuda:
 2. Copie o projeto para a sua conta com **Fork**, baixe e rode `make all`.
 3. Comece por algo pequeno. Rode `make ci` e mande com **Pull request**.
 
-> Não envie arquivos do LTspice, do Proteus nem modelos SPICE de fabricantes. A licença deles não permite.
 
 ## Licença e ajuda {.page}
 

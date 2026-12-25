@@ -17,7 +17,15 @@
 #include <clocale>
 #include <QApplication>
 
+#include <cstdio>
+#include <cstring>
+
 int main(int argc, char** argv) {
+    // Before there is a window: also tells whether the program runs here at all.
+    if (argc == 2 && std::strcmp(argv[1], "--version") == 0) {
+        std::puts(SIMC_VERSION);
+        return 0;
+    }
     QApplication app(argc, argv);
     // Numbers for the simulator always use a decimal point (see NgspiceEngine).
     std::setlocale(LC_NUMERIC, "C");

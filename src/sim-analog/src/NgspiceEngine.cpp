@@ -19,6 +19,7 @@
 #include <set>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <vector>
 
 namespace simc {
@@ -39,6 +40,18 @@ bool isScaleName(const std::string& n) {
            n == "temp-sweep" || n == "res-sweep";
 }
 
+// The package that runs on any Linux carries its own ngspice, in a folder that
+// changes every time it opens (appimage/). The start-up file of ngspice only
+// takes fixed paths, so the digital models are loaded from here. Empty when
+// the ngspice of the system is used.
+std::filesystem::path bundledModels() {
+    std::error_code ec;
+    const auto exe = std::filesystem::read_symlink("/proc/self/exe", ec);
+    if (ec) return {};
+    const auto dir = exe.parent_path().parent_path() / "lib" / SIMC_APP_ID / "ngspice";
+    return std::filesystem::exists(dir / "digital.cm", ec) ? dir : std::filesystem::path();
+}
+
 } // namespace
 
 NgspiceEngine& NgspiceEngine::instance() {
@@ -53,6 +66,8 @@ static void useCNumbers() { std::setlocale(LC_NUMERIC, "C"); }
 
 NgspiceEngine::NgspiceEngine() {
     useCNumbers();
+    const auto models = bundledModels();
+    if (!models.empty()) setenv("SPICE_LIB_DIR", models.c_str(), 1);
     const int rc = ngSpice_Init(&NgspiceEngine::onOutput, &NgspiceEngine::onStatus,
                                 &NgspiceEngine::onExit, &NgspiceEngine::onData, &NgspiceEngine::onInitData,
                                 &NgspiceEngine::onBackgroundRunning, this);
@@ -60,6 +75,9 @@ NgspiceEngine::NgspiceEngine() {
     // "external" sources and step control for the co-simulation.
     if (usable_)
         ngSpice_Init_Sync(&NgspiceEngine::onVsrc, &NgspiceEngine::onIsrc, &NgspiceEngine::onSync, &ident_, this);
+    if (usable_ && !models.empty())
+        for (const auto& file : std::filesystem::directory_iterator(models))
+            if (file.path().extension() == ".cm") command("codemodel " + file.path().string());
 }
 
 NgspiceEngine::~NgspiceEngine() = default;
