@@ -13,6 +13,7 @@
 #include "simc/core/Text.h"
 
 #include <QCoreApplication>
+#include <QFileInfo>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QTranslator>
@@ -91,6 +92,17 @@ QChar Language::decimalPoint() { return QLatin1Char(g_code == QLatin1String("pt_
 
 QString Language::libraryText(const std::string& text) {
     return text.empty() ? QString() : QCoreApplication::translate("Library", text.c_str());
+}
+
+QString Language::manualFile() {
+    const QString language = current().startsWith(QLatin1String("pt")) ? QStringLiteral("pt")
+                             : current().startsWith(QLatin1String("zh")) ? QStringLiteral("zh-TW")
+                                                                         : QStringLiteral("en");
+    const QString name = QStringLiteral("/PiscaLab-manual-%1.pdf").arg(language);
+    for (const QString& folder : {QCoreApplication::applicationDirPath() + QStringLiteral("/../share/" SIMC_APP_ID "/manual"),
+                                  QStringLiteral(SIMC_MANUAL_DIR)})
+        if (const QFileInfo file(folder + name); file.isFile()) return file.canonicalFilePath();
+    return {};
 }
 
 } // namespace simc::ui

@@ -326,3 +326,16 @@ TEST_CASE("Texts of the basic library are translated; the user's own are not", "
     CHECK(Language::libraryText("Resistor ideal.") == QLatin1String("Resistor ideal."));
     CHECK(Language::decimalPoint() == QLatin1Char(','));
 }
+
+TEST_CASE("The manual opens in the language of the interface", "[language]") {
+    Restore restore;
+    for (const auto& [code, name] : {std::pair{"pt_BR", "PiscaLab-manual-pt.pdf"}, {"en", "PiscaLab-manual-en.pdf"}, {"zh_TW", "PiscaLab-manual-zh-TW.pdf"}}) {
+        Language::apply(QString::fromLatin1(code));
+        QFile file(Language::manualFile());
+        CHECK(file.fileName().endsWith(QString::fromLatin1(name)));
+        REQUIRE(file.open(QIODevice::ReadOnly));
+        CHECK(file.read(5) == "%PDF-");
+        MainWindow window;
+        CHECK(window.findChild<QAction*>("openManual"));
+    }
+}

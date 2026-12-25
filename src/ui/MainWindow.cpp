@@ -886,6 +886,12 @@ void MainWindow::buildMenus() {
     choices(tr("Idioma (Language)"), Language::all(), Language::current(), [this](const QString& code) { chooseLanguage(code); });
 
     auto* help = menuBar()->addMenu(tr("A&juda"));
+    if (!Language::manualFile().isEmpty())
+        help->addAction(tr("Manual de uso (PDF)"), this, [this] {
+            const QString file = Language::manualFile();
+            if (!QDesktopServices::openUrl(QUrl::fromLocalFile(file)))
+                QMessageBox::information(this, tr("Manual de uso (PDF)"), tr("Não foi possível abrir o PDF. Ele está em %1").arg(file));
+        })->setObjectName(QStringLiteral("openManual"));
     help->addAction(tr("Atalhos do teclado"), QKeySequence(Qt::Key_F1), this, [this] {
         QDialog dialog(this);
         dialog.setWindowTitle(tr("Atalhos do teclado"));

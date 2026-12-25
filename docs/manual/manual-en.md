@@ -12,6 +12,8 @@ PiscaLab is made for **Linux Mint 22** and **Ubuntu 24.04**, 64-bit.
 
 To update, repeat these steps with the new file. Your circuits stay where they are. To remove it, open **Uninstall PiscaLab** in the system menu.
 
+This manual comes with it. In PiscaLab, open **Help → User manual (PDF)**: it appears in the language of the app.
+
 If you would rather build the code, the commands are in `README.en.md`.
 
 ## See it working in one minute

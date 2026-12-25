@@ -6830,6 +6830,14 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
             <source>Abre a página da versão nova, com o que mudou e o instalador.</source>
             <translation>開啟新版本的頁面，內有更新內容與安裝檔。</translation>
         </message>
+        <message>
+            <source>Manual de uso (PDF)</source>
+            <translation>使用手冊（PDF）</translation>
+        </message>
+        <message>
+            <source>Não foi possível abrir o PDF. Ele está em %1</source>
+            <translation>無法開啟 PDF。檔案位於 %1</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::MultimeterPanel</name>

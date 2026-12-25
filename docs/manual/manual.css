@@ -7,11 +7,11 @@
 body { margin: 0; font: 10.3pt/1.52 var(--f); color: #1c2430; }
 html[lang=zh-TW] body { line-height: 1.6; }
 html[lang=zh-TW] :is(td, th) { padding-top: 1.25mm; padding-bottom: 1.25mm; }
-.cover { height: 296mm; padding: 62mm 24mm 0; page-break-after: always; background: #f1f4f9; position: relative; overflow: hidden; }
+.cover { height: 297mm; padding: 48mm 24mm 0; page-break-after: always; background: #f1f4f9; position: relative; overflow: hidden; }
 .cover .logo { width: 112mm; display: block; }
 .cover h1 { font-size: 27pt; margin: 13mm 0 3mm; border: 0; padding: 0; }
 .cover p { margin: 0 0 1.5mm; color: #4c5868; font-size: 12pt; }
-.cover .shot { position: absolute; left: 24mm; top: 172mm; width: 215mm; border: 1px solid #c6cfdc; border-radius: 2.5mm; }
+.cover .shot { position: absolute; left: 24mm; right: 24mm; bottom: 24mm; width: 162mm; border: 1px solid #c6cfdc; border-radius: 2mm; }
 .toc { page-break-after: always; }
 .toc h2 { page-break-before: auto; }
 .toc ol { list-style: none; margin: 0; padding: 0; }

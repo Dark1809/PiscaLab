@@ -6841,6 +6841,14 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
             <source>Abre a página da versão nova, com o que mudou e o instalador.</source>
             <translation>Opens the page of the new version, with what changed and the installer.</translation>
         </message>
+        <message>
+            <source>Manual de uso (PDF)</source>
+            <translation>User manual (PDF)</translation>
+        </message>
+        <message>
+            <source>Não foi possível abrir o PDF. Ele está em %1</source>
+            <translation>The PDF could not be opened. It is in %1</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::MultimeterPanel</name>

@@ -100,5 +100,8 @@ if(EXISTS ${SIMC_QEMU_ESP32_DIR}/rom)
   install(FILES tools/esp32-rom/LEIA-ME.txt tools/esp32-rom/LICENSE-Apache-2.0.txt
           DESTINATION lib/${SIMC_APP_ID}/qemu-esp32/rom)
 endif()
+# Ajuda → Manual opens the one in the language of the interface.
+install(FILES docs/manual/PiscaLab-manual-pt.pdf docs/manual/PiscaLab-manual-en.pdf docs/manual/PiscaLab-manual-zh-TW.pdf
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/${SIMC_APP_ID}/manual)
 install(FILES LICENSE THIRD_PARTY.md README.md
         DESTINATION ${CMAKE_INSTALL_DOCDIR})

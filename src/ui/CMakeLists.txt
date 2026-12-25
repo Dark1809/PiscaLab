@@ -68,6 +68,7 @@ target_compile_definitions(simc_ui PUBLIC
   SIMC_APP_ID="${SIMC_APP_ID}"
   SIMC_VERSION="${PROJECT_VERSION}"
   SIMC_BUILD_INFO="${SIMC_BUILD_INFO}")
+set_source_files_properties(Language.cpp PROPERTIES COMPILE_DEFINITIONS "SIMC_MANUAL_DIR=\"${PROJECT_SOURCE_DIR}/docs/manual\"")
 set_source_files_properties(Brand.cpp PROPERTIES COMPILE_DEFINITIONS "SIMC_REPOSITORY=\"${SIMC_REPOSITORY}\"")
 
 add_executable(simcircuito main.cpp)

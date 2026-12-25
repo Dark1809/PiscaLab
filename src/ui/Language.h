@@ -41,6 +41,9 @@ public:
     // Names, categories and descriptions of the basic library, which come
     // from its files in Portuguese. What the user wrote comes back as it is.
     static QString libraryText(const std::string& text);
+    // The user's manual (PDF) in the current language: beside the installed
+    // program or in the source folder. Empty when it is not there.
+    static QString manualFile();
 };
 
 } // namespace simc::ui
