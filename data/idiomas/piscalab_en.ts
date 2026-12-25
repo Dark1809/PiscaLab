@@ -4118,6 +4118,110 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
         </message>
     </context>
     <context>
+        <name>simc::ui::BugReportDialog</name>
+        <message>
+            <source>O que aconteceu?</source>
+            <translation>What happened?</translation>
+        </message>
+        <message>
+            <source>O que você esperava?</source>
+            <translation>What did you expect?</translation>
+        </message>
+        <message>
+            <source>Não foi possível preparar os arquivos do pacote.</source>
+            <translation>The files of the package could not be prepared.</translation>
+        </message>
+        <message>
+            <source>Não foi possível ler o programa %1. Desmarque o programa e salve de novo.</source>
+            <translation>The program %1 could not be read. Untick the program and save again.</translation>
+        </message>
+        <message>
+            <source>Relatar um defeito</source>
+            <translation>Report a bug</translation>
+        </message>
+        <message>
+            <source>O %1 não envia nada sozinho. Ele prepara um arquivo .zip, e você decide se quer publicar.</source>
+            <translation>%1 sends nothing by itself. It prepares a .zip file, and you decide whether to publish it.</translation>
+        </message>
+        <message>
+            <source>Conte os passos. Exemplo: cliquei em Rodar e o LED ficou aceso o tempo todo.</source>
+            <translation>Tell us the steps. Example: I clicked Run and the LED stayed on all the time.</translation>
+        </message>
+        <message>
+            <source>Exemplo: o LED devia piscar a cada segundo.</source>
+            <translation>Example: the LED should blink every second.</translation>
+        </message>
+        <message>
+            <source>O que vai no pacote</source>
+            <translation>What goes in the package</translation>
+        </message>
+        <message>
+            <source>Versão: %1</source>
+            <translation>Version: %1</translation>
+        </message>
+        <message>
+            <source>Sistema: %1</source>
+            <translation>System: %1</translation>
+        </message>
+        <message>
+            <source>O circuito aberto</source>
+            <translation>The open circuit</translation>
+        </message>
+        <message>
+            <source>O programa do chip</source>
+            <translation>The chip program</translation>
+        </message>
+        <message>
+            <source>O programa do chip: %1</source>
+            <translation>The chip program: %1</translation>
+        </message>
+        <message>
+            <source>O log do simulador e a netlist</source>
+            <translation>The simulator log and the netlist</translation>
+        </message>
+        <message>
+            <source>1. Salve o pacote. 2. Abra o formulário e arraste o .zip para dentro dele. É preciso ter uma conta no GitHub, que é grátis. O que você escrever e anexar ali fica público.</source>
+            <translation>1. Save the package. 2. Open the form and drag the .zip into it. You need a GitHub account, which is free. Whatever you write and attach there is public.</translation>
+        </message>
+        <message>
+            <source>Salve o pacote e anexe o .zip numa issue nova, na página do projeto no GitHub. O que você escrever e anexar ali fica público.</source>
+            <translation>Save the package and attach the .zip to a new issue on the project&apos;s GitHub page. Whatever you write and attach there is public.</translation>
+        </message>
+        <message>
+            <source>Fechar</source>
+            <translation>Close</translation>
+        </message>
+        <message>
+            <source>Salvar pacote…</source>
+            <translation>Save package…</translation>
+        </message>
+        <message>
+            <source>Abrir o formulário</source>
+            <translation>Open the form</translation>
+        </message>
+        <message>
+            <source>Não foi possível abrir o navegador. O endereço é: %1</source>
+            <translation>The browser could not be opened. The address is: %1</translation>
+        </message>
+        <message>
+            <source>Pacote salvo em %1</source>
+            <translation>Package saved in %1</translation>
+        </message>
+        <message>
+            <source>defeito</source>
+            <comment>file name</comment>
+            <translation>bug</translation>
+        </message>
+        <message>
+            <source>Salvar pacote</source>
+            <translation>Save package</translation>
+        </message>
+        <message>
+            <source>Arquivo zip (*.zip)</source>
+            <translation>Zip file (*.zip)</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::ComponentCreator</name>
         <message>
             <source>Criar componente</source>
@@ -6712,6 +6816,30 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
         <message>
             <source>%1 (ainda não foi salvo)</source>
             <translation>%1 (not saved yet)</translation>
+        </message>
+        <message>
+            <source>Relatar um defeito…</source>
+            <translation>Report a bug…</translation>
+        </message>
+        <message>
+            <source>Avisar quando houver versão nova</source>
+            <translation>Tell me when there is a new version</translation>
+        </message>
+        <message>
+            <source>Uma vez por dia, pergunta ao GitHub qual é a última versão. Nada é instalado sozinho.</source>
+            <translation>Once a day, asks GitHub which version is the latest. Nothing is installed by itself.</translation>
+        </message>
+        <message>
+            <source>Relatar um defeito</source>
+            <translation>Report a bug</translation>
+        </message>
+        <message>
+            <source>Atualizar para %1</source>
+            <translation>Update to %1</translation>
+        </message>
+        <message>
+            <source>Abre a página da versão nova, com o que mudou e o instalador.</source>
+            <translation>Opens the page of the new version, with what changed and the installer.</translation>
         </message>
     </context>
     <context>

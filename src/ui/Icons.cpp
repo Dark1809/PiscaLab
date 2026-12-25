@@ -96,6 +96,15 @@ QIcon lineIcon(const QString& name) {
         m.moveTo(12, 8); m.lineTo(12, 26); m.arcTo(QRectF(12, 14, 24, 26), 180, 180); m.lineTo(36, 8);
         p.drawPath(m);
         p.drawLine(QPointF(8, 12), QPointF(16, 12)); p.drawLine(QPointF(32, 12), QPointF(40, 12));
+    } else if (name == "bug") {
+        p.setBrush(c);
+        p.drawEllipse(QRectF(16, 16, 16, 24));
+        p.drawEllipse(QRectF(19, 8, 10, 9));
+        for (const double y : {20.0, 28.0, 36.0}) {
+            const double tip = y + (y - 28) * 0.5;
+            p.drawLine(QPointF(16, y), QPointF(7, tip));
+            p.drawLine(QPointF(32, y), QPointF(41, tip));
+        }
     } else if (name == "library") {
         p.drawRect(QRectF(8, 10, 9, 30));
         p.drawRect(QRectF(19, 10, 9, 30));

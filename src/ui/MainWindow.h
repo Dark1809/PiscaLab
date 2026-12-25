@@ -84,6 +84,8 @@ public:
     void chooseTheme(const QString& id);
     void chooseLanguage(const QString& code);
     bool onStartPage() const;
+    // Button for a newer version; an empty text hides it.
+    void showUpdate(const QString& version);
     StartPage* startPage() const { return start_; }
     // Opens an example of exampleCatalog() as a new, unsaved circuit.
     void openExample(const QString& id);
@@ -150,6 +152,8 @@ private slots:
 private:
     void buildUi();
     void buildMenus();
+    void buildCorner();
+    void reportBug();
     bool maybeSave();
     bool save(bool askPath);
     void open();
@@ -350,6 +354,7 @@ private:
     QTableWidget* opTable_ = nullptr;
     QPlainTextEdit* netlistView_ = nullptr;
     QPlainTextEdit* logView_ = nullptr;
+    QToolButton* updateButton_ = nullptr;
     QLabel* statusLabel_ = nullptr;
     QLabel* coordLabel_ = nullptr;
     QLabel* warningLabel_ = nullptr;

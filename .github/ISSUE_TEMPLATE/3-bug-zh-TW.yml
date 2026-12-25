@@ -1,0 +1,44 @@
+name: 🐞 我發現了問題（繁體中文）
+description: PiscaLab 的某項功能沒有正常運作
+title: "[問題] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感謝你的協助！在 PiscaLab 中，**說明 → 回報問題…** 會準備好可附加在這裡的 .zip 檔案。
+  - type: textarea
+    id: happened
+    attributes:
+      label: 發生了什麼事？
+      description: 請說明讓問題出現的步驟。附上螢幕截圖會更有幫助。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你預期的結果是什麼？
+      description: 如果你在真正的電路板上測試過，請告訴我們結果。
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: 檔案
+      description: 請把 PiscaLab 產生的 .zip 拖曳到這裡。GitHub 不接受單獨的 .simc 或 .hex，必須放在 .zip 裡。附加的內容都會公開。
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: PiscaLab 版本
+      description: 請見「說明 → 關於」。
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: 你的 Linux
+      placeholder: Linux Mint 22, x86_64
+    validations:
+      required: false

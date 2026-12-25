@@ -3,6 +3,12 @@
 cmake_minimum_required(VERSION 3.21)
 project(PiscaLab VERSION 0.1.0 LANGUAGES CXX)
 
+# Page of the project on GitHub, without "/" at the end, for example
+# "https://github.com/someone/PiscaLab". It is where "Relatar um defeito" opens
+# the form and where the program looks for new releases. Empty: the window only
+# saves the package, and there is no notice of new versions.
+set(SIMC_REPOSITORY "")
+
 # Identifier used for install paths:
 #   /usr/share/<APP_ID>/biblioteca-basica  and  ~/.local/share/<APP_ID>/
 set(SIMC_APP_ID "simcircuito" CACHE STRING "Application id used in install and data paths")
@@ -31,7 +37,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(NGSPICE REQUIRED IMPORTED_TARGET ngspice)
 
-find_package(Qt6 6.2 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Core Network Widgets)
 # Turns the translations (data/idiomas/*.ts) into the files the app reads.
 if(SIMC_BUILD_UI)
   find_package(Qt6LinguistTools QUIET)

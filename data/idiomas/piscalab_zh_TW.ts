@@ -4118,6 +4118,110 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
         </message>
     </context>
     <context>
+        <name>simc::ui::BugReportDialog</name>
+        <message>
+            <source>O que aconteceu?</source>
+            <translation>發生了什麼事？</translation>
+        </message>
+        <message>
+            <source>O que você esperava?</source>
+            <translation>你預期的結果是什麼？</translation>
+        </message>
+        <message>
+            <source>Não foi possível preparar os arquivos do pacote.</source>
+            <translation>無法準備封包中的檔案。</translation>
+        </message>
+        <message>
+            <source>Não foi possível ler o programa %1. Desmarque o programa e salve de novo.</source>
+            <translation>無法讀取程式 %1。請取消勾選程式，然後重新儲存。</translation>
+        </message>
+        <message>
+            <source>Relatar um defeito</source>
+            <translation>回報問題</translation>
+        </message>
+        <message>
+            <source>O %1 não envia nada sozinho. Ele prepara um arquivo .zip, e você decide se quer publicar.</source>
+            <translation>%1 不會自行傳送任何資料。它只會準備一個 .zip 檔案，是否公開由你決定。</translation>
+        </message>
+        <message>
+            <source>Conte os passos. Exemplo: cliquei em Rodar e o LED ficou aceso o tempo todo.</source>
+            <translation>請說明步驟。例如：我按下執行後，LED 一直亮著。</translation>
+        </message>
+        <message>
+            <source>Exemplo: o LED devia piscar a cada segundo.</source>
+            <translation>例如：LED 應該每秒閃爍一次。</translation>
+        </message>
+        <message>
+            <source>O que vai no pacote</source>
+            <translation>封包內容</translation>
+        </message>
+        <message>
+            <source>Versão: %1</source>
+            <translation>版本：%1</translation>
+        </message>
+        <message>
+            <source>Sistema: %1</source>
+            <translation>系統：%1</translation>
+        </message>
+        <message>
+            <source>O circuito aberto</source>
+            <translation>目前開啟的電路</translation>
+        </message>
+        <message>
+            <source>O programa do chip</source>
+            <translation>晶片程式</translation>
+        </message>
+        <message>
+            <source>O programa do chip: %1</source>
+            <translation>晶片程式：%1</translation>
+        </message>
+        <message>
+            <source>O log do simulador e a netlist</source>
+            <translation>模擬器記錄與網表</translation>
+        </message>
+        <message>
+            <source>1. Salve o pacote. 2. Abra o formulário e arraste o .zip para dentro dele. É preciso ter uma conta no GitHub, que é grátis. O que você escrever e anexar ali fica público.</source>
+            <translation>1. 儲存封包。2. 開啟表單，並把 .zip 拖曳進去。你需要一個免費的 GitHub 帳號。在那裡撰寫和附加的內容都會公開。</translation>
+        </message>
+        <message>
+            <source>Salve o pacote e anexe o .zip numa issue nova, na página do projeto no GitHub. O que você escrever e anexar ali fica público.</source>
+            <translation>請儲存封包，然後在專案的 GitHub 頁面建立新的 issue 並附上 .zip。在那裡撰寫和附加的內容都會公開。</translation>
+        </message>
+        <message>
+            <source>Fechar</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Salvar pacote…</source>
+            <translation>儲存封包…</translation>
+        </message>
+        <message>
+            <source>Abrir o formulário</source>
+            <translation>開啟表單</translation>
+        </message>
+        <message>
+            <source>Não foi possível abrir o navegador. O endereço é: %1</source>
+            <translation>無法開啟瀏覽器。網址是：%1</translation>
+        </message>
+        <message>
+            <source>Pacote salvo em %1</source>
+            <translation>封包已儲存至 %1</translation>
+        </message>
+        <message>
+            <source>defeito</source>
+            <comment>file name</comment>
+            <translation>problem</translation>
+        </message>
+        <message>
+            <source>Salvar pacote</source>
+            <translation>儲存封包</translation>
+        </message>
+        <message>
+            <source>Arquivo zip (*.zip)</source>
+            <translation>Zip 檔案 (*.zip)</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::ComponentCreator</name>
         <message>
             <source>Criar componente</source>
@@ -6701,6 +6805,30 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
         <message>
             <source>%1 (ainda não foi salvo)</source>
             <translation>%1（尚未儲存）</translation>
+        </message>
+        <message>
+            <source>Relatar um defeito…</source>
+            <translation>回報問題…</translation>
+        </message>
+        <message>
+            <source>Avisar quando houver versão nova</source>
+            <translation>有新版本時通知我</translation>
+        </message>
+        <message>
+            <source>Uma vez por dia, pergunta ao GitHub qual é a última versão. Nada é instalado sozinho.</source>
+            <translation>每天向 GitHub 查詢一次最新版本。不會自動安裝任何東西。</translation>
+        </message>
+        <message>
+            <source>Relatar um defeito</source>
+            <translation>回報問題</translation>
+        </message>
+        <message>
+            <source>Atualizar para %1</source>
+            <translation>更新至 %1</translation>
+        </message>
+        <message>
+            <source>Abre a página da versão nova, com o que mudou e o instalador.</source>
+            <translation>開啟新版本的頁面，內有更新內容與安裝檔。</translation>
         </message>
     </context>
     <context>

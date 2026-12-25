@@ -1,0 +1,44 @@
+name: 🐞 I found a bug (English)
+description: Something in PiscaLab did not work as it should
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping! In PiscaLab, **Help → Report a bug…** prepares the .zip file to attach here.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Tell us the steps that make the bug appear. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: If you tried it on a real board, tell us what the board did.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: Drag the .zip made by PiscaLab here. GitHub does not take loose .simc or .hex files, only inside a .zip. Whatever you attach is public.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: PiscaLab version
+      description: It is in Help → About.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your Linux
+      placeholder: Linux Mint 22, x86_64
+    validations:
+      required: false

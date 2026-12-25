@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-choose>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PiscaLab: simulador de circuitos eletrônicos para Linux</title>
+  <meta name="description" content="Simulador livre de circuitos eletrônicos e embarcados para Linux. O programa do seu ATmega328P ou ESP32 roda dentro do circuito.">
+  <link rel="icon" href="site/piscalab.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site/site.css">
+  <script src="site/site.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="site/piscalab-nome-escuro.svg">
+        <img src="site/piscalab-nome-claro.svg" alt="PiscaLab" width="1470" height="470">
+      </picture>
+      <nav aria-label="Idioma">
+        <a href="index.html" hreflang="pt-BR" lang="pt-BR" data-language="pt" aria-current="page">Português</a>
+        <a href="en.html" hreflang="en" lang="en" data-language="en">English</a>
+        <a href="zh-TW.html" hreflang="zh-TW" lang="zh-TW" data-language="zh">繁體中文</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <h1>Monte o circuito e rode o seu programa dentro dele</h1>
+      <p class="lead">O PiscaLab é um simulador livre de circuitos eletrônicos e embarcados para Linux. O ATmega328P ou o ESP32 roda o seu código junto com os resistores, transistores e portas lógicas em volta.</p>
+      <div class="actions">
+        <a class="button" data-repo="/releases" href="manual/PiscaLab-manual-pt.pdf">Baixar o PiscaLab</a>
+        <a href="manual/PiscaLab-manual-pt.pdf">Manual de uso (PDF)</a>
+        <a data-repo="/blob/HEAD/README.md" href="manual/PiscaLab-manual-pt.pdf">Projeto no GitHub</a>
+      </div>
+      <p class="small">Para Linux Mint 22 e Ubuntu 24.04, de 64 bits. Grátis e de código aberto.</p>
+      <img class="shot" src="imagens/atmega328p-lcd.png" width="1366" height="768" alt="LCD 16x2 ligado num ATmega328P, com o programa rodando">
+    </section>
+    <section class="wrap">
+      <div class="row">
+        <div>
+          <h2>O mesmo programa da placa</h2>
+          <p>Escolha o <code>.hex</code> do Arduino ou o <code>.bin</code> do ESP32 e aperte F5. Clique em botões, gire potenciômetros e arraste o joystick: o programa responde na hora.</p>
+        </div>
+        <img class="shot" src="imagens/joystick-servos.png" width="1366" height="768" alt="Joystick movendo dois servos" loading="lazy">
+      </div>
+      <div class="row flip">
+        <div>
+          <h2>Instrumentos como os da bancada</h2>
+          <p>Osciloscópio, multímetro, voltímetro, amperímetro e analisador lógico. Se você ligar errado, eles dizem o que está errado e como corrigir.</p>
+        </div>
+        <img class="shot" src="imagens/osciloscopio-rc.png" width="1180" height="560" alt="Carga e descarga de um capacitor" loading="lazy">
+      </div>
+      <div class="row">
+        <div>
+          <h2>Do capacitor ao contador digital</h2>
+          <p>São 163 componentes prontos, analógicos e digitais. Falta algum? Crie o seu com os números do datasheet, sem escrever SPICE.</p>
+        </div>
+        <img class="shot" src="imagens/contador-0-99.png" width="1366" height="768" alt="Contador digital de 0 a 99" loading="lazy">
+      </div>
+    </section>
+    <section class="facts">
+      <div class="wrap">
+        <h2>O que já funciona</h2>
+        <dl>
+          <div><dt>AVR</dt><dd>ATmega328P, 328, 168P, 88P, 8, 16, 32, 644P, 1284P e 2560; ATtiny85, 84 e 2313</dd></div>
+          <div><dt>ESP32</dt><dd>ESP32, ESP32-C3 e ESP32-S3, em módulos e placas</dd></div>
+          <div><dt>Displays</dt><dd>7 segmentos, LCD 16x2 e 20x4 e OLED 128x64</dd></div>
+          <div><dt>Análises</dt><dd>Transitório, ponto de operação, resposta em frequência e varredura DC</dd></div>
+          <div><dt>Idiomas</dt><dd>Português, inglês e mandarim tradicional</dd></div>
+        </dl>
+        <p>É um projeto novo e ainda tem limites, listados no <a href="manual/PiscaLab-manual-pt.pdf">manual</a>. Confira os resultados antes de usar em algo importante.</p>
+      </div>
+    </section>
+    <section class="join" id="join">
+      <div class="wrap">
+        <h2>Venha fazer o PiscaLab com a gente</h2>
+        <p>Ele começou com uma pessoa só, e uma pessoa só não consegue fazer tudo. Não precisa ser especialista para ajudar.</p>
+        <div class="two">
+          <div>
+            <h3>Sem programar</h3>
+            <ul>
+              <li>Use e conte os defeitos que achar</li>
+              <li>Compare com a sua placa de verdade</li>
+              <li>Melhore a tradução e o manual</li>
+              <li>Crie componentes e exemplos</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Programando em C++ e Qt</h3>
+            <ul>
+              <li>Displays SPI e telas TFT coloridas</li>
+              <li>Monitor serial com o chip rodando</li>
+              <li>Curva de transistores pelo datasheet</li>
+              <li>Mais chips, como STM32</li>
+            </ul>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" data-repo="/issues/new/choose" href="manual/PiscaLab-manual-pt.pdf">Dizer como quero ajudar</a>
+          <a data-repo="/issues/new/choose" href="manual/PiscaLab-manual-pt.pdf">Relatar um defeito</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>O código do PiscaLab tem licença GPL-3.0 ou posterior.</p>
+      <p>Arduino, AVR, ESP32 e os outros nomes citados são marcas de seus donos. O PiscaLab não tem ligação com eles.</p>
+    </div>
+  </footer>
+</body>
+</html>

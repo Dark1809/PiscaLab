@@ -44,3 +44,14 @@ Não guarde o resultado numa variável `static`: o tema pode mudar. Visores
 (multímetro) e marcas sobre a página do PDF não mudam com o tema.
 Para criar um tema, acrescente uma linha em `kThemes` com as 13 cores da
 escala, e uma paleta para o logo em `Brand::colors()`.
+
+## Manual em PDF
+
+O manual tem um arquivo de texto por idioma em `docs/manual/` (`manual-pt.md`,
+`manual-en.md`, `manual-zh-TW.md`), com as capturas em `docs/manual/imagens/`. Depois de
+mudar o texto, gere os PDFs de novo:
+
+    python3 docs/manual/gerar.py
+
+Precisa do `python3-markdown`, do `poppler-utils` e do Chrome ou Chromium. Use nas
+instruções as mesmas palavras que aparecem na tela em cada idioma.

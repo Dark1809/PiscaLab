@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PiscaLab：Linux 電子電路模擬器</title>
+  <meta name="description" content="Linux 上的自由電子與嵌入式電路模擬器，讓你的 ATmega328P 或 ESP32 程式在電路中執行。">
+  <link rel="icon" href="site/piscalab.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site/site.css">
+  <script src="site/site.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="site/piscalab-nome-escuro.svg">
+        <img src="site/piscalab-nome-claro.svg" alt="PiscaLab" width="1470" height="470">
+      </picture>
+      <nav aria-label="語言">
+        <a href="index.html" hreflang="pt-BR" lang="pt-BR" data-language="pt">Português</a>
+        <a href="en.html" hreflang="en" lang="en" data-language="en">English</a>
+        <a href="zh-TW.html" hreflang="zh-TW" lang="zh-TW" data-language="zh" aria-current="page">繁體中文</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <h1>畫好電路，<br>在其中執行你的程式</h1>
+      <p class="lead">PiscaLab 是 Linux 上的自由電子與嵌入式電路模擬器。ATmega328P 或 ESP32 會執行你的程式碼，並與周圍的電阻、電晶體和邏輯閘一起運作。</p>
+      <div class="actions">
+        <a class="button" data-repo="/releases" href="manual/PiscaLab-manual-zh-TW.pdf">下載 PiscaLab</a>
+        <a href="manual/PiscaLab-manual-zh-TW.pdf">使用手冊（PDF）</a>
+        <a data-repo="/blob/HEAD/README.zh-TW.md" href="manual/PiscaLab-manual-zh-TW.pdf">GitHub 專案頁面</a>
+      </div>
+      <p class="small">適用於 64 位元的 Linux Mint 22 與 Ubuntu 24.04。免費且開放原始碼。</p>
+      <img class="shot" src="imagens/zh-TW/atmega328p-lcd.png" width="1366" height="768" alt="接到 ATmega328P 並執行程式的 16x2 LCD">
+    </section>
+    <section class="wrap">
+      <div class="row">
+        <div>
+          <h2>與開發板上相同的程式</h2>
+          <p>選擇 Arduino 的 <code>.hex</code> 或 ESP32 的 <code>.bin</code>，然後按 F5。點擊按鈕、轉動電位器、拖曳搖桿，程式會立即反應。</p>
+        </div>
+        <img class="shot" src="imagens/zh-TW/joystick-servos.png" width="1366" height="768" alt="用搖桿控制兩個伺服馬達" loading="lazy">
+      </div>
+      <div class="row flip">
+        <div>
+          <h2>如同工作台上的儀器</h2>
+          <p>示波器、三用電表、電壓表、電流表與邏輯分析儀。接錯時，會說明哪裡有問題以及如何修正。</p>
+        </div>
+        <img class="shot" src="imagens/zh-TW/osciloscopio-rc.png" width="1180" height="560" alt="電容的充電與放電" loading="lazy">
+      </div>
+      <div class="row">
+        <div>
+          <h2>從電容到數位計數器</h2>
+          <p>提供 163 個現成的類比與數位元件。缺少某個元件？用資料表的數值自行製作，不必撰寫 SPICE。</p>
+        </div>
+        <img class="shot" src="imagens/zh-TW/contador-0-99.png" width="1366" height="768" alt="0 到 99 的數位計數器" loading="lazy">
+      </div>
+    </section>
+    <section class="facts">
+      <div class="wrap">
+        <h2>目前可用的功能</h2>
+        <dl>
+          <div><dt>AVR</dt><dd>ATmega328P、328、168P、88P、8、16、32、644P、1284P 與 2560；ATtiny85、84 與 2313</dd></div>
+          <div><dt>ESP32</dt><dd>ESP32、ESP32-C3 與 ESP32-S3，包含模組與開發板</dd></div>
+          <div><dt>顯示器</dt><dd>七段顯示器、16x2 與 20x4 LCD、128x64 OLED</dd></div>
+          <div><dt>分析</dt><dd>暫態、工作點、頻率響應與直流掃描</dd></div>
+          <div><dt>語言</dt><dd>葡萄牙文、英文與繁體中文</dd></div>
+        </dl>
+        <p>這是一個新專案，仍有一些限制，詳見<a href="manual/PiscaLab-manual-zh-TW.pdf">使用手冊</a>。用於重要用途前請先核對結果。</p>
+      </div>
+    </section>
+    <section class="join" id="join">
+      <div class="wrap">
+        <h2>一起開發 PiscaLab</h2>
+        <p>它由一個人開始，但一個人無法完成所有事情。不必是專家也能幫忙。</p>
+        <div class="two">
+          <div>
+            <h3>不寫程式</h3>
+            <ul>
+              <li>使用它並回報問題</li>
+              <li>與你的實體開發板比較</li>
+              <li>改善翻譯與手冊</li>
+              <li>製作元件與範例</li>
+            </ul>
+          </div>
+          <div>
+            <h3>使用 C++ 與 Qt 寫程式</h3>
+            <ul>
+              <li>SPI 顯示器與彩色 TFT 螢幕</li>
+              <li>晶片執行時的序列埠監控視窗</li>
+              <li>由資料表產生電晶體曲線</li>
+              <li>更多晶片，例如 STM32</li>
+            </ul>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" data-repo="/issues/new/choose" href="manual/PiscaLab-manual-zh-TW.pdf">告訴我們你想如何幫忙</a>
+          <a data-repo="/issues/new/choose" href="manual/PiscaLab-manual-zh-TW.pdf">回報問題</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>PiscaLab 的程式碼採用 GPL-3.0 或更新版本授權。</p>
+      <p>Arduino、AVR、ESP32 及文中提到的其他名稱均為其擁有者的商標，PiscaLab 與它們沒有關聯。</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -17,7 +17,8 @@ namespace simc::ui {
 
 // Simple line icons drawn in code (no image files, no third-party icon set):
 // select, wire, label, move, rotate, mirror, delete, undo, redo, probe-v,
-// probe-i, magnet, library, scope, meter, grip, flip-layout, folder, chip, home.
+// probe-i, magnet, library, scope, meter, grip, flip-layout, folder, chip, home,
+// bug, update.
 QIcon lineIcon(const QString& name);
 
 } // namespace simc::ui

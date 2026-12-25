@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PiscaLab: electronic circuit simulator for Linux</title>
+  <meta name="description" content="A free simulator for electronic and embedded circuits on Linux. Your ATmega328P or ESP32 program runs inside the circuit.">
+  <link rel="icon" href="site/piscalab.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site/site.css">
+  <script src="site/site.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="site/piscalab-nome-escuro.svg">
+        <img src="site/piscalab-nome-claro.svg" alt="PiscaLab" width="1470" height="470">
+      </picture>
+      <nav aria-label="Language">
+        <a href="index.html" hreflang="pt-BR" lang="pt-BR" data-language="pt">Português</a>
+        <a href="en.html" hreflang="en" lang="en" data-language="en" aria-current="page">English</a>
+        <a href="zh-TW.html" hreflang="zh-TW" lang="zh-TW" data-language="zh">繁體中文</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <h1>Draw the circuit and run your program inside it</h1>
+      <p class="lead">PiscaLab is a free simulator for electronic and embedded circuits on Linux. The ATmega328P or ESP32 runs your code together with the resistors, transistors and logic gates around it.</p>
+      <div class="actions">
+        <a class="button" data-repo="/releases" href="manual/PiscaLab-manual-en.pdf">Download PiscaLab</a>
+        <a href="manual/PiscaLab-manual-en.pdf">User manual (PDF)</a>
+        <a data-repo="/blob/HEAD/README.en.md" href="manual/PiscaLab-manual-en.pdf">Project on GitHub</a>
+      </div>
+      <p class="small">For Linux Mint 22 and Ubuntu 24.04, 64-bit. Free and open source.</p>
+      <img class="shot" src="imagens/en/atmega328p-lcd.png" width="1366" height="768" alt="16x2 LCD connected to an ATmega328P, with the program running">
+    </section>
+    <section class="wrap">
+      <div class="row">
+        <div>
+          <h2>The same program as on the board</h2>
+          <p>Choose the <code>.hex</code> from Arduino or the <code>.bin</code> for the ESP32 and press F5. Click buttons, turn potentiometers and drag the joystick: the program responds right away.</p>
+        </div>
+        <img class="shot" src="imagens/en/joystick-servos.png" width="1366" height="768" alt="Joystick moving two servos" loading="lazy">
+      </div>
+      <div class="row flip">
+        <div>
+          <h2>Instruments like the ones on your bench</h2>
+          <p>Oscilloscope, multimeter, voltmeter, ammeter and logic analyzer. Connect one the wrong way and it tells you what is wrong and how to fix it.</p>
+        </div>
+        <img class="shot" src="imagens/en/osciloscopio-rc.png" width="1180" height="560" alt="A capacitor charging and discharging" loading="lazy">
+      </div>
+      <div class="row">
+        <div>
+          <h2>From a capacitor to a digital counter</h2>
+          <p>There are 163 ready-made components, analog and digital. Is one missing? Make it from the datasheet numbers, without writing SPICE.</p>
+        </div>
+        <img class="shot" src="imagens/en/contador-0-99.png" width="1366" height="768" alt="Digital counter from 0 to 99" loading="lazy">
+      </div>
+    </section>
+    <section class="facts">
+      <div class="wrap">
+        <h2>What already works</h2>
+        <dl>
+          <div><dt>AVR</dt><dd>ATmega328P, 328, 168P, 88P, 8, 16, 32, 644P, 1284P and 2560; ATtiny85, 84 and 2313</dd></div>
+          <div><dt>ESP32</dt><dd>ESP32, ESP32-C3 and ESP32-S3, as modules and boards</dd></div>
+          <div><dt>Displays</dt><dd>7 segments, 16x2 and 20x4 LCD and 128x64 OLED</dd></div>
+          <div><dt>Analyses</dt><dd>Transient, operating point, frequency response and DC sweep</dd></div>
+          <div><dt>Languages</dt><dd>Portuguese, English and Traditional Chinese</dd></div>
+        </dl>
+        <p>This is a new project and it still has limits, listed in the <a href="manual/PiscaLab-manual-en.pdf">manual</a>. Check the results before relying on them for anything important.</p>
+      </div>
+    </section>
+    <section class="join" id="join">
+      <div class="wrap">
+        <h2>Come and build PiscaLab with us</h2>
+        <p>It was started by one person, and one person cannot do everything. You do not need to be an expert to help.</p>
+        <div class="two">
+          <div>
+            <h3>Without programming</h3>
+            <ul>
+              <li>Use it and report the bugs you find</li>
+              <li>Compare it with your real board</li>
+              <li>Improve the translation and the manual</li>
+              <li>Make components and examples</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Programming in C++ and Qt</h3>
+            <ul>
+              <li>SPI displays and color TFT screens</li>
+              <li>A serial monitor while the chip runs</li>
+              <li>Transistor curves from the datasheet</li>
+              <li>More chips, such as STM32</li>
+            </ul>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="button" data-repo="/issues/new/choose" href="manual/PiscaLab-manual-en.pdf">Say how I want to help</a>
+          <a data-repo="/issues/new/choose" href="manual/PiscaLab-manual-en.pdf">Report a bug</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p>The PiscaLab code is under the GPL-3.0 or later.</p>
+      <p>Arduino, AVR, ESP32 and the other names mentioned are trademarks of their owners. PiscaLab is not connected with them.</p>
+    </div>
+  </footer>
+</body>
+</html>

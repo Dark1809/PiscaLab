@@ -25,6 +25,8 @@ namespace simc::ui {
 struct Brand {
     static QString name();
     static QString tagline();
+    // Page of the project on GitHub (SIMC_REPOSITORY, in CMakeLists.txt).
+    static QString repository();
     // The two approved drawings: Chip is the main one, Traces the second.
     enum class Style { Chip, Traces };
     // Colours of the logo in one theme (docs/marca.md).

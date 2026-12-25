@@ -1,0 +1,17 @@
+name: 💡 Ideia ou ajuda / Idea or help / 想法或協助
+description: Sugira algo ou diga como quer ajudar. Suggest something or tell us how you want to help.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Conte a sua ideia / Tell us your idea / 說說你的想法
+      description: Escreva em português, inglês ou chinês. Write in Portuguese, English or Chinese. 可用葡萄牙文、英文或中文撰寫。
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Quer ajudar a fazer? / Do you want to help build it? / 你想一起開發嗎？
+      options:
+        - label: Sim / Yes / 是

@@ -114,7 +114,7 @@ QColor translate(const Palette& t, QRgb reference) {
     float h, s, l;
     c.getHslF(&h, &s, &l);
     // Dark tints are backgrounds of notices and pressed buttons.
-    if (l < 0.25 || reference == 0x2b4a80)
+    if (l < 0.25 || reference == 0x1e3a66 || reference == 0x2b4a80)
         return t.light ? QColor::fromHslF(h, std::min(1.0f, s + 0.2f), 0.88f) : c;
     // Lines, symbols and coloured texts: readable over the drawing area.
     const QColor back = QColor::fromRgb(t.ramp[2]);

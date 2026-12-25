@@ -8,6 +8,7 @@
 // any later version. It is distributed WITHOUT ANY WARRANTY; see the LICENSE
 // file for details.
 
+#include "UpdateCheck.h"
 #include "Brand.h"
 #include "Language.h"
 #include "MainWindow.h"
@@ -41,5 +42,6 @@ int main(int argc, char** argv) {
     w->showMaximized();
     const QStringList args = QApplication::arguments();
     for (const QString& path : args.mid(1)) w->openFile(path);
+    simc::ui::UpdateCheck::instance().start();
     return app.exec();
 }

@@ -29,6 +29,8 @@
 #include "ProjectCard.h"
 #include "StartPage.h"
 #include "Brand.h"
+#include "BugReportDialog.h"
+#include "UpdateCheck.h"
 #include "WaveformView.h"
 #include "SchematicFile.h"
 #include "SchematicView.h"
@@ -42,6 +44,7 @@
 #include "PropertiesPanel.h"
 #include "CurveView.h"
 #include "Language.h"
+#include "Theme.h"
 #include "UiText.h"
 #include "WavePreview.h"
 
@@ -89,6 +92,11 @@
 #include <QScreen>
 #include <QTabBar>
 #include <QToolBar>
+#include <QCheckBox>
+#include <QProcess>
+#include <QUrlQuery>
+#include <QTcpServer>
+#include <QTcpSocket>
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_session.hpp>
@@ -2150,6 +2158,33 @@ TEST_CASE("A chip that cannot run says so on the drawing, not \"rodando\"", "[ed
     QTest::qWait(300);
 }
 
+TEST_CASE("theme: the text of a pressed button can be read in every theme", "[editor][theme]") {
+    using simc::ui::Theme;
+    for (const auto& theme : Theme::all())
+        for (const QRgb pressed : {0x1e3a66u, 0x2b4a80u, 0x1e2a40u}) {
+            const QColor back = Theme::colorIn(theme.id, pressed), text = Theme::colorIn(theme.id, 0xe6eaf2);
+            INFO(theme.id.toStdString() << " " << back.name().toStdString());
+            CHECK(std::abs(back.lightnessF() - text.lightnessF()) > 0.4f);
+        }
+}
+
+TEST_CASE("theme: the update button can be read in every theme", "[editor][theme]") {
+    using simc::ui::Theme;
+    const QString before = Theme::current();
+    for (const auto& theme : Theme::all()) {
+        const QColor back = Theme::colorIn(theme.id, 0x6ea8ff), text = Theme::colorIn(theme.id, 0x08130c);
+        INFO(theme.id.toStdString() << " " << back.name().toStdString() << " " << text.name().toStdString());
+        CHECK(std::abs(back.lightnessF() - text.lightnessF()) > 0.4f);
+        Theme::setCurrent(theme.id);
+        MainWindow w;
+        w.resize(1100, 700);
+        w.showUpdate("9.8.7");
+        w.show();
+        shot(w, ("canto-" + theme.id + ".png").toUtf8().constData());
+    }
+    Theme::setCurrent(before);
+}
+
 TEST_CASE("brand: logo and name fit their box and every theme has its own colours", "[editor][brand]") {
     using simc::ui::Brand;
     QSet<QRgb> glass;
@@ -3020,4 +3055,177 @@ TEST_CASE("Text LCD worked by hand with logic switches, without a chip", "[edito
     send(true, 'G');
     CHECK(QTest::qWaitFor([&] { const auto& t = ui.view->displays().at(id).text; return !t.empty() && t[0][0] == 'G'; }, 3000));
     ui.window.stopAction()->trigger();
+}
+
+TEST_CASE("Bug report: a .zip with the circuit and the program, without the name of the user", "[editor][report]") {
+    Ui ui;
+    QTemporaryDir folder;
+    const std::string original = (ui.window.libraries()->paths().basicLibrary / "atmega328p" / "exemplos" / "pisca-led.hex").string();
+    // A program inside the home folder, as it usually is.
+    QTemporaryDir home(QDir::homePath() + "/simc-report-XXXXXX");
+    REQUIRE(home.isValid());
+    const QString program = home.filePath("meu.hex");
+    REQUIRE(QFile::copy(QString::fromStdString(original), program));
+    ui.doc->reset(Examples::blink(program.toStdString()));
+
+    const QString log = "erro em " + home.filePath("x.cir");
+    BugReportDialog dialog(&ui.doc->schematic(), log, "* netlist", &ui.window);
+    dialog.findChild<QPlainTextEdit*>("bugHappened")->setPlainText("O LED não pisca & para # 100%");
+    dialog.show();
+    QApplication::processEvents();
+    shot(dialog, "relatar-defeito.png");
+
+    const QString zip = folder.filePath("defeito.zip");
+    REQUIRE(dialog.savePackage(zip));
+    QProcess unzip;
+    unzip.start("python3", {"-I", "-c", "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])", zip, folder.path()});
+    REQUIRE(unzip.waitForFinished());
+    REQUIRE(unzip.exitCode() == 0);
+    const QDir out(folder.filePath("defeito"));
+    CHECK(out.entryList(QDir::Files) == QStringList{"circuito.simc", "log.txt", "meu.hex", "netlist.cir", "relato.txt"});
+    for (const QString& name : out.entryList(QDir::Files)) {
+        QFile f(out.filePath(name));
+        REQUIRE(f.open(QIODevice::ReadOnly));
+        CHECK_FALSE(f.readAll().contains(QDir::homePath().toUtf8()));
+    }
+    Schematic back;
+    QString error;
+    REQUIRE(SchematicFile::load(back, out.filePath("circuito.simc"), &error));
+    CHECK(back.parts().size() == ui.doc->schematic().parts().size());
+
+    // Only what is ticked goes in.
+    dialog.findChild<QCheckBox*>("bugCircuit")->setChecked(false);
+    dialog.findChild<QCheckBox*>("bugLog")->setChecked(false);
+    const BugReport little = dialog.report();
+    CHECK(little.circuit.isEmpty());
+    CHECK(little.programs.isEmpty());
+    CHECK(little.log.isEmpty());
+    CHECK(little.netlist.isEmpty());
+
+    // A program that is gone does not make a package without saying so.
+    dialog.findChild<QCheckBox*>("bugCircuit")->setChecked(true);
+    dialog.findChild<QCheckBox*>("bugPrograms")->setChecked(true);
+    REQUIRE(QFile::remove(program));
+    CHECK_FALSE(dialog.savePackage(folder.filePath("outro.zip")));
+    CHECK_FALSE(QFile::exists(folder.filePath("outro.zip")));
+    CHECK(dialog.findChild<QLabel*>("bugMessage")->text().contains("meu.hex"));
+}
+
+TEST_CASE("Bug report: the address opens the form of the language, with the fields the form has", "[editor][report]") {
+    CHECK(BugReport::formUrl({}, "en", "a", "b").isEmpty());
+    for (const char* language : {"pt_BR", "en", "zh_TW"}) {
+        const QUrl url = BugReport::formUrl("https://github.com/someone/PiscaLab", language, "a & b # 100%", "c");
+        CHECK(url.isValid());
+        const QUrlQuery query(url);
+        CHECK(query.queryItemValue("happened", QUrl::FullyDecoded) == "a & b # 100%");
+        QFile form(QStringLiteral(SIMC_SOURCE_DIR "/.github/ISSUE_TEMPLATE/") + query.queryItemValue("template"));
+        INFO(form.fileName().toStdString());
+        REQUIRE(form.open(QIODevice::ReadOnly));
+        const QByteArray text = form.readAll();
+        for (const auto& item : query.queryItems())
+            if (item.first != "template") CHECK(text.contains("id: " + item.first.toUtf8() + "\n"));
+    }
+}
+
+TEST_CASE("New version: what counts as newer, and which answers are believed", "[editor][update]") {
+    CHECK(UpdateCheck::isNewer("v0.10.0", "0.9.9"));
+    CHECK(UpdateCheck::isNewer("1", "0.9"));
+    CHECK_FALSE(UpdateCheck::isNewer("v0.1.0", "0.1.0"));
+    CHECK_FALSE(UpdateCheck::isNewer("0.1", "0.1.0"));
+    CHECK_FALSE(UpdateCheck::isNewer("0.0.9", "0.1.0"));
+    CHECK_FALSE(UpdateCheck::isNewer("0.2.0-beta", "0.1.0"));
+    CHECK_FALSE(UpdateCheck::isNewer("", "0.1.0"));
+
+    const QString repo = "https://github.com/someone/PiscaLab";
+    CHECK(UpdateCheck::addressFor(repo) == QUrl("https://api.github.com/repos/someone/PiscaLab/releases/latest"));
+    CHECK(UpdateCheck::addressFor("").isEmpty());
+    const auto good = UpdateCheck::parse(R"({"tag_name":"v9.8.7","html_url":"https://github.com/someone/PiscaLab/releases/tag/v9.8.7"})", repo);
+    CHECK(good.version == "9.8.7");
+    CHECK_FALSE(UpdateCheck::parse(R"({"tag_name":"v9.8.7","html_url":"https://example.com/releases/tag/v9.8.7"})", repo).isValid());
+    CHECK_FALSE(UpdateCheck::parse(R"({"message":"Not Found"})", repo).isValid());
+    CHECK_FALSE(UpdateCheck::parse("<html>", repo).isValid());
+}
+
+TEST_CASE("New version: asked once a day, and not at all when turned off", "[editor][update]") {
+    // A stand-in for GitHub, in this computer.
+    QTcpServer server;
+    REQUIRE(server.listen(QHostAddress::LocalHost));
+    int asked = 0;
+    QByteArray received;
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&] {
+        QTcpSocket* s = server.nextPendingConnection();
+        QObject::connect(s, &QTcpSocket::readyRead, s, [&, s] {
+            received += s->readAll();
+            if (!received.endsWith("\r\n\r\n")) return;
+            ++asked;
+            const QByteArray body = R"({"tag_name":"v9.8.7","html_url":"https://github.com/someone/PiscaLab/releases/tag/v9.8.7"})";
+            s->write("HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+            s->disconnectFromHost();
+        });
+    });
+    const QUrl address(QStringLiteral("http://127.0.0.1:%1/latest").arg(server.serverPort()));
+    const QString repo = "https://github.com/someone/PiscaLab";
+    struct Clean {
+        Clean() { appSettings().remove("atualizacao"); }
+        ~Clean() { appSettings().remove("atualizacao"); }
+    } clean;
+
+    UpdateCheck off(repo);
+    off.setAddress(address);
+    off.setEnabled(false);
+    off.start();
+    QTest::qWait(100);
+    CHECK(asked == 0);
+
+    UpdateCheck first(repo);
+    first.setAddress(address);
+    first.setEnabled(true);
+    REQUIRE(QTest::qWaitFor([&] { return first.newer().isValid(); }));
+    CHECK(first.newer().version == "9.8.7");
+    CHECK(asked == 1);
+    CHECK_FALSE(received.contains(QDir::home().dirName().toUtf8() + "@"));
+
+    // Opened again the same day: it remembers, without asking.
+    UpdateCheck second(repo);
+    second.setAddress(address);
+    second.start();
+    CHECK(second.newer().version == "9.8.7");
+    QTest::qWait(100);
+    CHECK(asked == 1);
+    second.setEnabled(false);
+    CHECK_FALSE(second.newer().isValid());
+}
+
+TEST_CASE("Corner of the menu bar: report a bug, the version and the update", "[editor][update]") {
+    Ui ui;
+    auto* report = ui.window.findChild<QToolButton*>("cornerReport");
+    auto* update = ui.window.findChild<QToolButton*>("cornerUpdate");
+    REQUIRE(report);
+    REQUIRE(update);
+    CHECK(report->isVisible());
+    CHECK(update->isHidden());
+    CHECK(ui.window.findChild<QLabel*>("cornerVersion")->text() == "v" SIMC_VERSION);
+    shot(ui.window, "canto-sem.png");
+    ui.window.showUpdate("9.8.7");
+    QApplication::processEvents();
+    CHECK(update->isVisible());
+    CHECK(update->text().contains("9.8.7"));
+    // Whole inside the window, and the menus are still there.
+    const QRect r(update->mapTo(&ui.window, QPoint(0, 0)), update->size());
+    CHECK(ui.window.rect().contains(r));
+    CHECK(update->width() >= update->sizeHint().width());
+    shot(ui.window, "canto-com.png");
+    ui.window.resize(1024, 700);
+    QApplication::processEvents();
+    shot(ui.window, "canto-1024.png");
+    ui.window.showUpdate({});
+    CHECK(update->isHidden());
+
+    bool opened = false;
+    QTimer::singleShot(0, [&] {
+        opened = qobject_cast<BugReportDialog*>(QApplication::activeModalWidget());
+        if (auto* w = QApplication::activeModalWidget()) w->close();
+    });
+    QTest::mouseClick(report, Qt::LeftButton);
+    CHECK(opened);
 }

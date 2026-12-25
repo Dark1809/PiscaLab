@@ -6,7 +6,7 @@ aconselhamento jurídico**.
 
 | Componente | Uso | Licença | Como entra | Situação |
 |---|---|---|---|---|
-| Qt 6 (Core, Widgets) | Interface gráfica | LGPLv3 (ou comercial) | Ligação dinâmica com o Qt do sistema | Em uso desde a Fase 0 |
+| Qt 6 (Core, Network, Widgets) | Interface gráfica | LGPLv3 (ou comercial) | Ligação dinâmica com o Qt do sistema | Em uso desde a Fase 0 |
 | ngspice (libngspice) | Simulação analógica | BSD modificado (3 cláusulas); XSPICE em domínio público; partes com outras licenças livres, ver `COPYING` do ngspice | Ligação dinâmica com `libngspice0` do sistema | Em uso desde a Fase 1 |
 | simavr | Simulação dos microcontroladores AVR | GPLv3 | Ligação dinâmica com `libsimavr` do sistema (opcional no build) | Backend portado da `fase1/`; co-simulação com o circuito (Fase 8). Núcleos usados: `atmega328p`, `atmega328`, `atmega168p`, `atmega88p`, `atmega8`, `atmega16`, `atmega32`, `atmega644p`, `atmega1284p`, `atmega2560`, `attiny85`, `attiny84`, `attiny2313` |
 | libelf (elfutils) | Leitura de `.elf` no backend do simavr | LGPLv3 / GPLv2+ (dupla) | Ligação dinâmica | Junto com o simavr |

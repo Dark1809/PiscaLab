@@ -75,7 +75,7 @@ catch_discover_tests(test_esp32 EXTRA_ARGS --abortx 3 PROPERTIES SKIP_RETURN_COD
 if(SIMC_BUILD_UI)
   find_package(Qt6 REQUIRED COMPONENTS Test)
   add_executable(test_editor test_editor.cpp)
-  target_link_libraries(test_editor PRIVATE simc::ui Qt6::Test Catch2::Catch2)
+  target_link_libraries(test_editor PRIVATE simc::ui Qt6::Test Qt6::Network Catch2::Catch2)
   target_compile_definitions(test_editor PRIVATE SIMC_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
   # The ESP32 runs against the clock on the wall there: alone, or the other
   # tests slow it down.

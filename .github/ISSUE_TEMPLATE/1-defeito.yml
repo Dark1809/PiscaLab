@@ -1,0 +1,44 @@
+name: 🐞 Achei um defeito (português)
+description: Algo no PiscaLab não funcionou como devia
+title: "[Defeito] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar! No PiscaLab, **Ajuda → Relatar um defeito…** já prepara o arquivo .zip para anexar aqui.
+  - type: textarea
+    id: happened
+    attributes:
+      label: O que aconteceu?
+      description: Conte os passos para o defeito aparecer. Capturas de tela ajudam.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava?
+      description: Se testou na placa de verdade, conte o que ela fez.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Arquivos
+      description: Arraste para cá o .zip feito pelo PiscaLab. O GitHub não aceita .simc nem .hex soltos, só dentro de um .zip. O que for anexado fica público.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Versão do PiscaLab
+      description: Está em Ajuda → Sobre.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Seu Linux
+      placeholder: Linux Mint 22, x86_64
+    validations:
+      required: false

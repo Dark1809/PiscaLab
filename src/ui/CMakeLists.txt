@@ -26,6 +26,8 @@ add_library(simc_ui STATIC
   ProjectCard.cpp ProjectCard.h
   StartPage.cpp StartPage.h
   NewProjectDialog.cpp NewProjectDialog.h
+  BugReportDialog.cpp BugReportDialog.h
+  UpdateCheck.cpp UpdateCheck.h
   MultimeterPanel.cpp MultimeterPanel.h
   ScopePanel.cpp ScopePanel.h
   LibraryPicker.cpp LibraryPicker.h
@@ -45,7 +47,7 @@ add_library(simc_ui STATIC
 add_library(simc::ui ALIAS simc_ui)
 target_include_directories(simc_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(simc_ui PUBLIC simc::core simc::sim_analog_qt simc::sim_digital simc::instruments simc::library simc::modelgen simc::importer Qt6::Widgets
-  PRIVATE PkgConfig::POPPLER_QT6)
+  PRIVATE Qt6::Network PkgConfig::POPPLER_QT6)
 target_link_libraries(simc_ui PUBLIC simc::mcu)
 # Translations, inside the executable (":/idiomas/piscalab_en.qm").
 file(GLOB SIMC_TS_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/data/idiomas/*.ts)
@@ -66,6 +68,7 @@ target_compile_definitions(simc_ui PUBLIC
   SIMC_APP_ID="${SIMC_APP_ID}"
   SIMC_VERSION="${PROJECT_VERSION}"
   SIMC_BUILD_INFO="${SIMC_BUILD_INFO}")
+set_source_files_properties(Brand.cpp PROPERTIES COMPILE_DEFINITIONS "SIMC_REPOSITORY=\"${SIMC_REPOSITORY}\"")
 
 add_executable(simcircuito main.cpp)
 target_link_libraries(simcircuito PRIVATE simc::ui)

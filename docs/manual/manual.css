@@ -1,0 +1,41 @@
+@page { size: A4; margin: 20mm 18mm 18mm;
+  @bottom-left { content: "PiscaLab"; font: 8.5pt var(--f); color: #6b7685; }
+  @bottom-right { content: counter(page); font: 8.5pt var(--f); color: #6b7685; } }
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+:root { --f: Inter, "Noto Sans CJK TC", "Noto Sans TC", "DejaVu Sans", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10.3pt/1.52 var(--f); color: #1c2430; }
+html[lang=zh-TW] body { line-height: 1.6; }
+html[lang=zh-TW] :is(td, th) { padding-top: 1.25mm; padding-bottom: 1.25mm; }
+.cover { height: 296mm; padding: 62mm 24mm 0; page-break-after: always; background: #f1f4f9; position: relative; overflow: hidden; }
+.cover .logo { width: 112mm; display: block; }
+.cover h1 { font-size: 27pt; margin: 13mm 0 3mm; border: 0; padding: 0; }
+.cover p { margin: 0 0 1.5mm; color: #4c5868; font-size: 12pt; }
+.cover .shot { position: absolute; left: 24mm; top: 172mm; width: 215mm; border: 1px solid #c6cfdc; border-radius: 2.5mm; }
+.toc { page-break-after: always; }
+.toc h2 { page-break-before: auto; }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; align-items: baseline; color: inherit; text-decoration: none; padding: 1.55mm 0; }
+.toc a i { flex: 1; border-bottom: 1px dotted #a3aebf; margin: 0 2.5mm; }
+h1, h2, h3 { line-height: 1.25; color: #14202f; break-after: avoid; }
+h2 { font-size: 18pt; margin: 11mm 0 4mm; }
+h2.page { break-before: page; margin-top: 0; }
+h3 { font-size: 12.5pt; margin: 6.5mm 0 2mm; color: #2459b8; }
+p, ul, ol { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ul, ol { padding-left: 6mm; }
+li { margin-bottom: 1.1mm; break-inside: avoid; }
+a { color: #2459b8; text-decoration: none; }
+code { font: 9.2pt "DejaVu Sans Mono", "Noto Sans Mono CJK TC", monospace; background: #edf1f7; padding: .3mm 1.1mm; border-radius: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 5mm; font-size: 9.6pt; break-inside: avoid; }
+th { text-align: left; border-bottom: 1.4px solid #8e98a8; padding: 1.5mm 2.5mm 1.5mm 0; }
+td { border-bottom: 1px solid #d9dfe8; padding: 1.5mm 2.5mm 1.5mm 0; vertical-align: top; }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+blockquote { margin: 1mm 0 5mm; padding: 2.8mm 4mm; background: #fff5dd; border-radius: 1.5mm; break-inside: avoid; }
+blockquote p { margin: 0; }
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure img { width: 100%; display: block; border: 1px solid #c6cfdc; border-radius: 1.5mm; }
+figure.medium img { width: 78%; }
+figcaption { font-size: 8.8pt; color: #586375; margin-top: 1.4mm; }
+p:has(+ table), p:has(+ ul), p:has(+ ol) { break-after: avoid; }

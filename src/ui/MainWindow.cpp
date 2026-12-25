@@ -19,6 +19,8 @@
 #include "Examples.h"
 #include "ExampleCatalog.h"
 #include "Brand.h"
+#include "UpdateCheck.h"
+#include "BugReportDialog.h"
 #include "Icons.h"
 #include "NewProjectDialog.h"
 #include "Project.h"
@@ -66,6 +68,8 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
+#include <QDesktopServices>
+#include <QResizeEvent>
 #include <QHeaderView>
 #include <QInputDialog>
 #include <QLabel>
@@ -490,6 +494,11 @@ void MainWindow::buildUi() {
         QToolButton:hover { background: #1a2130; }
         QToolButton:checked { background: #1e2a40; border-color: #3a5a99; }
         QToolBar#topBar QToolButton { border-color: #2a3344; background: #1a2130; padding: 4px 12px; }
+        QWidget#corner, QLabel#cornerVersion { background: #0d1119; }
+        QLabel#cornerVersion { color: #9aa4b5; }
+        QToolButton#cornerReport { background: #1a2130; padding: 3px 10px; }
+        QToolButton#cornerReport:hover { background: #1e2a40; }
+        QToolButton#cornerUpdate { background: #6ea8ff; color: #08130c; font-weight: bold; padding: 3px 12px; }
         QToolBar#tabRow { padding: 4px 4px 0 4px; }
         QTabBar#circuitTabs::tab { background: #151b27; color: #9aa4b5; padding: 5px 10px; margin-right: 3px;
             border: 1px solid #2a3344; border-bottom: none; border-top-left-radius: 7px; border-top-right-radius: 7px;
@@ -886,6 +895,15 @@ void MainWindow::buildMenus() {
         dialog.resize(440, 640);
         dialog.exec();
     });
+    help->addAction(tr("Relatar um defeito…"), this, &MainWindow::reportBug)->setObjectName(QStringLiteral("reportBug"));
+    if (UpdateCheck::instance().available()) {
+        QAction* notice = help->addAction(tr("Avisar quando houver versão nova"));
+        notice->setCheckable(true);
+        notice->setChecked(UpdateCheck::enabled());
+        notice->setToolTip(tr("Uma vez por dia, pergunta ao GitHub qual é a última versão. Nada é instalado sozinho."));
+        help->setToolTipsVisible(true);
+        connect(notice, &QAction::toggled, this, [](bool on) { UpdateCheck::instance().setEnabled(on); });
+    }
     help->addAction(tr("Sobre"), this, [this] {
         QMessageBox box(this);
         box.setWindowTitle(tr("Sobre o %1").arg(Brand::name()));
@@ -904,6 +922,54 @@ void MainWindow::buildMenus() {
                                .arg(QStringLiteral(SIMC_VERSION), QStringLiteral(SIMC_BUILD_INFO), Brand::name(), Brand::tagline()));
         box.exec();
     });
+    buildCorner();
+}
+
+void MainWindow::reportBug() {
+    BugReportDialog(onStartPage() ? nullptr : &doc_->schematic(), logView_->toPlainText(), netlistView_->toPlainText(), this).exec();
+}
+
+// Right end of the menu bar: report a bug, the version, and a button when
+// there is a newer one.
+void MainWindow::buildCorner() {
+    auto* corner = new QWidget;
+    corner->setObjectName(QStringLiteral("corner"));
+    auto* row = new QHBoxLayout(corner);
+    row->setContentsMargins(0, 3, 8, 3);
+    row->setSpacing(10);
+    auto* report = new QToolButton;
+    report->setObjectName(QStringLiteral("cornerReport"));
+    report->setIcon(lineIcon(QStringLiteral("bug")));
+    report->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    report->setText(tr("Relatar um defeito"));
+    report->setFocusPolicy(Qt::NoFocus);
+    connect(report, &QToolButton::clicked, this, &MainWindow::reportBug);
+    auto* version = new QLabel(QStringLiteral("v" SIMC_VERSION));
+    version->setObjectName(QStringLiteral("cornerVersion"));
+    updateButton_ = new QToolButton;
+    updateButton_->setObjectName(QStringLiteral("cornerUpdate"));
+    updateButton_->setFocusPolicy(Qt::NoFocus);
+    connect(updateButton_, &QToolButton::clicked, this,
+            [] { QDesktopServices::openUrl(UpdateCheck::instance().newer().page); });
+    row->addWidget(report);
+    row->addWidget(version);
+    row->addWidget(updateButton_);
+    menuBar()->setCornerWidget(corner);
+    connect(&UpdateCheck::instance(), &UpdateCheck::changed, this,
+            [this] { showUpdate(UpdateCheck::instance().newer().version); });
+    showUpdate(UpdateCheck::instance().newer().version);
+}
+
+void MainWindow::showUpdate(const QString& version) {
+    updateButton_->setText(tr("Atualizar para %1").arg(version));
+    updateButton_->setToolTip(tr("Abre a página da versão nova, com o que mudou e o instalador."));
+    updateButton_->setVisible(!version.isEmpty());
+    // The menu bar only looks at the size of the corner when it is laid out.
+    QWidget* corner = menuBar()->cornerWidget();
+    corner->layout()->activate();
+    corner->adjustSize();
+    QResizeEvent resized(menuBar()->size(), menuBar()->size());
+    QCoreApplication::sendEvent(menuBar(), &resized);
 }
 
 // --- files ----------------------------------------------------------------

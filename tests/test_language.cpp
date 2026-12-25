@@ -12,6 +12,7 @@
 // readable, and nothing of the drawing lost when one of them changes.
 
 #include "Brand.h"
+#include "BugReportDialog.h"
 #include "ComponentCreator.h"
 #include "DatasheetDialog.h"
 #include "EditorDocument.h"
@@ -220,6 +221,8 @@ TEST_CASE("No screen keeps a Portuguese text in another language", "[language]")
     check(*window.findChild<LibraryPanel*>()->picker(), "picker");
     NewProjectDialog project(exampleCatalog(libs->paths().basicLibrary), &window);
     check(project, "new project");
+    BugReportDialog report(&window.document()->schematic(), QStringLiteral("log"), QStringLiteral("net"), &window);
+    check(report, "bug report");
     LibraryDialog library(libs, &window);
     check(library, "libraries");
     ComponentCreator creator(libs, &window.document()->schematic(), &window);
@@ -236,7 +239,7 @@ TEST_CASE("No screen keeps a Portuguese text in another language", "[language]")
     int n = 0;
     for (QWidget* w : {static_cast<QWidget*>(&project), static_cast<QWidget*>(&library), static_cast<QWidget*>(&creator),
                        static_cast<QWidget*>(&semi), static_cast<QWidget*>(&import), static_cast<QWidget*>(&generator),
-                       static_cast<QWidget*>(&datasheet), static_cast<QWidget*>(window.findChild<LibraryPanel*>()->picker())})
+                       static_cast<QWidget*>(&datasheet), static_cast<QWidget*>(&report), static_cast<QWidget*>(window.findChild<LibraryPanel*>()->picker())})
         shot(*w, QStringLiteral("dlg-%1-%2.png").arg(code).arg(++n));
 }
 

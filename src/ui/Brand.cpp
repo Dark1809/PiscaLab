@@ -24,6 +24,8 @@ QString Brand::name() { return QStringLiteral("PiscaLab"); }
 
 QString Brand::tagline() { return QCoreApplication::translate("Brand", "Simulador de circuitos eletrônicos e embarcados"); }
 
+QString Brand::repository() { return QStringLiteral(SIMC_REPOSITORY); }
+
 QColor Brand::accent() { return QColor(0x2f, 0xd2, 0x7a); }
 
 namespace {

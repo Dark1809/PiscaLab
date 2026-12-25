@@ -1,0 +1,7 @@
+build/
+build-*/
+*.user
+.cache/
+compile_commands.json
+# Files written by docs/manual/gerar.py while it works
+docs/manual/.manual-*.html

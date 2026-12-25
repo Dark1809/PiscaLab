@@ -35,14 +35,15 @@ libs=$(cd "$work" && dpkg-shlibdeps -O "$root/usr/bin/simcircuito" "$root"/usr/l
 rm -rf "$work"
 
 # ngspice: its digital models; qt6-qpa-plugins: the window itself;
-# zenity and pkexec: the windows of the uninstaller.
+# zenity and pkexec: the windows of the uninstaller; libssl3t64 and
+# ca-certificates: Qt loads them to ask GitHub for new versions.
 cat >"$root/DEBIAN/control" <<END
 Package: piscalab
 Version: $version
 Architecture: amd64
 Maintainer: The PiscaLab contributors <piscalab@localhost>
 Installed-Size: $(du -sk --exclude=DEBIAN "$root" | cut -f1)
-Depends: $libs, ngspice, qt6-qpa-plugins, qt6-translations-l10n, fonts-dejavu-core, zenity, pkexec
+Depends: $libs, ngspice, qt6-qpa-plugins, qt6-translations-l10n, fonts-dejavu-core, zenity, pkexec, libssl3t64, ca-certificates
 Recommends: fonts-wqy-zenhei | fonts-noto-cjk, xdg-user-dirs, libglib2.0-bin
 Section: electronics
 Priority: optional

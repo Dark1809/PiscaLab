@@ -5,15 +5,15 @@
   </picture>
 </p>
 
+<p align="center"><b>Português</b> · <a href="README.en.md">English</a> · <a href="README.zh-TW.md">繁體中文</a></p>
+
 <p align="center"><b>Simulador de circuitos eletrônicos e embarcados, livre, para Linux.</b></p>
 
 Monte o circuito com o mouse, aperte **F5** e veja funcionando: o LED acende, o
 texto aparece no LCD e o osciloscópio mostra as ondas. O programa do seu ATmega328P
 ou ESP32 roda junto com os resistores, transistores e portas lógicas em volta.
 
-*PiscaLab is a free circuit simulator for Linux: analog, digital, and AVR/ESP32
-microcontrollers running your own firmware. The interface is available in
-Portuguese, English and Traditional Chinese. The documentation is in Portuguese.*
+O **[manual de uso em PDF](docs/manual/PiscaLab-manual-pt.pdf)** mostra tudo passo a passo, com imagens.
 
 ![LCD 16x2 ligado num ATmega328P, com o programa rodando](docs/imagens/atmega328p-lcd.png)
 
@@ -109,7 +109,7 @@ ctest --test-dir build --output-on-failure
 
 1. Na tela inicial, abra o exemplo **ATmega328P com botão**.
 2. Aperte **F5** (Rodar).
-3. Clique no botão do desenho: o LED acende enquanto o programa roda.
+3. Segure o botão do desenho: o LED acende enquanto o programa roda.
 4. Aperte **Parar** para voltar a editar. Com **A** você abre a biblioteca, com
    **W** desenha fios e com **F1** vê todos os atalhos.
 
@@ -129,6 +129,10 @@ A lista completa está em [docs/estado-do-projeto.md](docs/estado-do-projeto.md)
 É um projeto novo: confira os resultados antes de usar em algo importante.
 
 ## Documentação
+
+O [manual de uso](docs/manual/PiscaLab-manual-pt.pdf) é o melhor começo. Ele também existe em
+[inglês](docs/manual/PiscaLab-manual-en.pdf) e em
+[mandarim tradicional](docs/manual/PiscaLab-manual-zh-TW.pdf).
 
 | Para quem usa | Para quem mexe no código |
 |---|---|
@@ -155,15 +159,32 @@ src/importer      importar modelo do fabricante
 src/mcu           microcontroladores: simavr e QEMU
 src/ui            aplicativo
 data/             biblioteca básica, exemplos, traduções, logo
-docs/             documentação
+docs/             documentação e manual em PDF
 tests/            testes automatizados
 tools/            scripts de apoio
 ```
 
-## Contribuir
+## Venha fazer junto
 
-- **Achou um defeito?** Abra uma *issue* com o arquivo `.simc`, o programa do chip
-  (se houver) e o que você esperava ver.
+O PiscaLab começou com uma pessoa só, e uma pessoa só não consegue fazer tudo. Toda ajuda
+conta, com ou sem programação: testar, relatar defeitos, traduzir, criar componentes e
+exemplos, ensinar.
+
+Onde mais falta ajuda no código:
+
+- displays SPI e telas TFT coloridas;
+- monitor serial para digitar com o chip rodando;
+- curva de transistores a partir do datasheet;
+- mais chips, como STM32 e outros ESP32;
+- editor de placa (PCB), que já está em desenvolvimento.
+
+Abra uma *issue* contando o que você quer fazer, para duas pessoas não fazerem a mesma
+coisa, e comece por algo pequeno.
+
+
+- **Achou um defeito?** No PiscaLab, abra **Ajuda → Relatar um defeito**. Ele junta o
+  circuito, o programa do chip e a versão num `.zip`, sem enviar nada sozinho. Depois
+  anexe o `.zip` numa [issue nova](../../issues/new/choose). O formulário está em três idiomas.
 - **Quer mandar código?** Rode `make ci` antes. O código e os comentários são em
   inglês; a documentação e os textos da tela, em português.
 - **Componentes e modelos:** não envie arquivos do LTspice, do Proteus nem modelos
