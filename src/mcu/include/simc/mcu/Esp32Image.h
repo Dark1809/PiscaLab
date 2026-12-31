@@ -14,6 +14,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace simc::mcu {
@@ -27,5 +28,12 @@ namespace simc::mcu {
 //   - the .elf: only finds the .bin of the same build next to it.
 // Returns false with the reason, and how to fix it, in `error`.
 bool buildEsp32Flash(const EspChip& chip, const std::string& path, std::vector<uint8_t>& flash, std::string& error);
+
+constexpr size_t kEspSector = 4096; // the flash is erased in pieces of this size
+
+// Where in `flash` a program keeps its data (first byte and end of each
+// partition): settings (NVS) and files. Not what an update over the air uses,
+// because the programs that it brings are not kept.
+std::vector<std::pair<size_t, size_t>> esp32DataAreas(const std::vector<uint8_t>& flash);
 
 } // namespace simc::mcu

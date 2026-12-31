@@ -1,6 +1,6 @@
 # User manual
 
-Version 0.1.0 · Linux
+Version 0.2.1 · Linux
 
 ## Install and open
 
@@ -45,16 +45,17 @@ Examples open as a copy. You can change anything without spoiling the original.
 | Where | What is there |
 |---|---|
 | Top, tabs | **Home** and one tab for each circuit. The **+** opens another one |
-| Top bar | simulation mode, analysis, total time, **Run** and **Stop** |
+| Top bar | simulation mode, analysis, total time, **Run**, **Stop** and **Board (PCB)** |
 | Left | the **Library (A)** button, the list of what is in the circuit and the **History** |
 | Vertical box over the drawing | tools: select, wire, label, move, rotate, mirror, delete, undo, probes, snap, library, waveforms and multimeter |
 | Horizontal box over the drawing | basic parts, placed with one click |
 | Right | **Properties** of the selected component |
-| Bottom | warnings about the circuit |
+| Below the drawing | the sheets of the project, as tabs |
+| Bottom bar | warnings about the circuit |
 
 - Hold the mouse over an icon to see its name and key.
 - Both boxes can be dragged by their dots. The last button of each one turns it vertical or horizontal.
-- For more room, hide the panels with **Ctrl+1** to **Ctrl+5** (see [Shortcuts](#shortcuts)).
+- For more room, hide the panels with **Ctrl+1** to **Ctrl+6** (see [Shortcuts](#shortcuts)).
 
 ## Projects and tabs
 
@@ -126,6 +127,15 @@ A capacitor charging and discharging.
 
 CH1 is the square wave from the generator. CH2 is the capacitor voltage, which rises to about 4.6 V and falls again.
 
+## Sheets, texts and printing
+
+![A circuit on its sheet, with a frame and title block](imagens/en/folha.png)
+
+- **Sheet:** in **File → Schematic sheet…** choose the paper (A4 to A0) and fill in the title, company, author and logo. Double-click the title block to change them.
+- **Rectangles (Q)** and **texts (T)** separate the parts of the drawing and hold your notes. They do not change the simulation.
+- **Several sheets:** the **+** below the drawing makes another one. Each sheet is a separate circuit. To make two of them work as one, click **Link sheets** and put labels (**L**) with the same name on the wires that go from one to the other.
+- **Printing:** **Ctrl+P** makes one PDF with all the sheets, at paper size, in color or black and white. Print it at 100 %.
+
 ## Simulate
 
 ### The two modes
@@ -158,6 +168,10 @@ In interactive mode:
 ### Warnings
 
 PiscaLab warns you when a pin is unconnected or ground is missing. The warning appears in the drawing and in the bottom bar, and it **never stops you** from simulating. Analog circuits need a **Ground**.
+
+### How long the simulation runs
+
+In interactive mode it runs until you click **Stop**. The plot keeps the last minute. To see the beginning, stop before that or use SPICE mode.
 
 ## Instruments
 
@@ -239,7 +253,7 @@ The chip runs **your own program**, the same one you would load onto the board. 
 1. Place the **ATmega328P**, from the **Microcontrollers** group. The pins are in the same places as on the real chip.
 2. Connect **VCC** to 5 V and **GND** to ground. The chip does not run without power.
 3. Click the chip and, in **Properties**, click **Program…** and choose the `.hex` or `.elf` file.
-4. Check the **Clock**. It must match the one the program was built for (16 MHz on the Arduino Uno).
+4. Check the **Clock**. It must match the one the program was built for (16 MHz on the Arduino Uno). You do not need to draw the crystal.
 5. Choose **Interactive mode** and press **F5**.
 
 ![The chip selected, with its program in Properties](imagens/en/atmega328p-programa.png)
@@ -254,7 +268,9 @@ The chip runs **your own program**, the same one you would load onto the board. 
 
 Also ready to use: ATmega328, 168P, 88P, 8, 16, 32, 644P, 1284P and 2560; ATtiny85, 84 and 2313.
 
-What the program writes to the serial port appears in the **Simulator log** tab.
+The AVR simulator is our own, written from scratch from the datasheets, and comes inside the app.
+
+**Do you want to simulate the clock too?** In **Properties → Clock source**, choose the internal oscillator, the crystal or an external signal, or type the low fuse you write to the chip. A new ATmega328P, with the fuse `0x62`, runs at 1 MHz, and so it does here. See the **ATmega328P with a crystal** example.
 
 ### ESP32
 
@@ -265,10 +281,49 @@ There are modules (powered with **3.3 V**) and boards (with **5 V** on the 5V pi
 | | ESP32 | ESP32-C3 | ESP32-S3 |
 |---|---|---|---|
 | Pins, PWM, analog reading, serial | yes | yes | yes |
-| I²C displays | yes | yes | yes |
+| I²C displays and SPI screens | yes | yes | yes |
+| HC-SR04, DHT11 and 4x4 keypad | yes | yes | yes |
 | RGB LED on the board | no | yes | yes |
 | Wi-Fi | turns on, finds no network | turns on, finds no network | the program stops |
-| Bluetooth and SPI | no | no | no |
+| I²C modules and SD card | yes | yes | yes |
+| Talking to another ESP32 or to an AVR | yes | yes | yes |
+| Bluetooth | no | no | no |
+
+### STM32 (Blue Pill)
+
+The **Blue Pill board** takes **5 V** on its 5V pin, and the **STM32F103C8** chip by itself takes **3.3 V**. The program can be an `.elf`, `.hex` or `.bin`, from STM32CubeIDE or the Arduino IDE. USB, CAN and the other STM32 chips do not work yet.
+
+### Serial monitor
+
+Press **Ctrl+6** or double-click the chip. You read what the program writes, type to it and, in **Graph**, see the numbers as curves.
+
+![The serial monitor with the graph](imagens/en/monitor-serial.png)
+
+To name the curves, the program writes lines such as `pot:512,limit:300`. The **Serial monitor with the ATmega328P** example shows it all working.
+
+### Built it again?
+
+While the simulation runs in interactive mode, PiscaLab notices the new file and starts again with it in about 1 second. In the Arduino IDE, use **Export Compiled Binary** after each change.
+
+What the program writes to the EEPROM of an AVR, or with `Preferences` on an ESP32, is still there the next time you **Run**. Save the project to keep this data. **Erase data**, in the chip properties, makes the memory like new.
+
+### Two chips talking
+
+Between AVR chips all three connections work, as on a real bench:
+
+| Connection | How to wire the ATmega328P | Example |
+|---|---|---|
+| Serial | TX of one to RX of the other (PD1 to PD0) | **Two ATmega328P talking** |
+| I²C | SDA to SDA (PC4), SCL to SCL (PC5) and a 4.7 kΩ resistor from each wire to 5 V | **Two ATmega328P on one I²C bus** |
+| SPI | MOSI, MISO and SCK to the pins of the same name, and SS to an output of the master | **Two ATmega328P on SPI** |
+
+Connect the **GND** of both to the same point as well. You can use more than two chips.
+
+The **ESP32** talks over the wires too:
+
+- **To another ESP32:** over serial. The **Two ESP32 boards talking** example shows how, with `Serial2` (RX on 16 and TX on 17).
+- **To an AVR:** over serial, I²C or SPI. On I²C and SPI the ESP32 is always the master.
+- **Voltage:** the ESP32 works at 3.3 V. On a real board, lower the 5 V TX of an Arduino with two resistors, 1 kΩ and 2 kΩ. The app warns you, but runs.
 
 ## Displays, joystick and motors
 
@@ -277,13 +332,93 @@ The ready-made examples show the wiring. The quickest way is to open one and cha
 ![16x2 LCD connected to an ATmega328P](imagens/en/atmega328p-lcd.png)
 
 - **16x2 and 20x4 LCD:** with data wires or I²C. On the LCD with data wires, connect **RW** to ground and use a potentiometer on **V0** for the contrast.
-- **128x64 OLED:** I²C, at 3.3 V or 5 V.
+- **128x64 OLED:** I²C or SPI, at 3.3 V or 5 V.
+- **Color screens (TFT):** ILI9341, ST7735 and ST7789, over SPI at **3.3 V**. Connect the **LED** pin too: it is the backlight.
+- **LED matrix:** 8x8 and 32x8, with the MAX7219, at 5 V.
 - **7 segments:** 1 or 4 digits. Use resistors, as on a real bench.
 - **I²C address:** it must be the same in the program and in the display properties. If it is not, the app tells you.
 
 ![Joystick moving two servos](imagens/en/joystick-servos.png)
 
 Drag the joystick while the simulation is running. In **Properties → When released** you choose whether it returns to the center.
+
+![ESP32 with a color screen](imagens/en/tela-colorida.png)
+
+## Sensors, keypad and SD card
+
+The program is the same one you use on the real board, Arduino libraries included. Run it and **drag the value on the drawing** of the sensor.
+
+![Clock and weather station: two modules and the LCD on the same two wires](imagens/en/estacao-do-tempo.png)
+
+| Part | What it does | Works with |
+|---|---|---|
+| HC-SR04 | distance | AVR and ESP32 |
+| DHT11 | temperature and humidity | AVR and ESP32 |
+| 4x4 keypad | hold a key with the mouse | AVR and ESP32 |
+| BMP280, MPU6050, BH1750 | pressure, tilt and light, over I²C | AVR, STM32 and ESP32 |
+| DS3231, 24C32 | clock and memory, over I²C | AVR, STM32 and ESP32 |
+| SD card | the program writes and reads files, over SPI | AVR with SPI and ESP32 |
+
+- The I²C modules already have their resistors. Connect SDA and SCL directly.
+- On the ESP32, the ECHO pin of the HC-SR04 needs a divider: 1 kΩ in series and 2 kΩ to ground.
+- **SD card:** after **Stop**, click the card to see the files, save them to your computer or add one of yours. The **ESP32 with BMP280 and SD card** example writes the temperature to a file.
+
+## Printed circuit board (PCB)
+
+The circuit becomes a board, in the same project file.
+
+![The board of the blinking LED, finished](imagens/en/placa.png)
+
+### Make your first board
+
+1. Open the **ATmega328P blinking an LED** example and press **F6** (or click **Board (PCB)**). The yellow lines are the connections still missing.
+2. Click **Make the board**. The app places the parts, draws the tracks and adjusts the size.
+3. Look at the **Warnings** tab. Warnings never stop you from saving or exporting.
+4. Press **F7** to see it in 3D. **F6** goes back to the circuit.
+
+Did you change the circuit? Open the board again: the app says what came in and what went away.
+
+### Do it by hand
+
+| Action | How |
+|---|---|
+| Move, rotate, change side | drag, **R**, **F** |
+| Draw a track | **W**, click a pin, the corners and the other pin |
+| Change side in the middle of a track | **V** |
+| Let the app finish the rest | **Route → Route what is missing** |
+
+In the **Rules** tab you choose tracks on one side or both, the largest size, the shape of the board and the ground plane. The **Outline** button draws the edge with lines, arcs and circles, using the mouse or typed measurements.
+
+### Match the real part
+
+The holes have to match the part you bought.
+
+- **Choose in 3D…**, in the properties, shows the shapes that part is sold in.
+- If yours is not there, open the list of packages and use **Create or import…**, with the datasheet measurements or a `.kicad_mod` file from KiCad.
+- Before having it made, print the board at real size and place the parts on the paper.
+
+![The same board in 3D](imagens/en/placa-3d.png)
+
+### Track width
+
+In the **Current** tab, **Measure in the simulation** works out the width of each connection from the IPC-2221 standard, with a margin you choose. If a motor or another load will be connected outside the board, type its current.
+
+### Export
+
+| In **Export** | What for |
+|---|---|
+| **For the factory (Gerber, .zip)…** | uploading to the site of a board factory |
+| **To make at home (PDF at real size)…** | transferring to the copper and etching |
+| **To mill on a CNC (G-code)…** | machines with a GRBL controller, one file per tool |
+| **Parts list (.csv)…** | buying the components |
+
+To make it at home or mill it, first choose **At home** in the **Rules** tab: the tracks become wider.
+
+> **Careful:** this is the first version with boards. The files were checked by programs, but not yet on a board that was manufactured or milled. Look at the drawing on the factory's site before you pay, and make a test board before ordering many.
+
+### Connectors
+
+The library has pin headers, a screw terminal, JST, ICSP, a DC jack, USB-C (power only) and an audio jack. The DC jack and the USB-C also **power the simulation**. On a real USB-C, put a 5.1 kΩ resistor from each CC pin to ground. The **Power supply board** example shows how to use them.
 
 ## Make your own components
 
@@ -346,9 +481,11 @@ To know this, PiscaLab asks GitHub, once a day, which version is the latest. No 
 |---|---|
 | The LED does not blink | The top bar is set to **SPICE mode**. Change it to **Interactive mode** |
 | The chip does not run | VCC, GND or the program is missing. The app says which, in the drawing |
-| The program runs too fast or too slow | The **Clock** is not the one the program was built for |
+| The program runs too fast or too slow | The **Clock** is not the one the program was built for, or the fuse divides it by 8 |
 | The LCD is dark or shows no text | **RW** to ground, contrast on **V0**, and the pins in the program |
 | The I²C display shows nothing | Different address, or SDA and SCL swapped |
+| The color screen is black or white | Black: no voltage on the **LED** pin. White: CS, DC, RST, clock or data on the wrong pin |
+| The serial monitor shows wrong letters | The two sides use different speeds, or the clock is wrong |
 | The ESP32 does not start | A module needs 3.3 V. If you built the code, run `make esp32` |
 | I cannot move or delete parts | The simulation is running. Click **Stop** |
 | The resistor got the wrong value | `M` is mega and `m` is milli; `10,000` means 10 |
@@ -357,10 +494,11 @@ To know this, PiscaLab asks GitHub, once a day, which version is the latest. No 
 
 ## What it does not do yet
 
-- There is no board (PCB) editor.
-- There is no serial monitor to type in. The output appears in the log.
-- With a microcontroller, interactive mode stops after 60 s of simulation.
-- SPI displays and color TFT screens do not exist yet.
+- **Board:** one or two sides, no cutouts in the middle and no DXF import.
+- **Between chips:** serial, I²C and SPI work between AVR and ESP32, not on STM32. Two ESP32 talk only over serial.
+- **ESP32:** no Bluetooth, no Wi-Fi network. On I²C and SPI it is always the master.
+- **STM32:** only the F103, without USB or CAN.
+- **AVR:** the bootloader does not run. Use the `.hex` without it.
 - Making a curve from the datasheet chart works only for diodes.
 
 PiscaLab is a new project. Check the results before relying on them for anything important.
@@ -373,6 +511,7 @@ PiscaLab is a new project. Check the results before relying on them for anything
 | Add component | A |
 | Wire | W |
 | Label | L |
+| Rectangle · text | Q · T |
 | Voltage probe · current probe | P · I |
 | Move | M or drag |
 | Rotate · mirror | R · X |
@@ -384,12 +523,15 @@ PiscaLab is a new project. Check the results before relying on them for anything
 | Zoom · pan the view | mouse wheel · middle button |
 | Fit to screen | F |
 | New project · open · save | Ctrl+N · Ctrl+O · Ctrl+S |
+| Export the schematic to PDF | Ctrl+P |
+| Board (PCB) · 3D view | F6 · F7 |
 | Next circuit · close the tab | Ctrl+Tab · Ctrl+W |
 | Sidebar | Ctrl+1 |
 | Properties | Ctrl+2 |
 | Results | Ctrl+3 |
 | Multimeter | Ctrl+4 |
 | Basic parts | Ctrl+5 |
+| Serial monitor | Ctrl+6 |
 | List of shortcuts | F1 |
 
 ## Help make PiscaLab {.page}
@@ -410,11 +552,11 @@ The code is C++17 with Qt 6. These are the parts that need the most help:
 
 | What is missing | For people who like |
 |---|---|
-| SPI displays and color TFT screens | embedded systems |
-| A serial monitor to type in while the chip runs | interfaces, Qt |
+| Chips talking to each other on STM32, and the ESP32 as a slave on I²C and SPI | embedded systems |
+| Testing the Gerber and G-code files on a real board | making boards |
 | Transistor curves from the datasheet | analog electronics |
-| More chips, such as STM32 and other ESP32 models | microcontrollers, emulators |
-| Board (PCB) editor, already being developed | algorithms, interfaces |
+| More chips, such as other STM32 and ESP32 models | microcontrollers, emulators |
+| Board cutouts and outlines from DXF | algorithms, interfaces |
 
 ### How to start
 
@@ -435,4 +577,4 @@ PiscaLab is free software, under the GPL-3.0 or later.
 
 PiscaLab sends nothing by itself. Whatever you attach on GitHub is public, so do not send a program that has to stay secret.
 
-Arduino, AVR, ESP32 and the other names mentioned are trademarks of their owners. PiscaLab is not connected with them.
+Arduino, AVR, ESP32, STM32 and the other names mentioned are trademarks of their owners. PiscaLab is not connected with them.

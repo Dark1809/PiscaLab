@@ -49,8 +49,9 @@ Section: electronics
 Priority: optional
 Description: Simulador de circuitos eletrônicos e embarcados
  Monte circuitos com o mouse e veja funcionando: resistores, transistores,
- portas lógicas, motores, Arduino (ATmega328P e outros AVR) e ESP32, com
- osciloscópio, multímetro e analisador lógico.
+ portas lógicas, motores, Arduino (ATmega328P e outros AVR), STM32 e ESP32,
+ com osciloscópio, multímetro e analisador lógico. O mesmo circuito vira uma
+ placa (PCB), com trilhas automáticas, vista em 3D e arquivos Gerber.
  .
  Programa livre, em português, inglês e mandarim.
 END

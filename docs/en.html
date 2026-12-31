@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PiscaLab: electronic circuit simulator for Linux</title>
-  <meta name="description" content="A free simulator for electronic and embedded circuits on Linux. Your ATmega328P or ESP32 program runs inside the circuit.">
+  <meta name="description" content="A free simulator for electronic and embedded circuits on Linux. Your ATmega328P, STM32 or ESP32 program runs inside the circuit.">
   <link rel="icon" href="site/piscalab.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site/site.css">
   <script src="site/site.js"></script>
@@ -26,7 +26,7 @@
   <main>
     <section class="hero wrap">
       <h1>Draw the circuit and run your program inside it</h1>
-      <p class="lead">PiscaLab is a free simulator for electronic and embedded circuits on Linux. The ATmega328P or ESP32 runs your code together with the resistors, transistors and logic gates around it.</p>
+      <p class="lead">PiscaLab is a free simulator for electronic and embedded circuits on Linux. The ATmega328P, STM32 or ESP32 runs your code together with the resistors, transistors and logic gates around it. Then the same circuit becomes a board.</p>
       <div class="actions">
         <a class="button" data-repo="/releases" href="manual/PiscaLab-manual-en.pdf">Download PiscaLab</a>
         <a href="manual/PiscaLab-manual-en.pdf">User manual (PDF)</a>
@@ -39,7 +39,7 @@
       <div class="row">
         <div>
           <h2>The same program as on the board</h2>
-          <p>Choose the <code>.hex</code> from Arduino or the <code>.bin</code> for the ESP32 and press F5. Click buttons, turn potentiometers and drag the joystick: the program responds right away.</p>
+          <p>Choose the <code>.hex</code> from Arduino or the <code>.bin</code> for the ESP32 and press F5. Click buttons, turn potentiometers and drag the joystick: the program responds right away. The Serial monitor shows what it writes and sends what you type.</p>
         </div>
         <img class="shot" src="imagens/en/joystick-servos.png" width="1366" height="768" alt="Joystick moving two servos" loading="lazy">
       </div>
@@ -53,9 +53,16 @@
       <div class="row">
         <div>
           <h2>From a capacitor to a digital counter</h2>
-          <p>There are 163 ready-made components, analog and digital. Is one missing? Make it from the datasheet numbers, without writing SPICE.</p>
+          <p>There are 191 ready-made components, analog and digital. Is one missing? Make it from the datasheet numbers, without writing SPICE.</p>
         </div>
         <img class="shot" src="imagens/en/contador-0-99.png" width="1366" height="768" alt="Digital counter from 0 to 99" loading="lazy">
+      </div>
+      <div class="row flip">
+        <div>
+          <h2>From the schematic to the board</h2>
+          <p>The tracks are drawn for you, or you draw them by hand. See the board in 3D and export Gerber for the factory, a real-size PDF or G-code to mill it on a CNC.</p>
+        </div>
+        <img class="shot" src="imagens/en/placa-3d.png" width="1100" height="700" alt="Board with an ATmega328P, an LED and a terminal block, in 3D" loading="lazy">
       </div>
     </section>
     <section class="facts">
@@ -63,8 +70,11 @@
         <h2>What already works</h2>
         <dl>
           <div><dt>AVR</dt><dd>ATmega328P, 328, 168P, 88P, 8, 16, 32, 644P, 1284P and 2560; ATtiny85, 84 and 2313</dd></div>
+          <div><dt>STM32</dt><dd>STM32F103C8: the chip and the Blue Pill board</dd></div>
           <div><dt>ESP32</dt><dd>ESP32, ESP32-C3 and ESP32-S3, as modules and boards</dd></div>
-          <div><dt>Displays</dt><dd>7 segments, 16x2 and 20x4 LCD and 128x64 OLED</dd></div>
+          <div><dt>Displays</dt><dd>7 segments, 16x2 and 20x4 LCD, 128x64 OLED, TFT color screens and LED matrix</dd></div>
+          <div><dt>Sensors and modules</dt><dd>HC-SR04, DHT11, 4x4 keypad, joystick, servo, SD card (on AVR and ESP32) and I²C modules such as BMP280, MPU6050 and DS3231</dd></div>
+          <div><dt>Board</dt><dd>One or two sides, automatic tracks, 3D, Gerber, PDF and G-code</dd></div>
           <div><dt>Analyses</dt><dd>Transient, operating point, frequency response and DC sweep</dd></div>
           <div><dt>Languages</dt><dd>Portuguese, English and Traditional Chinese</dd></div>
         </dl>
@@ -81,6 +91,7 @@
             <ul>
               <li>Use it and report the bugs you find</li>
               <li>Compare it with your real board</li>
+              <li>Have a board made and tell us how it came out</li>
               <li>Improve the translation and the manual</li>
               <li>Make components and examples</li>
             </ul>
@@ -88,10 +99,10 @@
           <div>
             <h3>Programming in C++ and Qt</h3>
             <ul>
-              <li>SPI displays and color TFT screens</li>
-              <li>A serial monitor while the chip runs</li>
+              <li>Chips talking to each other on STM32</li>
+              <li>The ESP32 as a slave on I²C and SPI</li>
               <li>Transistor curves from the datasheet</li>
-              <li>More chips, such as STM32</li>
+              <li>More chips, such as other STM32 models</li>
             </ul>
           </div>
         </div>
@@ -105,7 +116,7 @@
   <footer>
     <div class="wrap">
       <p>The PiscaLab code is under the GPL-3.0 or later.</p>
-      <p>Arduino, AVR, ESP32 and the other names mentioned are trademarks of their owners. PiscaLab is not connected with them.</p>
+      <p>Arduino, AVR, ESP32, STM32 and the other names mentioned are trademarks of their owners. PiscaLab is not connected with them.</p>
     </div>
   </footer>
 </body>

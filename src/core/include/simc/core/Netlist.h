@@ -43,7 +43,13 @@ public:
     // the interactive mode: ngspice only tells voltages while it runs.
     static Netlist generate(const Circuit& circuit, const Analysis& analysis,
                             Diagnostics& diag, const std::string& title = "PiscaLab",
-                            bool saveDeviceCurrents = false, bool showLogicLevels = false);
+                            bool saveDeviceCurrents = false, bool showLogicLevels = false,
+                            bool meterPins = false);
+
+    // With `meterPins`, each pin of a part that is not logic gets a 0 V source
+    // of this name in series: its current is what goes into the pin, whatever
+    // the part is made of.
+    static std::string pinMeter(const Component& c, int pin);
 
     static std::string analysisCard(const Circuit& circuit, const Analysis& analysis,
                                     Diagnostics& diag);

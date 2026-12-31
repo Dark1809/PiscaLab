@@ -154,6 +154,9 @@ public:
     virtual bool isGround() const { return false; }
     // Digital components connect to event-driven (logic) nets.
     virtual bool isDigital() const { return false; }
+    // Only joins wires (connectors): no electrical behaviour, on digital nets
+    // or on analog ones.
+    virtual bool isPassThrough() const { return false; }
     // Measuring instruments (voltmeter, ammeter) placed in the circuit.
     virtual bool isInstrument() const { return false; }
     // Sets an independent source to zero (a voltage source becomes a short,

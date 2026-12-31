@@ -46,7 +46,7 @@ using library::LibraryManager;
 std::vector<std::string> LibraryText::categoryOrder() {
     return {"Passivos", "Fontes e terra", "Portas lógicas", "Codificadores e decodificadores", "Mux e demux", "Aritmética", "Memória",
             "Contadores e registradores", "Blocos digitais",
-            "Chaves", "Semicondutores genéricos", "Circuitos integrados (ideais)", "Motores", "Displays", "Entradas e saídas digitais", "Microcontroladores"};
+            "Chaves", "Conectores", "Semicondutores genéricos", "Circuitos integrados (ideais)", "Motores", "Sensores", "Displays", "Entradas e saídas digitais", "Microcontroladores"};
 }
 
 QString LibraryText::howItSimulates(const std::string& base, bool generic) {
@@ -56,13 +56,17 @@ QString LibraryText::howItSimulates(const std::string& base, bool generic) {
         {"and2", 2}, {"or2", 2}, {"not", 2}, {"nand2", 2}, {"nor2", 2}, {"xor2", 2}, {"xnor2", 2}, {"buffer", 2},
         {"srlatch", 2}, {"dff", 2}, {"jkff", 2}, {"tff", 2}, {"counter4", 2},
         {"and3", 2}, {"and4", 2}, {"or3", 2}, {"or4", 2}, {"nand3", 2}, {"nand4", 2}, {"nor3", 2}, {"nor4", 2}, {"mux2", 3},
-        {"switch", 4}, {"button", 4}, {"joystick", 15},
+        {"switch", 4}, {"button", 4}, {"joystick", 15}, {"keypad4x4", 4}, {"hcsr04", 20}, {"dht11", 20},
+        {"bmp280", 21}, {"mpu6050", 21}, {"bh1750", 21}, {"ds3231", 21}, {"eeprom24c32", 21}, {"sdcard", 22},
         {"diode", 5}, {"npn", 5}, {"nmos", 5}, {"zener", 5}, {"schottky", 5}, {"pnp", 5}, {"pmos", 5},
         {"njf", 5}, {"pjf", 5}, {"bridge", 5}, {"led", 7}, {"scr", 8}, {"triac", 8}, {"diac", 8},
-        {"opamp", 9}, {"regulator", 9}, {"transformer", 0}, {"ecap", 0}, {"lamp", 0}, {"spdt", 4},
+        {"opamp", 9}, {"regulator", 9}, {"transformer", 0}, {"ecap", 0}, {"lamp", 0}, {"crystal", 0}, {"spdt", 4},
         {"funcgen", 1}, {"battery", 1}, {"vterm", 1}, {"vgen", 1}, {"iac", 1}, {"ipulse", 1}, {"vcvs", 10}, {"vccs", 10}, {"cccs", 10},
         {"ccvs", 10}, {"motor-dc", 11}, {"motor-dcp", 12}, {"servo", 11}, {"stepper", 12}, {"stepper-uni", 12},
         {"seg7", 16}, {"seg7x4", 16}, {"lcd1602", 17}, {"lcd2004", 17}, {"lcd1602i2c", 17}, {"lcd2004i2c", 17}, {"oled12864", 17},
+        {"oled12864spi", 17}, {"tft240x320", 17}, {"tft128x160", 17}, {"tft240x240", 17}, {"matrix8x8", 17}, {"matrix32x8", 17},
+        {"conn-header", 18}, {"conn-header2", 18}, {"conn-socket", 18}, {"conn-socket2", 18}, {"conn-screw", 18}, {"conn-jst", 18},
+        {"conn-icsp", 18}, {"conn-audio", 18}, {"conn-dc", 19}, {"conn-usbc", 19},
         {"clock", 6}, {"lswitch", 6}, {"lled", 6}, {"lhex", 6}, {"mcu", 13}, {"subckt", 14}};
     const auto it = group.find(base);
     switch (it != group.end() ? it->second : LogicBlock::spec(base) ? 3 : -1) {
@@ -79,6 +83,11 @@ QString LibraryText::howItSimulates(const std::string& base, bool generic) {
     case 15: return tr("dois potenciômetros e um botão ideais");
     case 16: return tr("um LED por segmento, com a tensão típica da cor");
     case 17: return tr("consumo elétrico aproximado, e o display entende os comandos do programa");
+    case 18: return tr("só junta fios: não muda nada na simulação");
+    case 19: return tr("fonte ideal enquanto a fonte está ligada nele");
+    case 20: return tr("consumo elétrico aproximado, com os pulsos do datasheet");
+    case 21: return tr("responde por I²C com os registradores do datasheet");
+    case 22: return tr("responde por SPI como um cartão de verdade, com arquivos");
     case 10: return tr("fontes controladas do SPICE");
     case 11: return tr("motor ideal: só os dados de placa");
     case 12: return tr("modelo elétrico + mecânico com parâmetros do datasheet");

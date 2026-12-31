@@ -210,7 +210,7 @@ NetMap Circuit::resolveNets(Diagnostics& diag) const {
         diag.warn(DiagCode::UnconnectedPin, c->reference(), c->pins()[pins[i].pin].name);
     }
     // Logic-only circuits need no ground symbol: logic levels are implicit.
-    const bool anyAnalog = std::any_of(components_.begin(), components_.end(), [](const auto& c) { return !c->isDigital(); });
+    const bool anyAnalog = std::any_of(components_.begin(), components_.end(), [](const auto& c) { return !c->isDigital() && !c->isPassThrough(); });
     if (!hasGround && anyAnalog) diag.warn(DiagCode::NoGround);
     return map;
 }

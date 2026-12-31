@@ -456,6 +456,11 @@ TEST_CASE("bridge rectifier, op-amp, regulator and battery", "[ngspice][parts]")
     CHECK(vb < 9.0);
     CHECK(*res.opVoltage("amp") == Catch::Approx(2.0).epsilon(1e-3));
     CHECK(*res.opVoltage("reg") == Catch::Approx(5.0).epsilon(1e-2));
+    // The current of the loads comes from the supplies: 50 mA by the
+    // regulator, and 2 V over 20 kΩ by V+ of the op-amp.
+    CHECK(-res.current("V1")->real[0] == Catch::Approx(0.05 + vb / 1e3 + 10.0 / 100e3).epsilon(1e-2));
+    CHECK(-res.current("VP")->real[0] == Catch::Approx(1e-4).epsilon(1e-2));
+    CHECK(std::fabs(res.current("VN")->real[0]) < 1e-6);
     CHECK(*res.opVoltage("bat") == Catch::Approx(8.5).epsilon(1e-3));
 
     // Saturation at the rails.

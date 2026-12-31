@@ -2,7 +2,7 @@
 formato = 1
 nome = "Placa ESP32 (38 pinos)"
 categoria = "Microcontroladores"
-descricao = "Placa de desenvolvimento comum com o ESP32 clássico: duas fileiras de 19 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO2 (muitas placas têm; confira a sua). O número escrito no pino é o número usado no programa. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-pwm.bin controla o brilho do LED com um potenciômetro no pino 34, e exemplos/oled-i2c.bin mostra os segundos num display OLED (SDA no 21, SCL no 22)."
+descricao = "Placa de desenvolvimento comum com o ESP32 clássico: duas fileiras de 19 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO2 (muitas placas têm; confira a sua). O número escrito no pino é o número usado no programa. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-pwm.bin controla o brilho do LED com um potenciômetro no pino 34, e exemplos/oled-i2c.bin mostra os segundos num display OLED (SDA no 21, SCL no 22)."
 autor = "Colaboradores do PiscaLab"
 licenca = "CC0-1.0"
 base = "mcu"

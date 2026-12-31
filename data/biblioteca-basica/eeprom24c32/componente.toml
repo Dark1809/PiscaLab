@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Memória EEPROM 24C32 (4 KB)"
+categoria = "Memória"
+descricao = "Guarda 4096 bytes sem energia, por I²C (endereço de 0x50 a 0x57). O que o programa grava fica no projeto."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "eeprom24c32"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+address = 0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

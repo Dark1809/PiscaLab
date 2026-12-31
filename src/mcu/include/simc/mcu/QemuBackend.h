@@ -34,7 +34,8 @@ public:
     static std::string installFolder();
 
     bool load(const std::string& path, std::string& error) override;
-    void reset() override;
+    void reset() override; // the flash keeps what the program wrote
+    ChipMemory memory() const override; // sectors of the data partitions (NVS, files)
     bool runFor(double seconds) override;
     double time() const override { return double(timeNs_) * 1e-9; }
     std::vector<PinState> pins() const override { return pins_; }
@@ -54,6 +55,16 @@ public:
         if (high) setInput(pin, *high);
     }
     bool canAsk() const override { return protocol_ >= 3; }
+    void setContacts(const std::vector<std::string>& pins, const Contacts& closed) override;
+    bool canScan() const override { return protocol_ >= 4; }
+    bool hasSpi() const override { return protocol_ >= 5; }
+    bool keepsMemory() const override { return protocol_ >= 6; }
+    bool talksOnWires() const override { return protocol_ >= 7; }
+    bool wholeSteps() const override { return true; }
+    void inputAt(const std::string& pin, bool high, double at) override;
+    void setI2cPeers(const std::vector<I2cPeer>& peers, Meet meet) override;
+    bool anySpiPins() const override { return true; }
+    void setSpiPartners(const std::vector<SpiPartner>& partners, Meet meet) override;
 
 private:
     bool start(std::string& error);
@@ -65,23 +76,45 @@ private:
     void sendWatches();
     void sendReads();
     void sendDevices();
+    void sendContacts();
+    void sendPartners();
+    // Questions of the simulator in the middle of a run. False: it is gone.
+    bool answerI2c(const std::string& line);
+    bool answerSpi(const std::string& line);
+    bool answer(unsigned value);
+    bool level(const std::string& pin) const;
+    bool selected(const SpiPartner& p, uint64_t levels) const;
 
     EspChip chip_;
     std::vector<uint8_t> flash_;
     pid_t pid_ = -1;
     int fd_ = -1;
     int log_ = -1;
+    int image_ = -1; // the flash that QEMU reads and writes
     std::string in_;
     size_t inPos_ = 0;
 
     std::vector<PinState> pins_;
+    uint64_t inputLevels() const;
     uint64_t inputs_ = 0;
+    uint64_t wired_ = 0; // the pins that are in the circuit; a loose one follows its own pull-up
     std::vector<int> millivolts_; // last value sent for each GPIO, -1 = none
     std::vector<int> colours_;    // of the RGB LED on each GPIO, -1 = none
     bool needsRadio_ = false;
-    int protocol_ = 0; // version the simulator speaks: 2 has "watch" and "i2c", 3 has "read"
+    int protocol_ = 0; // version the simulator speaks: 2 has "watch" and "i2c", 3 has "read", 4 has "contact", 5 has "spi", 6 reads the flash well, 7 has what answers and the serial ports on the pins
     std::vector<int> watched_; // per GPIO: index in watchPins(), -1 = none
     std::vector<I2cDevice> devices_;
+    std::vector<I2cPeer> peers_;
+    std::vector<std::pair<std::string, std::string>> buses_; // with other chips: SDA, SCL
+    std::vector<I2cPeer> talking_; // the ones that were called
+    std::vector<SpiPartner> partners_;
+    std::vector<const SpiPartner*> hearing_; // in the byte that is on its way
+    bool offBeat_ = false;                   // its bits are read where the clock falls
+    int dataPin_ = -1;                       // and the pin where it goes out
+    Meet meetI2c_, meetSpi_;
+    uint64_t later_ = 0, laterLevels_ = 0; // inputs that change inside the next run
+    std::vector<std::string> contactPins_;
+    Contacts contacts_;
     std::string pending_; // commands that go before the next "run"
     std::string rx_, tx_;
     int64_t timeNs_ = 0;

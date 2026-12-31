@@ -10,6 +10,8 @@
 
 #pragma once
 
+#include "OwnFootprints.h"
+
 #include "simc/core/BoxPart.h"
 #include "simc/library/Library.h"
 
@@ -24,6 +26,7 @@ class QLineEdit;
 class QPushButton;
 class QStackedWidget;
 class QTableWidget;
+class QVBoxLayout;
 
 namespace simc {
 class Schematic;
@@ -31,6 +34,7 @@ class Schematic;
 
 namespace simc::ui {
 
+class FootprintView;
 class ValueEdit;
 
 // Draws the box symbol of a definition, as it will look in the circuit.
@@ -38,7 +42,7 @@ class BoxPreview : public QWidget {
 public:
     explicit BoxPreview(QWidget* parent = nullptr);
     void setDefinition(const BoxDefinition& d);
-    QSize sizeHint() const override { return {300, 260}; }
+    QSize sizeHint() const override { return {300, 220}; }
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -65,7 +69,13 @@ public:
     void setDefinition(const BoxDefinition& d);
     BoxDefinition definition() const;
     void fillPins(Preset p);
-    void addPin(const QString& name, const QString& function, const QString& target, char side, int number = 0, bool mayFloat = false);
+    void addPin(const QString& name, const QString& function, const QString& target, char side, int number = 0, bool mayFloat = false,
+                std::optional<GridPoint> at = std::nullopt);
+    // The drawing and the pins of `d`; the rest stays.
+    void setSymbol(const BoxDefinition& d);
+    void drawSymbol(); // opens the sheet
+    // A name of docs/pcb.md, the text of a .kicad_mod, an id, or empty.
+    void setFootprint(const std::string& text);
     void setBehavior(Behavior b);
     Behavior behavior() const;
     void setBoardLed(const QString& chipPin); // empty = no LED
@@ -109,6 +119,9 @@ private:
     QWidget* buildIdentity();
     QWidget* buildPins();
     QWidget* buildBehavior();
+    void buildFootprint(QVBoxLayout* l);
+    void fillFootprints();
+    void makeFootprintHere();
     void setTargetCell(int row, const QString& target);
     QStringList targetChoices() const;
     void refresh();
@@ -124,6 +137,11 @@ private:
     library::LibraryManager* libs_;
     const Schematic* drawing_;
     bool updating_ = false;
+    OwnFootprints own_;
+    std::string footprint_; // id on the boards
+    std::map<std::string, std::string> footprintPins_;
+    bool ownSymbol_ = false, showPinNames_ = true, showPinNumbers_ = true;
+    std::vector<SymbolStroke> strokes_;
 
     QLineEdit* name_ = nullptr;
     QLineEdit* author_ = nullptr;
@@ -134,6 +152,12 @@ private:
     QLineEdit* title_ = nullptr;
     QLineEdit* subtitle_ = nullptr;
     BoxPreview* preview_ = nullptr;
+    QPushButton* backToBox_ = nullptr;
+    QWidget* boxTexts_ = nullptr;
+    QLabel* symbolHint_ = nullptr;
+    QComboBox* footprintBox_ = nullptr;
+    FootprintView* footprintView_ = nullptr;
+    QLabel* footprintNote_ = nullptr;
     QTableWidget* pins_ = nullptr;
     QButtonGroup* behaviors_ = nullptr;
     QStackedWidget* pages_ = nullptr;
@@ -142,6 +166,8 @@ private:
     ValueEdit* clock_ = nullptr;
     QLabel* program_ = nullptr;
     QString programPath_;
+    int lowFuse_ = -1;     // set in the properties panel; kept while the chip is the same
+    std::string fuseChip_;
     QCheckBox* led_ = nullptr;
     QComboBox* ledPin_ = nullptr;
     QComboBox* ledKind_ = nullptr;

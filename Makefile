@@ -86,7 +86,7 @@ run: build
 # New packages here also go in docker/Dockerfile.
 DEPS := build-essential cmake pkg-config qt6-base-dev \
     libngspice0-dev ngspice catch2 libtomlplusplus-dev libzip-dev \
-    libsimavr-dev libelf-dev libpoppler-qt6-dev \
+    libpoppler-qt6-dev libpolyclipping-dev \
     qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools qt6-translations-l10n fonts-noto-cjk \
     git ninja-build python3-venv flex bison libglib2.0-dev \
     libpixman-1-dev libslirp-dev libgcrypt20-dev

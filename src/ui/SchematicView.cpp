@@ -13,13 +13,17 @@
 #include "Theme.h"
 
 #include "simc/core/BoxPart.h"
+#include "simc/core/Modules.h"
 
 #include "EditorDocument.h"
+#include "NotePainter.h"
+#include "SheetPainter.h"
 #include "SymbolPainter.h"
 #include "UiText.h"
 
 #include "simc/core/ComponentFactory.h"
 
+#include <QApplication>
 #include <QClipboard>
 #include <QGuiApplication>
 #include <QMimeData>
@@ -40,6 +44,9 @@
 namespace simc::ui {
 
 namespace {
+// The user drags its values in the drawing.
+bool hasSliders(const std::string& kind) { return !symbolSliders(kind).empty(); }
+
 QColor kBackground() { return themed(0x10151f); }
 QColor kDots() { return themed(0x2a3344); }
 QColor kWire() { return themed(0x5b8def); }
@@ -79,7 +86,8 @@ SchematicView::SchematicView(EditorDocument* doc, QWidget* parent) : QWidget(par
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
     setMinimumSize(400, 300);
-    cache_ = doc_->schematic().connectivity();
+    cache_ = drawing().connectivity();
+    outside_ = outOfSheet(drawing());
 
     struct Def { Command c; QString text; QKeySequence key; };
     const Def defs[] = {
@@ -98,6 +106,8 @@ SchematicView::SchematicView(EditorDocument* doc, QWidget* parent) : QWidget(par
         {Command::VoltageProbe, tr("Ponta de tensão (P)"), Qt::Key_P},
         {Command::CurrentProbe, tr("Ponta de corrente (I)"), Qt::Key_I},
         {Command::Label, tr("Rótulo (L)"), Qt::Key_L},
+        {Command::Box, tr("Retângulo (Q)"), Qt::Key_Q},
+        {Command::Text, tr("Texto (T)"), Qt::Key_T},
         {Command::AddComponent, tr("Adicionar componente (A)"), Qt::Key_A},
         {Command::GridSnap, tr("Ímã da grade"), {}},
         {Command::DmmPlus, tr("Ponta + do multímetro (vermelha)"), {}},
@@ -116,7 +126,7 @@ SchematicView::SchematicView(EditorDocument* doc, QWidget* parent) : QWidget(par
                                            QKeySequence(Qt::CTRL | Qt::Key_Y)});
     for (Command c : {Command::Select, Command::Wire, Command::Move, Command::Label,
                       Command::VoltageProbe, Command::CurrentProbe, Command::GridSnap, Command::DmmPlus,
-                      Command::DmmMinus})
+                      Command::DmmMinus, Command::Box, Command::Text})
         actions_[c]->setCheckable(true);
     actions_[Command::Select]->setChecked(true);
     actions_[Command::GridSnap]->setChecked(true);
@@ -125,6 +135,8 @@ SchematicView::SchematicView(EditorDocument* doc, QWidget* parent) : QWidget(par
     connect(actions_[Command::Wire], &QAction::triggered, this, [this] { setTool(Tool::Wire); });
     connect(actions_[Command::Move], &QAction::triggered, this, [this] { setTool(Tool::Move); });
     connect(actions_[Command::Label], &QAction::triggered, this, [this] { setTool(Tool::Label); });
+    connect(actions_[Command::Box], &QAction::triggered, this, [this] { setTool(Tool::Box); });
+    connect(actions_[Command::Text], &QAction::triggered, this, [this] { setTool(Tool::Text); });
     connect(actions_[Command::VoltageProbe], &QAction::triggered, this, [this] { setTool(Tool::VoltageProbe); });
     connect(actions_[Command::CurrentProbe], &QAction::triggered, this, [this] { setTool(Tool::CurrentProbe); });
     connect(actions_[Command::DmmPlus], &QAction::triggered, this, [this] { setTool(Tool::DmmPlus); });
@@ -145,6 +157,7 @@ SchematicView::SchematicView(EditorDocument* doc, QWidget* parent) : QWidget(par
 
 void SchematicView::watchDocument() {
     connect(doc_, &EditorDocument::changed, this, &SchematicView::onDocumentChanged);
+    connect(doc_, &EditorDocument::pageChanged, this, &SchematicView::onPageChanged);
     connect(doc_->undoStack(), &QUndoStack::canUndoChanged, this,
             [this](bool can) { actions_[Command::Undo]->setEnabled(can && !simulating_); });
     connect(doc_->undoStack(), &QUndoStack::canRedoChanged, this,
@@ -163,8 +176,34 @@ void SchematicView::setDocument(EditorDocument* doc) {
         disconnect(doc_->undoStack(), nullptr, this, nullptr);
     }
     doc_ = doc;
+    pageViews_.clear();
+    page_ = doc_->page();
     watchDocument();
     onDocumentChanged();
+}
+
+void SchematicView::onPageChanged() {
+    // A tool goes on to the other sheet, but nothing that was half done.
+    boxStart_.reset();
+    noteResize_ = {};
+    wireDrag_ = {};
+    wirePoints_.clear();
+    dragDelta_ = {};
+    dragging_ = rubberBand_ = false;
+    hoverPin_.reset();
+    pageViews_[page_] = viewport();
+    page_ = doc_->page();
+    if (!selection_.empty()) setSelection({});
+    onSheetsRead();
+    if (const auto it = pageViews_.find(page_); it != pageViews_.end() && !it->second.fitted) setViewport(it->second);
+    else fitToView();
+}
+
+const Schematic& SchematicView::drawing() const { return doc_->pageDrawing(); }
+
+void SchematicView::onSheetsRead() {
+    cache_ = drawing().connectivity();
+    outside_ = outOfSheet(drawing());
 }
 
 void SchematicView::setViewport(const Viewport& v) {
@@ -178,11 +217,11 @@ void SchematicView::onDocumentChanged() {
     // Drop selected items that no longer exist (after undo, delete...).
     std::set<ItemRef> keep;
     for (const auto& it : selection_)
-        if (doc_->schematic().contains(it)) keep.insert(it);
+        if (drawing().contains(it)) keep.insert(it);
     const bool selChanged = keep.size() != selection_.size();
     selection_ = std::move(keep);
-    cache_ = doc_->schematic().connectivity();
-    if (!simulating_) {
+    onSheetsRead();
+    if (!simulating_ && !doc_->circuitKept()) {
         // Results belong to the circuit that was simulated.
         readings_.clear();
         litLeds_.clear();
@@ -212,8 +251,8 @@ QPointF SchematicView::toGrid(QPointF s) const {
 std::optional<SchematicView::PinHit> SchematicView::pinNear(QPointF g, double radius) const {
     std::optional<PinHit> best;
     double bestD = radius;
-    for (const auto& part : doc_->schematic().parts()) {
-        const auto pins = doc_->schematic().pinPositions(part);
+    for (const auto& part : drawing().parts()) {
+        const auto pins = drawing().pinPositions(part);
         for (size_t i = 0; i < pins.size(); ++i) {
             const double d = std::hypot(g.x() - pins[i].x, g.y() - pins[i].y);
             if (d <= bestD) {
@@ -225,6 +264,11 @@ std::optional<SchematicView::PinHit> SchematicView::pinNear(QPointF g, double ra
     return best;
 }
 
+GridPoint SchematicView::gridUnder(QPointF screen) const {
+    const QPointF g = toGrid(screen);
+    return {static_cast<int>(std::lround(g.x())), static_cast<int>(std::lround(g.y()))};
+}
+
 GridPoint SchematicView::snapped(QPointF screen, std::optional<PinHit>* pin) const {
     const QPointF g = toGrid(screen);
     if (pin) pin->reset();
@@ -234,7 +278,7 @@ GridPoint SchematicView::snapped(QPointF screen, std::optional<PinHit>* pin) con
             if (pin) *pin = hit;
             return hit->pos;
         }
-        for (const auto& w : doc_->schematic().wires())
+        for (const auto& w : drawing().wires())
             for (size_t k = 0; k + 1 < w.points.size(); ++k)
                 if (distToSegment(g, qp(w.points[k]), qp(w.points[k + 1])) < 0.6) {
                     const GridPoint a = w.points[k], b = w.points[k + 1];
@@ -248,17 +292,17 @@ GridPoint SchematicView::snapped(QPointF screen, std::optional<PinHit>* pin) con
 }
 
 bool SchematicView::isConnectionPoint(GridPoint p) const {
-    for (const auto& part : doc_->schematic().parts())
-        for (const auto& pin : doc_->schematic().pinPositions(part))
+    for (const auto& part : drawing().parts())
+        for (const auto& pin : drawing().pinPositions(part))
             if (pin == p) return true;
-    for (const auto& w : doc_->schematic().wires())
+    for (const auto& w : drawing().wires())
         for (size_t k = 0; k + 1 < w.points.size(); ++k)
             if (onSegment(p, w.points[k], w.points[k + 1])) return true;
     return false;
 }
 
 std::optional<ItemRef> SchematicView::itemAt(QPointF g) const {
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     for (const auto& pr : s.probes())
         if (std::hypot(g.x() - pr.pos.x, g.y() - pr.pos.y) < 1.2) return ItemRef{ItemType::Probe, pr.id};
     if (const NetLabel* l = labelAt(offset_ + g * kGrid * zoom_)) return ItemRef{ItemType::Label, l->id};
@@ -267,22 +311,130 @@ std::optional<ItemRef> SchematicView::itemAt(QPointF g) const {
     for (const auto& w : s.wires())
         for (size_t k = 0; k + 1 < w.points.size(); ++k)
             if (distToSegment(g, qp(w.points[k]), qp(w.points[k + 1])) < 0.5) return ItemRef{ItemType::Wire, w.id};
+    return noteAt(g); // under everything else
+}
+
+std::optional<ItemRef> SchematicView::noteAt(QPointF g) const {
+    const auto& notes = drawing().notes();
+    for (auto n = notes.rbegin(); n != notes.rend(); ++n) {
+        const QRectF box = NotePainter::box(*n, font());
+        bool hit = box.contains(g);
+        if (n->kind == Note::Kind::Box) {
+            // By its line or its title: inside it there is a circuit to work
+            // on. Once selected, the whole of it can be grabbed.
+            const double near = std::clamp(5 / (kGrid * zoom_), 0.4, 3.0);
+            const bool line = box.adjusted(-near, -near, near, near).contains(g) && !box.adjusted(near, near, -near, -near).contains(g);
+            hit = line || NotePainter::title(*n, font()).contains(g) || (hit && selection_ == std::set<ItemRef>{{ItemType::Note, n->id}});
+        }
+        if (hit) return ItemRef{ItemType::Note, n->id};
+    }
     return std::nullopt;
 }
 
+QRectF SchematicView::noteOnScreen(const Note& n) const {
+    const QRectF box = NotePainter::box(n, font());
+    return QRectF(offset_ + box.topLeft() * kGrid * zoom_, box.size() * kGrid * zoom_);
+}
+
+bool SchematicView::onlyNotes() const {
+    return !selection_.empty() && std::all_of(selection_.begin(), selection_.end(), [](const ItemRef& i) { return i.type == ItemType::Note; });
+}
+
+const Note* SchematicView::resizable() const {
+    if (simulating_ || tool_ != Tool::Select || selection_.size() != 1 || selection_.begin()->type != ItemType::Note) return nullptr;
+    const Note* n = drawing().note(selection_.begin()->id);
+    return n && n->kind == Note::Kind::Box ? n : nullptr;
+}
+
+SchematicView::NoteResize SchematicView::handleAt(QPointF screen) const {
+    const Note* n = resizable();
+    if (!n) return {};
+    const QRectF r = noteOnScreen(*n);
+    for (int x : {-1, 1, 0}) // the corners first
+        for (int y : {-1, 1, 0}) {
+            if (!x && !y) continue;
+            const QPointF at(r.center().x() + x * r.width() / 2, r.center().y() + y * r.height() / 2);
+            if (std::abs(screen.x() - at.x()) <= 6 && std::abs(screen.y() - at.y()) <= 6) return {n->id, x, y};
+        }
+    return {};
+}
+
+Note SchematicView::resized(Note n, int x, int y, GridPoint d) {
+    int left = n.x, top = n.y, right = n.x + n.width, bottom = n.y + n.height;
+    // A side stops one step before the opposite one.
+    if (x < 0) left = std::min(left + d.x, right - 1);
+    if (x > 0) right = std::max(right + d.x, left + 1);
+    if (y < 0) top = std::min(top + d.y, bottom - 1);
+    if (y > 0) bottom = std::max(bottom + d.y, top + 1);
+    n.x = left;
+    n.y = top;
+    n.width = right - left;
+    n.height = bottom - top;
+    return n;
+}
+
+Note SchematicView::boxBetween(GridPoint a, GridPoint b) {
+    Note n;
+    n.x = std::min(a.x, b.x);
+    n.y = std::min(a.y, b.y);
+    n.width = std::abs(a.x - b.x);
+    n.height = std::abs(a.y - b.y);
+    n.bold = true; // the title
+    n.size = 18;
+    return n;
+}
+
+void SchematicView::finishBox() {
+    const Note n = boxBetween(*boxStart_, cursor_);
+    boxStart_.reset();
+    int id = 0;
+    doc_->edit(tr("Retângulo"), [&](Schematic& s) {
+        id = s.addNote(n);
+        return true;
+    });
+    // Selected, so that its size, title and colour are at hand.
+    setTool(Tool::Select);
+    setSelection({{ItemType::Note, id}});
+}
+
+bool SchematicView::changeNote(int id, const std::function<void(Note&)>& change) {
+    const Note* now = drawing().note(id);
+    if (simulating_ || !now) return false;
+    Note after = *now;
+    change(after);
+    if (after == *now || (after.kind == Note::Kind::Text && after.text.empty())) return false;
+    return doc_->edit(after.kind == Note::Kind::Text ? tr("Mudar texto") : tr("Mudar retângulo"), [&](Schematic& s) {
+        *s.note(id) = after;
+        return true;
+    });
+}
+
+void SchematicView::askNoteText(int id) {
+    const Note* n = drawing().note(id);
+    if (!n) return;
+    const QString before = QString::fromStdString(n->text);
+    bool ok = false;
+    const QString text = n->kind == Note::Kind::Text
+                             ? QInputDialog::getMultiLineText(this, tr("Texto"), tr("Escreva o texto (Enter faz outra linha):"), before, &ok)
+                             : QInputDialog::getText(this, tr("Retângulo"), tr("Título do retângulo (pode ficar vazio):"), QLineEdit::Normal, before, &ok);
+    if (ok) changeNote(id, [&](Note& note) { note.text = text.trimmed().toStdString(); });
+}
+
 namespace {
-QFont labelFont(QFont f) {
-    f.setPixelSize(12);
+QFont labelFont(QFont f, double shrink) {
+    f = withoutLigatures(f);
+    f.setPixelSize(std::max(1, int(std::lround(12 * shrink))));
     return f;
 }
 } // namespace
 
 QRectF SchematicView::labelBox(const NetLabel& l) const {
     const QPointF a = toScreen(l.pos);
-    const double length = QFontMetrics(labelFont(font())).horizontalAdvance(QString::fromStdString(l.text)) + 14;
+    const double length = QFontMetrics(labelFont(font(), shrink())).horizontalAdvance(QString::fromStdString(l.text)) + 14 * shrink();
+    const double k = shrink();
     if (freePinSide(l.pos) == l.rotation) {
         // In line with its pin, so it cannot be taken for the next one's.
-        const double h = std::clamp(2 * kGrid * zoom_ - 1, 13.0, 18.0);
+        const double h = std::clamp(2 * kGrid * zoom_ - 1, 13.0 * k, 18.0);
         switch (l.rotation) {
         case 1: return {a.x() - h / 2, a.y() + 5, h, length};
         case 2: return {a.x() - 5 - length, a.y() - h / 2, length, h};
@@ -291,15 +443,15 @@ QRectF SchematicView::labelBox(const NetLabel& l) const {
         }
     }
     switch (l.rotation) {
-    case 1: return {a.x() - 21, a.y() - 4, 18, length};
-    case 2: return {a.x() + 4 - length, a.y() - 22, length, 18};
-    case 3: return {a.x() - 21, a.y() + 4 - length, 18, length};
-    default: return {a.x() - 4, a.y() - 22, length, 18};
+    case 1: return {a.x() - 21 * k, a.y() - 4 * k, 18 * k, length};
+    case 2: return {a.x() + 4 * k - length, a.y() - 22 * k, length, 18 * k};
+    case 3: return {a.x() - 21 * k, a.y() + 4 * k - length, 18 * k, length};
+    default: return {a.x() - 4 * k, a.y() - 22 * k, length, 18 * k};
     }
 }
 
 const NetLabel* SchematicView::labelAt(QPointF screen) const {
-    const auto& labels = doc_->schematic().labels();
+    const auto& labels = drawing().labels();
     for (auto l = labels.rbegin(); l != labels.rend(); ++l)
         if (QLineF(screen, toScreen(l->pos)).length() < 6) return &*l;
     for (auto l = labels.rbegin(); l != labels.rend(); ++l)
@@ -308,7 +460,7 @@ const NetLabel* SchematicView::labelAt(QPointF screen) const {
 }
 
 const NetLabel* SchematicView::labelForTool() const {
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     for (const auto& l : s.labels())
         if (l.pos == cursor_) return &l;
     // The name may lie over the pin next to it: a click there is for that
@@ -324,7 +476,7 @@ int SchematicView::labelDirection(GridPoint pos) const {
 }
 
 std::optional<int> SchematicView::freePinSide(GridPoint pos) const {
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     for (const auto& w : s.wires())
         for (size_t k = 0; k + 1 < w.points.size(); ++k)
             if (onSegment(pos, w.points[k], w.points[k + 1])) return std::nullopt;
@@ -333,7 +485,7 @@ std::optional<int> SchematicView::freePinSide(GridPoint pos) const {
 }
 
 int SchematicView::pinSide(const PinHit& hit) const {
-    const Part* part = doc_->schematic().part(hit.partId);
+    const Part* part = drawing().part(hit.partId);
     if (!part) return 0;
     const GridPoint pos = hit.pos;
     const QRectF body = partBox(*part);
@@ -346,16 +498,16 @@ void SchematicView::paintLabel(QPainter& p, const NetLabel& l, const QColor& col
     const QPointF a = toScreen(l.pos);
     const QRectF box = labelBox(l);
     const bool upright = l.rotation % 2;
-    p.setFont(labelFont(font()));
-    p.setPen(QPen(color, 1.4));
+    p.setFont(labelFont(font(), shrink()));
+    p.setPen(QPen(color, 1.4 * shrink()));
     p.setBrush(themed(0x102a1e));
-    p.drawRoundedRect(box, 3, 3);
+    p.drawRoundedRect(box, 3 * shrink(), 3 * shrink());
     p.drawLine(a, QPointF(std::clamp(a.x(), box.left(), box.right()), std::clamp(a.y(), box.top(), box.bottom())));
     // Green means "1" while the terminals show their levels.
     const QColor anchor = pinLevels_.empty() ? kOk() : kWire();
     if (!pinLevels_.empty()) p.setPen(QPen(anchor, 1.4));
     p.setBrush(anchor);
-    p.drawEllipse(a, 3, 3);
+    p.drawEllipse(a, 3 * shrink(), 3 * shrink());
     p.setBrush(Qt::NoBrush);
     p.setPen(kText());
     const QString text = QString::fromStdString(l.text);
@@ -371,7 +523,7 @@ void SchematicView::paintLabel(QPainter& p, const NetLabel& l, const QColor& col
 }
 
 std::set<ItemRef> SchematicView::itemsIn(QRectF r) const {
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     std::set<ItemRef> out;
     for (const auto& p : s.parts())
         if (r.contains(partBox(p))) out.insert({ItemType::Part, p.id});
@@ -382,11 +534,13 @@ std::set<ItemRef> SchematicView::itemsIn(QRectF r) const {
         if (r.contains(qp(l.pos))) out.insert({ItemType::Label, l.id});
     for (const auto& pr : s.probes())
         if (r.contains(qp(pr.pos))) out.insert({ItemType::Probe, pr.id});
+    for (const auto& n : s.notes())
+        if (r.contains(NotePainter::box(n, font()))) out.insert({ItemType::Note, n.id});
     return out;
 }
 
 QString SchematicView::describePin(const PinHit& h) const {
-    const Part* p = doc_->schematic().part(h.partId);
+    const Part* p = drawing().part(h.partId);
     if (!p) return {};
     return tr("%1 · pino %2").arg(QString::fromStdString(p->component->reference()),
                                   QString::fromStdString(p->component->pins()[h.pin].name));
@@ -404,12 +558,14 @@ void SchematicView::setTool(Tool t) {
     labelTurn_.reset();
     dragging_ = false;
     wireDrag_ = {};
+    boxStart_.reset();
+    noteResize_ = {};
     tool_ = t;
     const std::pair<Command, Tool> checks[] = {
         {Command::Select, Tool::Select}, {Command::Wire, Tool::Wire}, {Command::Move, Tool::Move},
         {Command::Label, Tool::Label}, {Command::VoltageProbe, Tool::VoltageProbe},
         {Command::CurrentProbe, Tool::CurrentProbe}, {Command::DmmPlus, Tool::DmmPlus},
-        {Command::DmmMinus, Tool::DmmMinus}};
+        {Command::DmmMinus, Tool::DmmMinus}, {Command::Box, Tool::Box}, {Command::Text, Tool::Text}};
     for (const auto& [c, tool] : checks) actions_[c]->setChecked(tool == t);
     setCursor(t == Tool::Select ? Qt::ArrowCursor : Qt::CrossCursor);
     emit toolChanged(t);
@@ -452,9 +608,15 @@ void SchematicView::cancel() {
         update();
         return;
     }
-    if (dragging_ || wireDrag_.wire) {
+    if (boxStart_) {
+        boxStart_.reset();
+        update();
+        return;
+    }
+    if (dragging_ || wireDrag_.wire || noteResize_.id) {
         dragging_ = false;
         wireDrag_ = {};
+        noteResize_ = {};
         dragDelta_ = {};
         update();
         return;
@@ -468,6 +630,8 @@ void SchematicView::cancel() {
 }
 
 void SchematicView::setSelection(std::set<ItemRef> items) {
+    // Chosen in a list: its sheet comes to the front.
+    if (!items.empty()) doc_->setPage(doc_->schematic().slotOf(*items.begin()));
     selection_ = std::move(items);
     emit selectionChanged();
     update();
@@ -522,6 +686,9 @@ QString describeItems(const Schematic& s, const std::set<ItemRef>& items, const 
     if (items.size() == 1 && items.begin()->type == ItemType::Part)
         if (const Part* p = s.part(items.begin()->id))
             return one.arg(QString::fromStdString(p->component->reference()));
+    if (items.size() == 1 && items.begin()->type == ItemType::Note)
+        if (const Note* n = s.note(items.begin()->id))
+            return one.arg(n->kind == Note::Kind::Text ? SchematicView::tr("texto") : SchematicView::tr("retângulo"));
     return many.arg(items.size());
 }
 } // namespace
@@ -545,7 +712,7 @@ void SchematicView::rotateSelection() {
         return;
     }
     if (selection_.empty()) return;
-    const QString text = describeItems(doc_->schematic(), selection_, tr("Girar %1"), tr("Girar %1 itens"));
+    const QString text = describeItems(drawing(), selection_, tr("Girar %1"), tr("Girar %1 itens"));
     const auto sel = selection_;
     doc_->edit(text, [&](Schematic& s) { s.rotate(sel); return true; });
 }
@@ -557,14 +724,14 @@ void SchematicView::mirrorSelection() {
         return;
     }
     if (selection_.empty()) return;
-    const QString text = describeItems(doc_->schematic(), selection_, tr("Espelhar %1"), tr("Espelhar %1 itens"));
+    const QString text = describeItems(drawing(), selection_, tr("Espelhar %1"), tr("Espelhar %1 itens"));
     const auto sel = selection_;
     doc_->edit(text, [&](Schematic& s) { s.mirror(sel); return true; });
 }
 
 void SchematicView::deleteSelection() {
     if (selection_.empty()) return;
-    const QString text = describeItems(doc_->schematic(), selection_, tr("Apagar %1"), tr("Apagar %1 itens"));
+    const QString text = describeItems(drawing(), selection_, tr("Apagar %1"), tr("Apagar %1 itens"));
     const auto sel = selection_;
     doc_->edit(text, [&](Schematic& s) {
         for (const auto& it : sel) s.remove(it);
@@ -574,11 +741,12 @@ void SchematicView::deleteSelection() {
 
 void SchematicView::selectAll() {
     std::set<ItemRef> all;
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     for (const auto& p : s.parts()) all.insert({ItemType::Part, p.id});
     for (const auto& w : s.wires()) all.insert({ItemType::Wire, w.id});
     for (const auto& l : s.labels()) all.insert({ItemType::Label, l.id});
     for (const auto& pr : s.probes()) all.insert({ItemType::Probe, pr.id});
+    for (const auto& n : s.notes()) all.insert({ItemType::Note, n.id});
     setTool(Tool::Select);
     setSelection(std::move(all));
 }
@@ -600,6 +768,12 @@ QRectF labelArea(const NetLabel& l) {
     }
 }
 
+// Something of the sheet, from millimetres to grid units.
+QRectF onGrid(const DrawingSheet& s, const DrawingSheet::Box& b) {
+    return {s.x + b.x / s.step, s.y + b.y / s.step, b.w / s.step, b.h / s.step};
+}
+QRectF pageRect(const DrawingSheet& s) { return onGrid(s, {0, 0, s.size().w, s.size().h}); }
+
 // The space taken by a whole drawing, in grid units.
 QRectF itemsBox(const Schematic& s) {
     QRectF box;
@@ -609,6 +783,7 @@ QRectF itemsBox(const Schematic& s) {
         for (const auto& pt : w.points) add(QRectF(qp(pt), QSizeF(0.1, 0.1)));
     for (const auto& l : s.labels()) add(labelArea(l));
     for (const auto& pr : s.probes()) add(QRectF(qp(pr.pos), QSizeF(0.1, 0.1)));
+    for (const auto& n : s.notes()) add(NotePainter::box(n, QApplication::font()));
     return box;
 }
 } // namespace
@@ -616,7 +791,7 @@ QRectF itemsBox(const Schematic& s) {
 void SchematicView::copySelection() {
     if (selection_.empty()) return;
     Schematic clip;
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     std::set<std::string> references;
     for (const auto& it : selection_) {
         if (it.type == ItemType::Part) {
@@ -630,6 +805,8 @@ void SchematicView::copySelection() {
         } else if (it.type == ItemType::Label) {
             for (const auto& l : s.labels())
                 if (l.id == it.id) clip.addLabel(l.pos, l.text, l.rotation);
+        } else if (it.type == ItemType::Note) {
+            if (const Note* n = s.note(it.id)) clip.addNote(*n);
         }
     }
     // The probes go along with what they measure. The multimeter has only
@@ -657,7 +834,7 @@ void SchematicView::paste() {
     if (clip.empty()) return;
     const QString origin = QString::fromLatin1(data->data(kOriginMime));
     const bool sameCircuit = origin.section(' ', 0, 0) == doc_->id();
-    const Schematic& here = doc_->schematic();
+    const Schematic& here = drawing();
 
     GridPoint shift;
     if (sameCircuit) {
@@ -666,6 +843,9 @@ void SchematicView::paste() {
         lastPasted_ = origin;
         ++pasteCount_;
         shift = {4 * pasteCount_, 4 * pasteCount_};
+        // On another sheet, in the same place where it was on its own.
+        if (const int from = Schematic::slotOf(int(itemsBox(clip).center().x())); from != page_)
+            shift = {Schematic::originX(page_) - Schematic::originX(from) + 4 * (pasteCount_ - 1), 4 * (pasteCount_ - 1)};
     } else {
         // From another circuit: in the middle of the screen, or to the right
         // of the drawing when it would land on top of something. Touching
@@ -684,12 +864,12 @@ void SchematicView::paste() {
     QStringList joined;
     if (!sameCircuit)
         for (const auto& l : clip.labels())
-            for (const auto& other : here.labels())
+            for (const auto& other : doc_->circuit().labels())
                 if (other.text == l.text && !joined.contains(QString::fromStdString(l.text)))
                     joined << QString::fromStdString(l.text);
 
     std::set<ItemRef> pasted;
-    doc_->edit(tr("Colar %1 itens").arg(clip.parts().size() + clip.wires().size() + clip.labels().size() + clip.probes().size()),
+    doc_->edit(tr("Colar %1 itens").arg(clip.parts().size() + clip.wires().size() + clip.labels().size() + clip.probes().size() + clip.notes().size()),
                [&](Schematic& s) {
                    std::map<std::string, std::string> renamed;
                    for (const auto& p : clip.parts()) {
@@ -712,6 +892,11 @@ void SchematicView::paste() {
                    }
                    for (const auto& l : clip.labels())
                        pasted.insert({ItemType::Label, s.addLabel(l.pos + shift, l.text, l.rotation)});
+                   for (Note n : clip.notes()) {
+                       n.x += shift.x;
+                       n.y += shift.y;
+                       pasted.insert({ItemType::Note, s.addNote(std::move(n))});
+                   }
                    for (Probe pr : clip.probes()) {
                        pr.pos = pr.pos + shift;
                        if (pr.kind == ProbeKind::Current) pr.partReference = renamed[pr.partReference];
@@ -730,24 +915,28 @@ void SchematicView::paste() {
 }
 
 void SchematicView::fitToView() {
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     QRectF box;
     auto add = [&](QRectF r) { box = box.isNull() ? r : box.united(r); };
     for (const auto& p : s.parts()) add(partBox(p).adjusted(-3, -3, 3, 3));
     for (const auto& w : s.wires())
         for (const auto& pt : w.points) add(QRectF(qp(pt), QSizeF(0.1, 0.1)));
     for (const auto& l : s.labels()) add(labelArea(l));
-    if (box.isNull()) box = QRectF(-10, -10, 20, 20);
+    for (const auto& n : s.notes()) add(NotePainter::box(n, font()));
+    if (box.isNull()) box = QRectF(Schematic::originX(s.pages().front().slot) - 10, -10, 20, 20);
+    if (s.sheet().shown) add(pageRect(s.sheet())); // the whole page
     box.adjust(-4, -4, 4, 4);
-    zoom_ = std::clamp(std::min(width() / (box.width() * kGrid), height() / (box.height() * kGrid)), 0.2, 4.0);
+    zoom_ = std::clamp(std::min(width() / (box.width() * kGrid), height() / (box.height() * kGrid)), s.sheet().shown ? kMinZoom : 0.2, 4.0);
     offset_ = QPointF(width() / 2.0, height() / 2.0) - box.center() * kGrid * zoom_;
     fitted_ = true;
     update();
 }
 
 QPixmap SchematicView::picture(const Schematic& s, QSize size, double pixelRatio) {
+    Schematic alone = s.only({s.pages().front().slot}); // the page would leave the circuit tiny
+    alone.setSheet({});
     EditorDocument doc;
-    doc.reset(s);
+    doc.reset(std::move(alone));
     SchematicView view(&doc);
     // Drawn larger and then reduced: texts have a minimum size on screen.
     constexpr double kReduce = 1.6;
@@ -767,6 +956,51 @@ QPixmap SchematicView::picture(const Schematic& s, QSize size, double pixelRatio
     p.end();
     pm.setDevicePixelRatio(pixelRatio);
     return pm;
+}
+
+void SchematicView::print(QPainter& p, const Schematic& s, double pixelsPerStep) {
+    Schematic plain = s;
+    for (const auto& pr : s.probes()) plain.remove({ItemType::Probe, pr.id});
+    EditorDocument doc;
+    doc.reset(std::move(plain));
+    SchematicView view(&doc);
+    view.printing_ = true;
+    view.offset_ = {0, 0};
+    // Lines and texts in the proportions of a close look on the screen.
+    view.zoom_ = 1.25;
+    p.save();
+    p.scale(pixelsPerStep / (kGrid * view.zoom_), pixelsPerStep / (kGrid * view.zoom_));
+    p.setFont(withoutLigatures(view.font()));
+    view.paintDrawing(p);
+    p.restore();
+}
+
+QRectF SchematicView::drawingArea(const Schematic& s) {
+    Schematic plain = s;
+    for (const auto& pr : s.probes()) plain.remove({ItemType::Probe, pr.id});
+    const QRectF box = itemsBox(plain);
+    return box.isNull() ? box : box.adjusted(-2, -2, 2, 3); // names around the parts
+}
+
+QStringList SchematicView::outOfSheet(const Schematic& s) {
+    const DrawingSheet& sheet = s.sheet();
+    if (!sheet.shown) return {};
+    const QRectF frame = onGrid(sheet, sheet.frame()), block = onGrid(sheet, sheet.titleBlock());
+    auto out = [&](QRectF r) { return !frame.contains(r) || block.intersects(r); };
+    QStringList names;
+    for (const auto& p : s.parts())
+        if (out(partBox(p))) names << QString::fromStdString(p.component->reference());
+    for (const auto& l : s.labels())
+        if (out(labelArea(l))) names << QString::fromStdString(l.text);
+    bool wires = false;
+    for (const auto& w : s.wires())
+        for (size_t k = 0; k + 1 < w.points.size(); ++k)
+            wires |= out(QRectF(qp(w.points[k]), qp(w.points[k + 1])).normalized().adjusted(-0.01, -0.01, 0.01, 0.01));
+    if (wires) names << tr("fios");
+    for (const auto& n : s.notes())
+        if (out(NotePainter::box(n, QApplication::font()))) names << (n.kind == Note::Kind::Text ? tr("texto") : tr("retângulo"));
+    names.removeDuplicates();
+    return names;
 }
 
 std::vector<GridPoint> SchematicView::wireRoute() const {
@@ -826,7 +1060,7 @@ void SchematicView::commitMove() {
         return;
     }
     const auto sel = selection_;
-    const QString text = describeItems(doc_->schematic(), sel, tr("Mover %1"), tr("Mover %1 itens"));
+    const QString text = describeItems(drawing(), sel, tr("Mover %1"), tr("Mover %1 itens"));
     doc_->edit(text, [&](Schematic& s) { s.move(sel, d); return true; });
 }
 
@@ -837,7 +1071,15 @@ QString SchematicView::hintText() const {
         return tr("Simulando · ponta de tensão: clique num fio ou pino · Esc volta às entradas");
     }
     if (simulating_)
+    {
+        for (const auto& p : drawing().parts()) {
+            if (isKeypadKind(p.component->kindId()))
+                return tr("Simulando: segure uma tecla do teclado com o mouse; nos sensores, arraste o valor ou use a roda; clique nas chaves para trocar · Parar libera a edição");
+            if (hasSliders(p.component->kindId()))
+                return tr("Simulando: arraste o valor no desenho do sensor, ou use a roda do mouse; clique nas chaves para trocar · Parar libera a edição");
+        }
         return tr("Simulando: clique nas chaves para trocar; segure o botão para apertar; arraste a alavanca do joystick; no potenciômetro, clique (esquerda −, direita +) ou use a roda · Parar libera a edição");
+    }
     switch (tool_) {
     case Tool::Wire:
         return wirePoints_.empty()
@@ -851,6 +1093,8 @@ QString SchematicView::hintText() const {
     case Tool::CurrentProbe: return tr("Ponta de corrente: clique num componente ou num fio ligado a ele; a corrente aparece no gráfico");
     case Tool::DmmPlus: return tr("Ponta + (vermelha) do multímetro: clique no ponto que quer medir");
     case Tool::DmmMinus: return tr("Ponta − (preta) do multímetro: clique na referência, normalmente o terra");
+    case Tool::Box: return tr("Retângulo: arraste de um canto ao outro · Esc cancela");
+    case Tool::Text: return tr("Texto: clique no lugar onde ele começa · Esc termina");
     case Tool::Select: break;
     }
     if (plotPicking_)
@@ -881,10 +1125,32 @@ void SchematicView::mousePressEvent(QMouseEvent* e) {
         // Only inputs (and the probes, see probeTool) react while the
         // simulation runs.
         const auto hit = itemAt(toGrid(mouse_));
-        const Part* part = hit && hit->type == ItemType::Part ? doc_->schematic().part(hit->id) : nullptr;
+        const Part* part = hit && hit->type == ItemType::Part ? drawing().part(hit->id) : nullptr;
         if (part && isInput(*part)) {
             if (part->component->kindId() == "joystick") {
                 pressJoystick(*part);
+                return;
+            }
+            if (isKeypadKind(part->component->kindId())) {
+                const QPointF at = inSymbol(*part);
+                const int key = KeypadShape::keyAt(at.x(), at.y());
+                if (key < 0) return;
+                heldKeypad_ = part->id;
+                setInputValue(part->id, "keys", double(1u << key));
+                return;
+            }
+            if (hasSliders(part->component->kindId())) {
+                // The nearest slider of the symbol follows the mouse.
+                const QPointF at = inSymbol(*part);
+                double nearest = 1.3;
+                for (const auto& slider : symbolSliders(part->component->kindId())) {
+                    const double away = std::abs(at.y() - slider.y);
+                    if (away > nearest || at.x() < slider.x0 - 1 || at.x() > slider.x1 + 1) continue;
+                    nearest = away;
+                    heldSensor_ = part->id;
+                    heldValue_ = slider.key;
+                }
+                if (heldSensor_) dragValue();
                 return;
             }
             const double dx = toGrid(mouse_).x() - part->placement.pos.x;
@@ -899,7 +1165,14 @@ void SchematicView::mousePressEvent(QMouseEvent* e) {
     std::optional<PinHit> pin;
     cursor_ = snapped(mouse_, &pin);
     hoverPin_ = pin;
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
+
+    if (const NoteResize handle = handleAt(mouse_); handle.id) {
+        noteResize_ = handle;
+        dragStart_ = gridUnder(mouse_);
+        dragDelta_ = {};
+        return;
+    }
 
     if (plotPicking_ && tool_ == Tool::Select) {
         // Like LTspice: a wire or pin plots its voltage, a part its current.
@@ -971,6 +1244,33 @@ void SchematicView::mousePressEvent(QMouseEvent* e) {
             sch.addLabel(at, name.toStdString(), turn);
             return true;
         });
+        return;
+    }
+    case Tool::Box: {
+        // Dragged, or two clicks: the second one falls on the other corner.
+        cursor_ = gridUnder(mouse_);
+        if (!boxStart_) boxStart_ = cursor_;
+        update();
+        return;
+    }
+    case Tool::Text: {
+        const GridPoint at = gridUnder(mouse_);
+        bool ok = false;
+        const QString text = QInputDialog::getMultiLineText(this, tr("Texto"), tr("Escreva o texto (Enter faz outra linha):"), {}, &ok).trimmed();
+        if (!ok || text.isEmpty()) return;
+        Note n;
+        n.kind = Note::Kind::Text;
+        n.x = at.x;
+        n.y = at.y;
+        n.text = text.toStdString();
+        n.color = Note::Color::Ink;
+        int id = 0;
+        doc_->edit(tr("Texto"), [&](Schematic& sch) {
+            id = sch.addNote(n);
+            return true;
+        });
+        setTool(Tool::Select);
+        setSelection({{ItemType::Note, id}});
         return;
     }
     case Tool::VoltageProbe: {
@@ -1048,7 +1348,7 @@ void SchematicView::mousePressEvent(QMouseEvent* e) {
         if (auto hit = itemAt(toGrid(mouse_))) {
             if (!selection_.count(*hit)) setSelection({*hit});
             dragging_ = true;
-            dragStart_ = cursor_;
+            dragStart_ = onlyNotes() ? gridUnder(mouse_) : cursor_;
             dragDelta_ = {};
         }
         return;
@@ -1059,7 +1359,7 @@ void SchematicView::mousePressEvent(QMouseEvent* e) {
         if (hit && hit->type == ItemType::Wire && !shift && (selection_.empty() || selection_ == std::set<ItemRef>{*hit})) {
             // Wire editing: grab an end/corner point or a segment.
             const Wire* w = nullptr;
-            for (const auto& wr : doc_->schematic().wires())
+            for (const auto& wr : drawing().wires())
                 if (wr.id == hit->id) w = &wr;
             if (w) {
                 const QPointF g = toGrid(mouse_);
@@ -1092,9 +1392,9 @@ void SchematicView::mousePressEvent(QMouseEvent* e) {
                 setSelection({*hit});
             }
             dragging_ = true;
-            dragStart_ = cursor_;
+            dragStart_ = onlyNotes() ? gridUnder(mouse_) : cursor_;
             dragDelta_ = {};
-            const Part* part = hit->type == ItemType::Part ? doc_->schematic().part(hit->id) : nullptr;
+            const Part* part = hit->type == ItemType::Part ? drawing().part(hit->id) : nullptr;
             pressedSwitch_ = part && (part->component->kindId() == "lswitch" || part->component->kindId() == "switch" ||
                                        part->component->kindId() == "spdt") &&
                                      !shift ? part->id : 0;
@@ -1122,21 +1422,31 @@ void SchematicView::mouseMoveEvent(QMouseEvent* e) {
         dragStick();
         return;
     }
+    if (heldSensor_) {
+        dragValue();
+        return;
+    }
     std::optional<PinHit> pin;
-    const GridPoint g = snapped(mouse_, &pin);
+    // The rectangles go by the grid alone: pins and wires do not pull them.
+    const bool free = tool_ == Tool::Box || tool_ == Tool::Text || noteResize_.id || (dragging_ && onlyNotes());
+    const GridPoint g = free ? gridUnder(mouse_) : snapped(mouse_, &pin);
     hoverPin_ = pin;
     if (g != cursor_) {
         cursor_ = g;
-        emit cursorMoved(g);
+        emit cursorMoved({g.x - Schematic::originX(page_), g.y});
     }
     if (ghost_) ghost_->placement.pos = cursor_;
-    if (dragging_ || wireDrag_.wire) dragDelta_ = cursor_ - dragStart_;
-    if (tool_ == Tool::Select && !simulating_ && !dragging_ && !wireDrag_.wire && !rubberBand_) {
+    if (dragging_ || wireDrag_.wire || noteResize_.id) dragDelta_ = cursor_ - dragStart_;
+    if (tool_ == Tool::Select && !simulating_ && !dragging_ && !wireDrag_.wire && !noteResize_.id && !rubberBand_) {
         // Over a wire, the cursor shows which way the segment can be pulled.
         Qt::CursorShape shape = Qt::ArrowCursor;
         const QPointF gp = toGrid(mouse_);
-        if (const auto hit = itemAt(gp); hit && hit->type == ItemType::Wire) {
-            for (const auto& w : doc_->schematic().wires()) {
+        if (const NoteResize h = handleAt(mouse_); h.id) {
+            shape = !h.y ? Qt::SizeHorCursor : !h.x ? Qt::SizeVerCursor : h.x == h.y ? Qt::SizeFDiagCursor : Qt::SizeBDiagCursor;
+        } else if (const auto hit = itemAt(gp); hit && hit->type == ItemType::Note) {
+            shape = Qt::SizeAllCursor;
+        } else if (hit && hit->type == ItemType::Wire) {
+            for (const auto& w : drawing().wires()) {
                 if (w.id != hit->id) continue;
                 shape = Qt::SizeAllCursor;
                 bool onPoint = false;
@@ -1154,12 +1464,22 @@ void SchematicView::mouseMoveEvent(QMouseEvent* e) {
 }
 
 void SchematicView::mouseReleaseEvent(QMouseEvent* e) {
+    if (heldSensor_) {
+        heldSensor_ = 0;
+        return;
+    }
+    if (heldKeypad_) {
+        const int id = heldKeypad_;
+        heldKeypad_ = 0;
+        if (simulating_) setInputValue(id, "keys", 0.0);
+        return;
+    }
     if (heldStick_) {
         // The spring takes the stick back to the centre, unless this
         // joystick was set to stay where it is left.
         const int id = heldStick_;
         heldStick_ = 0;
-        const Part* part = doc_->schematic().part(id);
+        const Part* part = drawing().part(id);
         if (simulating_ && part && part->component->parameter("release").value_or(0.0) == 0.0) moveJoystick(id, 50.0, 50.0);
         return;
     }
@@ -1184,6 +1504,20 @@ void SchematicView::mouseReleaseEvent(QMouseEvent* e) {
         setSelection(items);
         return;
     }
+    if (tool_ == Tool::Box && boxStart_) {
+        cursor_ = gridUnder(e->position());
+        if (cursor_.x != boxStart_->x && cursor_.y != boxStart_->y) finishBox();
+        return;
+    }
+    if (noteResize_.id) {
+        const NoteResize r = noteResize_;
+        const GridPoint d = dragDelta_;
+        noteResize_ = {};
+        dragDelta_ = {};
+        changeNote(r.id, [&](Note& n) { n = resized(n, r.x, r.y, d); });
+        update();
+        return;
+    }
     if (wireDrag_.wire) {
         commitWireDrag();
         return;
@@ -1200,7 +1534,7 @@ void SchematicView::mouseReleaseEvent(QMouseEvent* e) {
 bool SchematicView::renameLabel(int id, const QString& name) {
     const QString text = name.trimmed();
     if (simulating_ || text.isEmpty()) return false;
-    for (const auto& l : doc_->schematic().labels()) {
+    for (const auto& l : drawing().labels()) {
         if (l.id != id) continue;
         const QString old = QString::fromStdString(l.text);
         if (old == text) return false;
@@ -1213,7 +1547,7 @@ bool SchematicView::renameLabel(int id, const QString& name) {
 }
 
 void SchematicView::askLabelName(int id) {
-    for (const auto& l : doc_->schematic().labels()) {
+    for (const auto& l : drawing().labels()) {
         if (l.id != id) continue;
         bool ok = false;
         const QString name = QInputDialog::getText(this, tr("Rótulo de nó"), tr("Nome do nó (ex.: Vout):"),
@@ -1232,7 +1566,7 @@ void SchematicView::mouseDoubleClickEvent(QMouseEvent* e) {
     }
     // Double click on a probe tag or an instrument opens its window.
     const QPointF g = toGrid(e->position());
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = drawing();
     for (const auto& pr : s.probes())
         if (std::hypot(g.x() - pr.pos.x, g.y() - pr.pos.y) < 1.2) {
             emit instrumentActivated({ItemType::Probe, pr.id});
@@ -1247,7 +1581,13 @@ void SchematicView::mouseDoubleClickEvent(QMouseEvent* e) {
             return;
         }
     }
-    if (const auto hit = itemAt(g); hit && (hit->type == ItemType::Part || hit->type == ItemType::Label)) {
+    if (const auto hit = itemAt(g); hit && (hit->type == ItemType::Part || hit->type == ItemType::Label || hit->type == ItemType::Note)) {
+        if (hit->type == ItemType::Note) {
+            dragging_ = false;
+            noteResize_ = {};
+            if (!simulating_) askNoteText(hit->id);
+            return;
+        }
         if (hit->type == ItemType::Label && !simulating_) {
             // The dialog takes the release of the button: no move is going on.
             dragging_ = false;
@@ -1255,6 +1595,12 @@ void SchematicView::mouseDoubleClickEvent(QMouseEvent* e) {
             return;
         }
         emit instrumentActivated(*hit);
+        return;
+    }
+    if (const DrawingSheet& sheet = s.sheet(); sheet.shown && !simulating_ && onGrid(sheet, sheet.titleBlock()).contains(g)) {
+        // The dialog takes the release of the button.
+        rubberBand_ = false;
+        emit sheetRequested();
     }
 }
 
@@ -1268,14 +1614,28 @@ void SchematicView::setPlotPicking(bool on) {
 void SchematicView::wheelEvent(QWheelEvent* e) {
     if (simulating_) {
         const auto hit = itemAt(toGrid(e->position()));
-        const Part* part = hit && hit->type == ItemType::Part ? doc_->schematic().part(hit->id) : nullptr;
+        const Part* part = hit && hit->type == ItemType::Part ? drawing().part(hit->id) : nullptr;
+        if (part && hasSliders(part->component->kindId())) {
+            // One unit at a time, on the slider under the mouse.
+            mouse_ = e->position();
+            const double y = inSymbol(*part).y();
+            const auto sliders = symbolSliders(part->component->kindId());
+            const SymbolSlider* nearest = nullptr;
+            for (const auto& slider : sliders)
+                if (!nearest || std::abs(slider.y - y) < std::abs(nearest->y - y)) nearest = &slider;
+            if (nearest) {
+                const double now = part->component->parameter(nearest->key).value_or(0.0);
+                setInputValue(part->id, nearest->key, nearest->step(now, e->angleDelta().y() > 0));
+            }
+            return;
+        }
         if (part && part->component->kindId() == "potentiometer") {
             operateInput(part->id, e->angleDelta().y() > 0 ? 5.0 : -5.0);
             return;
         }
     }
     const double factor = std::pow(1.0015, e->angleDelta().y());
-    const double newZoom = std::clamp(zoom_ * factor, 0.2, 5.0);
+    const double newZoom = std::clamp(zoom_ * factor, drawing().sheet().shown ? kMinZoom : 0.2, 5.0);
     const QPointF p = e->position();
     const QPointF g = toGrid(p);
     zoom_ = newZoom;
@@ -1313,7 +1673,7 @@ void SchematicView::keyPressEvent(QKeyEvent* e) {
             {Qt::Key_W, Command::Wire},  {Qt::Key_M, Command::Move},  {Qt::Key_R, Command::Rotate},
             {Qt::Key_X, Command::Mirror}, {Qt::Key_Delete, Command::Delete}, {Qt::Key_F, Command::Fit},
             {Qt::Key_P, Command::VoltageProbe}, {Qt::Key_I, Command::CurrentProbe},
-            {Qt::Key_L, Command::Label}, {Qt::Key_A, Command::AddComponent}};
+            {Qt::Key_L, Command::Label}, {Qt::Key_Q, Command::Box}, {Qt::Key_T, Command::Text}, {Qt::Key_A, Command::AddComponent}};
         for (const auto& [k, c] : keys)
             if (e->key() == k) { actions_[c]->trigger(); return; }
     }
@@ -1345,6 +1705,7 @@ void SchematicView::resizeEvent(QResizeEvent* e) {
 
 void SchematicView::paintGrid(QPainter& p) {
     p.fillRect(rect(), kBackground());
+    if (drawing().sheet().shown) paintPage(p);
     const double step = kGrid * zoom_;
     int every = 1;
     while (step * every < 8) every *= 2;
@@ -1354,6 +1715,31 @@ void SchematicView::paintGrid(QPainter& p) {
     for (int x = int(std::floor(g0.x() / every)) * every; x <= g1.x(); x += every)
         for (int y = int(std::floor(g0.y() / every)) * every; y <= g1.y(); y += every)
             p.drawPoint(toScreen({x, y}));
+    if (drawing().sheet().shown) paintSheet(p);
+}
+
+void SchematicView::paintPage(QPainter& p) {
+    const DrawingSheet& sheet = drawing().sheet();
+    const double u = kGrid * zoom_;
+    const QRectF page = pageRect(sheet);
+    const QRectF r(offset_ + page.topLeft() * u, page.size() * u);
+    p.fillRect(rect(), themed(0x1a2130));
+    p.fillRect(r, kBackground());
+    p.setPen(QPen(themed(0x3a4455), 1));
+    p.drawRect(r);
+}
+
+void SchematicView::paintSheet(QPainter& p) {
+    const DrawingSheet& sheet = drawing().sheet();
+    const QPointF corner = toScreen({sheet.x, sheet.y});
+    SheetPainter::paint(p, sheet, corner, kGrid * zoom_ / sheet.step);
+    if (outside_.isEmpty()) return;
+    QFont f = font();
+    f.setPixelSize(12);
+    p.setFont(f);
+    p.setPen(kWarning());
+    const QString names = outside_.size() > 6 ? outside_.mid(0, 6).join(QStringLiteral(", ")) + QStringLiteral("…") : outside_.join(QStringLiteral(", "));
+    p.drawText(QPointF(corner.x(), std::max(corner.y() - 8, 16.0)), tr("Fora da moldura da folha: %1. Mova para dentro ou escolha um papel maior.").arg(names));
 }
 
 void SchematicView::paintPart(QPainter& p, const Part& part, const QColor& color, bool ghost) {
@@ -1364,7 +1750,7 @@ void SchematicView::paintPart(QPainter& p, const Part& part, const QColor& color
     if (part.placement.mirrored) p.scale(-1, 1);
     QColor c = color;
     if (ghost) c.setAlpha(140);
-    p.setPen(QPen(c, std::max(1.5, 2.0 * zoom_), ghost ? Qt::DashLine : Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setPen(QPen(c, std::max(1.5 * shrink(), 2.0 * zoom_), ghost ? Qt::DashLine : Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     const auto light = ledColours_.find(part.id);
     const auto shown = ghost ? displays_.end() : displays_.find(part.id);
     SymbolPainter::draw(p, part.component->kindId(), u, part.component.get(), !ghost && litLeds_.count(part.id),
@@ -1375,7 +1761,7 @@ void SchematicView::paintPart(QPainter& p, const Part& part, const QColor& color
     if (part.component->isGround()) return;
     const QRectF box = partBox(part);
     QFont f(QStringLiteral("monospace"));
-    f.setPixelSize(std::max(9, int(11 * zoom_)));
+    f.setPixelSize(std::max({1, int(9 * shrink()), int(11 * zoom_)}));
     p.setFont(f);
     p.setPen(ghost ? themed(0x9aa4b5) : kText());
     if (part.component->kindId() == "vterm") {
@@ -1393,7 +1779,11 @@ void SchematicView::paintPart(QPainter& p, const Part& part, const QColor& color
     if (part.component->kindId() == "vgen") return; // the voltage is inside the symbol
     const QString ref = QString::fromStdString(part.component->reference());
     const QString val = UiText::valueText(*part.component);
-    const auto pins = doc_->schematic().pinPositions(part);
+    if (isSegmentKind(part.component->kindId())) { // pins on both sides: the names go inside
+        SymbolPainter::segmentNames(p, part.component->kindId(), u, toScreen(part.placement.pos), part.placement.rotation, ref, val);
+        return;
+    }
+    const auto pins = drawing().pinPositions(part);
     const bool vertical = pins.size() == 2 && pins[0].x == pins[1].x;
     // Sources and meters put their name on the left (meters show their display on the right).
     const bool isSource = part.component->isInstrument() ||
@@ -1407,11 +1797,6 @@ void SchematicView::paintPart(QPainter& p, const Part& part, const QColor& color
             top.ry() -= 2.0 * u;
         // Displays with pins on top: the name goes under them, below any pin.
         if (isDisplayKind(part.component->kindId()) && part.placement.rotation % 2 == 0 && pins.front().x >= box.left()) {
-            if (isSegmentKind(part.component->kindId())) { // pins on both sides: at the right
-                p.drawText(QRectF(toScreen({0, 0}).x() + box.right() * u + 8, top.y() + box.height() * u / 2 - 1.3 * f.pixelSize(), 300, 2.6 * f.pixelSize()),
-                           Qt::AlignLeft | Qt::AlignVCenter, ref + QLatin1Char('\n') + val);
-                return;
-            }
             double bottom = box.bottom();
             for (const GridPoint& pin : pins) bottom = std::max(bottom, double(pin.y));
             p.drawText(QRectF(top.x() - 200, toScreen({0, 0}).y() + bottom * u + 4, 400, 2 * f.pixelSize()),
@@ -1435,10 +1820,14 @@ void SchematicView::paintEvent(QPaintEvent*) {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     paintGrid(p);
+    paintDrawing(p);
+    paintOverlay(p);
+}
 
+void SchematicView::paintDrawing(QPainter& p) {
     // While dragging, paint a moved copy of the document.
     std::unique_ptr<Schematic> preview;
-    const Schematic* s = &doc_->schematic();
+    const Schematic* s = &drawing();
     const Connectivity* con = &cache_;
     Connectivity previewCon;
     if (dragging_ && dragDelta_ != GridPoint{}) {
@@ -1454,9 +1843,31 @@ void SchematicView::paintEvent(QPaintEvent*) {
             previewCon = s->connectivity();
             con = &previewCon;
         }
+    } else if (noteResize_.id && dragDelta_ != GridPoint{}) {
+        preview = std::make_unique<Schematic>(*s);
+        if (Note* n = preview->note(noteResize_.id)) *n = resized(*n, noteResize_.x, noteResize_.y, dragDelta_);
+        s = preview.get();
+    }
+
+    // Rectangles and texts, under the circuit.
+    for (const auto& n : s->notes()) {
+        const bool sel = selection_.count({ItemType::Note, n.id});
+        NotePainter::paint(p, n, offset_, kGrid * zoom_, NotePainter::color(n.color), font());
+        if (!sel) continue;
+        const QRectF r = noteOnScreen(n);
+        p.setPen(QPen(kSelected(), 1.2, Qt::DashLine));
+        p.setBrush(Qt::NoBrush);
+        p.drawRect(n.kind == Note::Kind::Text ? r.adjusted(-3, -3, 3, 3) : r);
+        if (n.kind == Note::Kind::Text || selection_.size() != 1) continue;
+        p.setPen(Qt::NoPen);
+        p.setBrush(kSelected());
+        for (int x : {-1, 0, 1})
+            for (int y : {-1, 0, 1})
+                if (x || y) p.drawRect(QRectF(r.center() + QPointF(x * r.width() / 2, y * r.height() / 2) - QPointF(4, 4), QSizeF(8, 8)));
+        p.setBrush(Qt::NoBrush);
     }
     const double u = kGrid * zoom_;
-    const double lw = std::max(1.5, 2.0 * zoom_);
+    const double lw = std::max(1.5 * shrink(), 2.0 * zoom_);
 
     // Wires.
     for (const auto& w : s->wires()) {
@@ -1468,7 +1879,7 @@ void SchematicView::paintEvent(QPaintEvent*) {
     }
     p.setBrush(kWire());
     p.setPen(Qt::NoPen);
-    for (const auto& j : con->junctions) p.drawEllipse(toScreen(j), 3.5 * zoom_ + 1, 3.5 * zoom_ + 1);
+    for (const auto& j : con->junctions) p.drawEllipse(toScreen(j), 3.5 * zoom_ + shrink(), 3.5 * zoom_ + shrink());
     p.setBrush(Qt::NoBrush);
 
     // Parts.
@@ -1507,7 +1918,7 @@ void SchematicView::paintEvent(QPaintEvent*) {
     // Meter displays (telas/Imagem 2): LCD under the symbol, framed with the
     // colour of the reading's status, and a short title under it.
     for (const auto& part : s->parts()) {
-        if (!part.component->isInstrument()) continue;
+        if (printing_ || !part.component->isInstrument()) continue;
         MeterReading reading;
         reading.unit = part.component->typeId() == "voltmeter" ? 'V' : 'A';
         if (auto it = meters_.find(part.id); it != meters_.end()) reading = it->second;
@@ -1607,7 +2018,7 @@ void SchematicView::paintEvent(QPaintEvent*) {
     small.setPixelSize(12);
     p.setFont(small);
     std::map<int, QStringList> loosePins;
-    for (const auto& [partId, pin] : con->unconnectedPins) {
+    for (const auto& [partId, pin] : printing_ ? decltype(con->unconnectedPins){} : con->unconnectedPins) {
         const Part* part = s->part(partId);
         if (!part) continue;
         p.setPen(QPen(kWarning(), 1.5));
@@ -1617,7 +2028,7 @@ void SchematicView::paintEvent(QPaintEvent*) {
     }
     // The pins of a display that may stay open can be wired too: show them.
     for (const auto& part : s->parts()) {
-        if (simulating_ || !isDisplayKind(part.component->kindId())) continue;
+        if (printing_ || simulating_ || !isDisplayKind(part.component->kindId())) continue;
         const auto at = s->pinPositions(part);
         for (size_t i = 0; i < at.size(); ++i) {
             const auto g = con->pinGroup.find({part.id, int(i)});
@@ -1695,8 +2106,6 @@ void SchematicView::paintEvent(QPaintEvent*) {
         p.drawText(box, Qt::AlignCenter, text);
         ++channel;
     }
-
-    paintOverlay(p);
 }
 
 void SchematicView::paintOverlay(QPainter& p) {
@@ -1721,9 +2130,18 @@ void SchematicView::paintOverlay(QPainter& p) {
         p.setBrush(Qt::NoBrush);
     }
     if (ghost_) paintPart(p, *ghost_, kOk(), true);
+    if (boxStart_) {
+        const Note n = boxBetween(*boxStart_, cursor_);
+        NotePainter::paint(p, n, offset_, kGrid * zoom_, kSelected(), font());
+        QFont f = font();
+        f.setPixelSize(12);
+        p.setFont(f);
+        p.setPen(kText());
+        p.drawText(QRectF(noteOnScreen(n).bottomRight() + QPointF(8, 4), QSizeF(300, 40)), Qt::AlignLeft | Qt::AlignTop, UiText::noteSize(n.width, n.height, drawing().sheet()));
+    }
 
     // The label about to be placed: where it goes and how it is turned.
-    if (tool_ == Tool::Label && !simulating_ && underMouse() && !labelForTool() && doc_->schematic().groupAt(cache_, cursor_)) {
+    if (tool_ == Tool::Label && !simulating_ && underMouse() && !labelForTool() && drawing().groupAt(cache_, cursor_)) {
         p.setOpacity(0.6);
         paintLabel(p, NetLabel{0, cursor_, tr("nome").toStdString(), labelDirection(cursor_)}, kOk());
         p.setOpacity(1.0);
@@ -1824,17 +2242,11 @@ bool SchematicView::editOrLive(const QString& text, const std::function<bool(Sch
 
 bool SchematicView::isInput(const Part& p) {
     const std::string k = p.component->kindId();
-    return k == "lswitch" || k == "potentiometer" || k == "switch" || k == "button" || k == "spdt" || k == "joystick";
+    return k == "lswitch" || k == "potentiometer" || k == "switch" || k == "button" || k == "spdt" || k == "joystick" || isKeypadKind(k) || hasSliders(k);
 }
 
 void SchematicView::pressJoystick(const Part& part) {
-    // Mouse position in the symbol's own coordinates.
-    const QPointF g = toGrid(mouse_);
-    const QPointF d(g.x() - part.placement.pos.x, g.y() - part.placement.pos.y);
-    QTransform t;
-    t.rotate(90.0 * part.placement.rotation);
-    if (part.placement.mirrored) t.scale(-1, 1);
-    const QPointF at = t.inverted().map(d);
+    const QPointF at = inSymbol(part);
     using J = JoystickShape;
     if (std::abs(at.x() - J::buttonX) <= J::buttonW && std::abs(at.y() - J::buttonY) <= J::buttonH) {
         operateInput(part.id, 0);
@@ -1845,8 +2257,38 @@ void SchematicView::pressJoystick(const Part& part) {
     }
 }
 
+QPointF SchematicView::inSymbol(const Part& part) const {
+    const QPointF g = toGrid(mouse_);
+    QTransform t;
+    t.rotate(90.0 * part.placement.rotation);
+    if (part.placement.mirrored) t.scale(-1, 1);
+    return t.inverted().map(QPointF(g.x() - part.placement.pos.x, g.y() - part.placement.pos.y));
+}
+
+void SchematicView::dragValue() {
+    const Part* part = drawing().part(heldSensor_);
+    if (!part || !simulating_) {
+        heldSensor_ = 0;
+        return;
+    }
+    for (const auto& slider : symbolSliders(part->component->kindId()))
+        if (slider.key == heldValue_) {
+            setInputValue(heldSensor_, slider.key, slider.valueAt(inSymbol(*part).x()));
+        }
+}
+
+void SchematicView::setInputValue(int partId, const std::string& key, double value) {
+    const Part* part = drawing().part(partId);
+    if (!part || part->component->parameter(key) == value) return;
+    const auto fn = [&](Schematic& s) { return s.part(partId)->component->setParameter(key, value); };
+    if (simulating_) doc_->applyLive(fn);
+    else doc_->edit(tr("%1 de %2: %3").arg(UiText::parameterName(key), QString::fromStdString(part->component->reference()),
+                                           UiText::sensorValue(key, value)), fn);
+    emit inputChanged();
+}
+
 void SchematicView::dragStick() {
-    const Part* part = doc_->schematic().part(heldStick_);
+    const Part* part = drawing().part(heldStick_);
     if (!part || !simulating_) {
         heldStick_ = 0;
         return;
@@ -1863,7 +2305,7 @@ void SchematicView::dragStick() {
 }
 
 void SchematicView::moveJoystick(int partId, double x, double y) {
-    const Part* part = doc_->schematic().part(partId);
+    const Part* part = drawing().part(partId);
     if (!part || part->component->kindId() != "joystick") return;
     x = std::clamp(x, 0.0, 100.0);
     y = std::clamp(y, 0.0, 100.0);
@@ -1878,8 +2320,8 @@ void SchematicView::moveJoystick(int partId, double x, double y) {
 }
 
 void SchematicView::operateInput(int partId, double step) {
-    const Part* part = doc_->schematic().part(partId);
-    if (!part || !isInput(*part)) return;
+    const Part* part = drawing().part(partId);
+    if (!part || !isInput(*part) || isKeypadKind(part->component->kindId()) || hasSliders(part->component->kindId())) return;
     const Component& c = *part->component;
     const QString ref = QString::fromStdString(c.reference());
     // During the simulation the change is live (no undo step); Parar puts

@@ -182,4 +182,18 @@ bool buildEsp32Flash(const EspChip& chip, const std::string& path, Bytes& flash,
     return pad(flash, error);
 }
 
+std::vector<std::pair<size_t, size_t>> esp32DataAreas(const std::vector<uint8_t>& flash) {
+    std::vector<std::pair<size_t, size_t>> areas;
+    const auto word = [&](size_t at) { return size_t(flash[at]) | size_t(flash[at + 1]) << 8 | size_t(flash[at + 2]) << 16 | size_t(flash[at + 3]) << 24; };
+    constexpr size_t kTableBytes = 0xC00;
+    for (size_t at = kTableAt; at < kTableAt + kTableBytes && isTable(flash, at); at += 32) {
+        const uint8_t type = flash[at + 2], subtype = flash[at + 3];
+        constexpr uint8_t kData = 1, kOta = 0, kCoreDump = 3, kEfuse = 5;
+        const size_t from = word(at + 4), to = from + word(at + 8);
+        if (type == kData && subtype != kOta && subtype != kCoreDump && subtype != kEfuse && from % kEspSector == 0 && to <= flash.size())
+            areas.push_back({from, to});
+    }
+    return areas;
+}
+
 } // namespace simc::mcu

@@ -8,6 +8,7 @@
 // any later version. It is distributed WITHOUT ANY WARRANTY; see the LICENSE
 // file for details.
 
+#include "simc/core/AvrClock.h"
 #include "simc/core/BoxPart.h"
 #include "simc/core/GenericParts.h"
 #include "simc/core/Circuit.h"
@@ -15,7 +16,7 @@
 #include "simc/core/Passives.h"
 #include "simc/core/Semiconductors.h"
 #include "simc/core/Sources.h"
-#include "simc/mcu/SimavrBackend.h"
+#include "simc/mcu/AvrBackend.h"
 #include "simc/sim/McuCoSim.h"
 #include "simc/sim/NgspiceEngine.h"
 
@@ -71,7 +72,7 @@ SimulationResult runBlink(BlinkCircuit& b, double stop, const std::string& progr
     auto cosim = std::make_unique<McuCoSim>(b.mcu->definition().syncStep);
     std::unique_ptr<mcu::McuBackend> backend;
     if (!program.empty()) {
-        auto sim = std::make_unique<mcu::SimavrBackend>(uint32_t(b.mcu->definition().clock), b.mcu->definition().chip);
+        auto sim = std::make_unique<mcu::AvrBackend>(uint32_t(b.mcu->definition().clock), b.mcu->definition().chip);
         std::string error;
         REQUIRE(sim->load(program, error));
         backend = std::move(sim);
@@ -107,18 +108,18 @@ std::string exampleHex(const std::string& chip) {
 
 } // namespace
 
-TEST_CASE("The simavr cores the app offers really exist", "[phase8]") {
+TEST_CASE("Every AVR the app offers runs its own example", "[phase8]") {
     // Checked, not assumed (spec 4.4): every chip offered loads its own
-    // example in simavr 1.6; there is no 328PB.
+    // example; the 328PB has other peripherals and is not described.
     for (const auto& chip : supportedChips()) {
-        if (chip.esp) continue; // tests/test_esp32.cpp
+        if (chip.ownClock) continue; // tests/test_esp32.cpp, tests/test_stm32.cpp
         INFO(chip.id);
-        mcu::SimavrBackend sim(uint32_t(chip.clock), chip.id);
+        mcu::AvrBackend sim(uint32_t(chip.clock), chip.id);
         std::string error;
         CHECK(sim.load(exampleHex(chip.id), error));
         CHECK(error.empty());
     }
-    mcu::SimavrBackend pb(16000000, "atmega328pb");
+    mcu::AvrBackend pb(16000000, "atmega328pb");
     std::string error;
     CHECK_FALSE(pb.load(SIMC_EXAMPLES_DIR "/mcu/blink.hex", error));
 }
@@ -272,12 +273,13 @@ TEST_CASE("The sync step bounds how late an output reaches the circuit", "[phase
     BlinkCircuit b(d);
     const auto r = runBlink(b, 0.06, SIMC_EXAMPLES_DIR "/mcu/blink.hex");
     REQUIRE(r.ok());
-    // blink.c prints a 29-character greeting (≈30 to 32 ms at 9600 baud in simavr), then
-    // sets PB5 and prints "LED ligado": the LED lights between the two.
+    // blink.c prints a 29-character greeting at 9600 baud, then sets PB5: the
+    // last character finds room in the buffer when the 27th has left, after
+    // 27 x 10 bits of 104 us.
     const auto edges = ledEdges(r);
     REQUIRE_FALSE(edges.empty());
-    CHECK(edges.front() > 0.029);
-    CHECK(edges.front() < 0.035);
+    CHECK(edges.front() > 0.0280);
+    CHECK(edges.front() < 0.0283);
     CHECK(r.serial.count("U1"));
 }
 
@@ -328,7 +330,7 @@ TEST_CASE("A button read by the program changes while it runs (live input)", "[p
     Netlist nl = NetlistGenerator::generate(c, tran, d, "botao");
     REQUIRE(nl.text().find("vlive_s1") != std::string::npos);
     McuCoSim cosim(50e-6);
-    auto sim = std::make_unique<mcu::SimavrBackend>();
+    auto sim = std::make_unique<mcu::AvrBackend>();
     std::string err;
     REQUIRE(sim->load(std::string(kExamples) + "botao-led.hex", err));
     std::vector<std::string> nodes;
@@ -386,7 +388,7 @@ TEST_CASE("Turning the pull-ups on is not a button press for the pin interrupts"
     tran.maxStep = 1e-3;
     Netlist nl = NetlistGenerator::generate(c, tran, d, "pcint");
     McuCoSim cosim(50e-6);
-    auto sim = std::make_unique<mcu::SimavrBackend>();
+    auto sim = std::make_unique<mcu::AvrBackend>();
     std::string err;
     REQUIRE(sim->load(SIMC_SOURCE_DIR "/tests/data/pcint-botoes.hex", err));
     cosim.addChip(u, nodesOf(nl, u), std::move(sim));
@@ -431,7 +433,7 @@ TEST_CASE("The ADC reads the circuit: a potentiometer sets the blink speed", "[p
         tran.maxStep = 1e-3;
         Netlist nl = NetlistGenerator::generate(c, tran, d, "pot");
         McuCoSim cosim(50e-6);
-        auto sim = std::make_unique<mcu::SimavrBackend>();
+        auto sim = std::make_unique<mcu::AvrBackend>();
         std::string err;
         REQUIRE(sim->load(std::string(kExamples) + "pot-pisca.hex", err));
         std::vector<std::string> nodes;
@@ -547,7 +549,7 @@ TEST_CASE("A joystick sets the angle of a servo through the program", "[phase8][
     tran.maxStep = 1e-3;
     Netlist nl = NetlistGenerator::generate(c, tran, d, "joystick");
     McuCoSim cosim(50e-6);
-    auto sim = std::make_unique<mcu::SimavrBackend>();
+    auto sim = std::make_unique<mcu::AvrBackend>();
     std::string err;
     REQUIRE(sim->load(std::string(kExamples) + "joystick-servos.hex", err));
     cosim.addChip(u, nodesOf(nl, u), std::move(sim));
@@ -593,8 +595,11 @@ TEST_CASE("Every chip of the batch is drawn from its datasheet pin map", "[phase
         CHECK(*numbers.rbegin() == int(d.pins.size()));
         CHECK(chip.package.find(std::to_string(d.pins.size())) != std::string::npos);
         // Every I/O pin is on the package exactly once; ADC pins are I/O pins.
+        // (with the internal oscillator, the ones that a crystal takes)
+        BoxDefinition bare = d;
+        if (const AvrClockChip* clocks = avrClockChip(chip.id)) setLowFuse(bare, clocks->factoryFuse);
         for (const auto& io : chip.io)
-            CHECK(std::count_if(d.pins.begin(), d.pins.end(), [&](const BoxPinDef& p) { return p.target == io; }) == 1);
+            CHECK(std::count_if(bare.pins.begin(), bare.pins.end(), [&](const BoxPinDef& p) { return p.target == io; }) == 1);
         for (const auto& [pin, ch] : chip.adc) {
             CHECK(std::find(chip.io.begin(), chip.io.end(), pin) != chip.io.end());
             CHECK(ch >= 0);
@@ -627,11 +632,15 @@ TEST_CASE("Every chip of the batch is drawn from its datasheet pin map", "[phase
     CHECK(pinOf("esp32", 2) == "VCC");
     CHECK(pinOf("esp32", 24) == "GPIO2");
     CHECK(pinOf("esp32", 35) == "GPIO1");
+    CHECK(pinOf("stm32f103c8", 2) == "PC13");
+    CHECK(pinOf("stm32f103c8", 10) == "PA0");
+    CHECK(pinOf("stm32f103c8", 30) == "PA9");
+    CHECK(pinOf("stm32f103c8", 46) == "PB9");
 }
 
 TEST_CASE("Every chip of the batch blinks an LED in the circuit", "[phase8][chips]") {
     for (const auto& chip : supportedChips()) {
-        if (chip.esp) continue; // tests/test_esp32.cpp
+        if (chip.ownClock) continue; // tests/test_esp32.cpp, tests/test_stm32.cpp
         INFO(chip.id);
         Circuit circuit;
         auto& v = circuit.add<VoltageSource>("V1", DcWave{5.0});
@@ -656,7 +665,7 @@ TEST_CASE("Every chip of the batch blinks an LED in the circuit", "[phase8][chip
         markOpenPins(circuit, circuit.resolveNets(netDiag));
         Netlist nl = NetlistGenerator::generate(circuit, tran, diag, "chip");
         McuCoSim cosim(u.definition().syncStep);
-        auto sim = std::make_unique<mcu::SimavrBackend>(uint32_t(u.definition().clock), chip.id);
+        auto sim = std::make_unique<mcu::AvrBackend>(uint32_t(u.definition().clock), chip.id);
         std::string error;
         REQUIRE(sim->load(exampleHex(chip.id), error));
         cosim.addChip(u, nodesOf(nl, u), std::move(sim));

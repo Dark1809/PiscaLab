@@ -2,7 +2,7 @@
 formato = 1
 nome = "ATmega88P"
 categoria = "Microcontroladores"
-descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB5."
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB5."
 autor = "Colaboradores do PiscaLab"
 licenca = "CC0-1.0"
 base = "mcu"
@@ -77,7 +77,7 @@ numero = 8
 
 [[caixa.pinos]]
 nome = "XTAL1"
-funcao = "PB6 · cristal (o clock vem do parâmetro Clock)"
+funcao = "PB6 · cristal (veja Fonte do clock)"
 liga = "XTAL1"
 lado = "L"
 numero = 9

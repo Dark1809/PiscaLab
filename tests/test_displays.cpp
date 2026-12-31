@@ -304,7 +304,7 @@ TEST_CASE("Programs from outside: prints the screen", "[.][view]") {
     const std::string file = std::getenv("PROGRAM"), kind = std::getenv("DISPLAY_KIND");
     Schematic s;
     if (const char* board = std::getenv("BOARD")) {
-        const auto d = std::string(board) == "esp32" ? esp32BoardDefinition() : espBoardDefinition(board);
+        const auto d = std::string(board) == "esp32" ? esp32BoardDefinition() : boardDefinition(board);
         auto chip = std::make_unique<BoxPart>("U1", d);
         chip->setProgram(file);
         const auto shape = boxShape(d);

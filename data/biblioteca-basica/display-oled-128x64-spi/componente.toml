@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Display OLED 128x64 SPI"
+categoria = "Displays"
+descricao = "A mesma tela do OLED I²C, na versão de 7 pinos: D0 é o clock e D1 são os dados. Mais rápida para desenhar."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "oled12864spi"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+screen = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

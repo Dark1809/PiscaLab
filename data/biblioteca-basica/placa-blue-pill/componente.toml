@@ -1,0 +1,282 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Placa Blue Pill (STM32F103C8)"
+categoria = "Microcontroladores"
+descricao = "Placa pequena e barata com o STM32F103C8: duas fileiras de 20 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no PC13 que acende em 0 (LOW). Simulada pelo próprio app. Aceita o programa do STM32CubeIDE ou da IDE do Arduino (.bin, .hex ou .elf). Não funcionam: USB e CAN. Exemplo: exemplos/pisca-led.bin pisca o LED da placa. Guia: docs/stm32.md."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "STM32F103C8"
+subtitulo = "placa Blue Pill"
+chip = "stm32f103c8"
+clock = 72000000.0
+programa = "" # .bin/.hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = "PC13"
+led_tipo = "vcc"
+regulador = true
+adc = true
+
+[[caixa.pinos]]
+nome = "B12"
+funcao = "SPI2_NSS"
+liga = "PB12"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B13"
+funcao = "SPI2_SCK · TIM1_CH1N"
+liga = "PB13"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B14"
+funcao = "SPI2_MISO · TIM1_CH2N"
+liga = "PB14"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B15"
+funcao = "SPI2_MOSI · TIM1_CH3N"
+liga = "PB15"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "A8"
+funcao = "TIM1_CH1"
+liga = "PA8"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "A9"
+funcao = "USART1_TX · TIM1_CH2"
+liga = "PA9"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "A10"
+funcao = "USART1_RX · TIM1_CH3"
+liga = "PA10"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "A11"
+funcao = "USB D− · TIM1_CH4"
+liga = "PA11"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "A12"
+funcao = "USB D+"
+liga = "PA12"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "A15"
+funcao = "JTDI"
+liga = "PA15"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B3"
+funcao = "JTDO"
+liga = "PB3"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B4"
+funcao = "NJTRST"
+liga = "PB4"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B5"
+funcao = ""
+liga = "PB5"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B6"
+funcao = "I2C1_SCL · TIM4_CH1"
+liga = "PB6"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B7"
+funcao = "I2C1_SDA · TIM4_CH2"
+liga = "PB7"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B8"
+funcao = "TIM4_CH3"
+liga = "PB8"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "B9"
+funcao = "TIM4_CH4"
+liga = "PB9"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "5V"
+funcao = "entrada de 5 V (a mesma do USB)"
+liga = "VIN"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra do ADC"
+liga = "GND"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "3,3 V: saída do regulador, ou entrada de 3,3 V"
+liga = "VCC"
+lado = "L"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra do ADC"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "GND"
+funcao = "terra do ADC"
+liga = "GND"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "3V3"
+funcao = "3,3 V: saída do regulador, ou entrada de 3,3 V"
+liga = "VCC"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "R"
+funcao = "reset"
+liga = "RESET"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "B11"
+funcao = "I2C2_SDA · USART3_RX"
+liga = "PB11"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "B10"
+funcao = "I2C2_SCL · USART3_TX"
+liga = "PB10"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "B1"
+funcao = "ADC9 · TIM3_CH4"
+liga = "PB1"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "B0"
+funcao = "ADC8 · TIM3_CH3"
+liga = "PB0"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A7"
+funcao = "ADC7 · TIM3_CH2 · SPI1_MOSI"
+liga = "PA7"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A6"
+funcao = "ADC6 · TIM3_CH1 · SPI1_MISO"
+liga = "PA6"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A5"
+funcao = "ADC5 · SPI1_SCK"
+liga = "PA5"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A4"
+funcao = "ADC4 · SPI1_NSS"
+liga = "PA4"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A3"
+funcao = "ADC3 · TIM2_CH4 · USART2_RX"
+liga = "PA3"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A2"
+funcao = "ADC2 · TIM2_CH3 · USART2_TX"
+liga = "PA2"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A1"
+funcao = "ADC1 · TIM2_CH2"
+liga = "PA1"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "A0"
+funcao = "ADC0 · TIM2_CH1"
+liga = "PA0"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "C15"
+funcao = "OSC32_OUT"
+liga = "PC15"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "C14"
+funcao = "OSC32_IN"
+liga = "PC14"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "C13"
+funcao = ""
+liga = "PC13"
+lado = "R"
+
+[[caixa.pinos]]
+nome = "VB"
+funcao = "bateria do relógio (RTC): não simulada"
+liga = ""
+lado = "R"
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "padrao"
+padrao = true
+fabricante = ""
+part_number = "Placa Blue Pill"
+encapsulamento = "2 x 20 pinos"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

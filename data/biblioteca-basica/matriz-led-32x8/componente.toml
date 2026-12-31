@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Matriz de LED 32x8 (4 × MAX7219)"
+categoria = "Displays"
+descricao = "Quatro matrizes 8x8 em fila, cada uma com um MAX7219, em 5 V. Boa para texto que corre. Liga com DIN, CS e CLK (SPI)."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "matrix32x8"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+color = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

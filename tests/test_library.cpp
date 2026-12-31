@@ -106,12 +106,12 @@ ComponentDef myDiode() {
 
 } // namespace
 
-TEST_CASE("basic library: 163 components, all readable and placeable", "[library]") {
+TEST_CASE("basic library: 191 components, all readable and placeable", "[library]") {
     const Library lib = Library::load(kBasic, true);
     INFO((lib.problems.empty() ? std::string() : lib.problems.front()));
     CHECK(lib.problems.empty());
     CHECK(lib.name == "Básica (comunidade)");
-    REQUIRE(lib.components.size() == 163);
+    REQUIRE(lib.components.size() == 191);
     for (const auto& def : lib.components) {
         INFO(def.id);
         CHECK(!def.name.empty());
@@ -191,7 +191,7 @@ TEST_CASE("priority: the library higher in the list wins", "[library]") {
     REQUIRE(m.libraries().size() == 2);
     CHECK(m.libraries()[0].name == "Minha biblioteca");
     CHECK(m.libraries()[1].basic);
-    CHECK(m.components().size() == 163);
+    CHECK(m.components().size() == 191);
     CHECK(m.find("resistor")->library == 1);
 
     // A user resistor with the same id hides the basic one.
@@ -200,7 +200,7 @@ TEST_CASE("priority: the library higher in the list wins", "[library]") {
     REQUIRE(m.saveToUserLibrary(r));
     CHECK(m.find("resistor")->library == 0);
     CHECK(m.find("resistor")->def->variant("")->parameters[0].second == 4.7e3);
-    CHECK(m.components().size() == 163);
+    CHECK(m.components().size() == 191);
     REQUIRE(m.shadowed().size() == 1);
     CHECK(m.shadowed()[0] == std::pair<std::string, int>{"resistor", 1});
 
@@ -342,7 +342,7 @@ TEST_CASE("acceptance: Minha biblioteca survives uninstalling and reinstalling",
     m.load();
     REQUIRE(m.find("diodo-1n4148-meu"));
     CHECK(m.find("diodo-1n4148-meu")->def->variant("")->partNumber == "1N4148W");
-    CHECK(m.components().size() == 164);
+    CHECK(m.components().size() == 192);
     CHECK(snapshot(mine) == before);
 }
 

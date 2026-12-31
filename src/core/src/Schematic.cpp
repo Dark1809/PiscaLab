@@ -8,9 +8,12 @@
 // any later version. It is distributed WITHOUT ANY WARRANTY; see the LICENSE
 // file for details.
 
+#include "simc/core/Connectors.h"
 #include "simc/core/Schematic.h"
 #include "simc/core/BoxPart.h"
 #include "simc/core/Digital.h"
+#include "simc/core/Displays.h"
+#include "simc/core/Modules.h"
 
 #include <algorithm>
 #include <functional>
@@ -18,8 +21,30 @@
 
 namespace simc {
 
+namespace {
+// The origin is pin 1, so that a connector grows downwards. The special
+// plugs have their pins on the right, as a supply at the left of the drawing.
+SymbolShape connectorShape(const Connector& c) {
+    const std::string kind = c.kindId();
+    if (kind == "conn-audio") return {{{4, -2}, {4, 0}, {4, 2}}, {-4, -3}, {3, 3}};
+    if (kind == "conn-dc") return {{{4, -2}, {4, 2}, {4, 0}}, {-4, -3}, {3, 3}};
+    if (kind == "conn-usbc") return {{{4, -3}, {4, 3}, {4, -1}, {4, 1}}, {-4, -4}, {3, 4}};
+    if (c.rows() == 1) {
+        SymbolShape s{{}, {2, -1}, {4, 2 * c.pinCount() - 1}};
+        for (int i = 0; i < c.pinCount(); ++i) s.pins.push_back({0, 2 * i});
+        return s;
+    }
+    const bool named = kind == "conn-icsp";
+    const int width = named ? 8 : 6;
+    SymbolShape s{{}, {2, -1}, {2 + width, c.pinCount() - 1}};
+    for (int i = 0; i < c.pinCount(); ++i) s.pins.push_back({i % 2 ? width + 4 : 0, i / 2 * 2});
+    return s;
+}
+} // namespace
+
 SymbolShape symbolShape(const Component& c) {
     if (const BoxDefinition* box = c.boxDefinition()) return boxShape(*box);
+    if (const auto* conn = dynamic_cast<const Connector*>(&c)) return connectorShape(*conn);
     return symbolShape(c.kindId());
 }
 
@@ -38,6 +63,7 @@ SymbolShape blockShape(const LogicBlockSpec& spec) {
 } // namespace
 
 SymbolShape symbolShape(const std::string& kind) {
+    if (const auto* conn = Connector::spec(kind)) return connectorShape(Connector(*conn, {}));
     if (kind == "ground") return {{{0, 0}}, {-1, 0}, {1, 2}};
     if (kind == "vterm") return {{{0, 0}}, {-2, -3}, {2, 0}};
     if (kind == "vgen") return {{{0, 0}}, {-2, -3}, {2, 0}};
@@ -58,6 +84,7 @@ SymbolShape symbolShape(const std::string& kind) {
     if (kind == "opamp") return {{{-4, 1}, {-4, -1}, {4, 0}, {0, -3}, {0, 3}}, {-3, -3}, {3, 3}};
     if (kind == "regulator") return {{{-4, 0}, {0, 3}, {4, 0}}, {-2, -1}, {2, 2}};
     if (kind == "transformer") return {{{-3, -2}, {-3, 2}, {3, -2}, {3, 2}}, {-2, -2}, {2, 2}};
+    if (kind == "crystal") return {{{-3, 0}, {3, 0}}, {-2, -2}, {2, 2}};
     if (kind == "spdt") return {{{-3, 0}, {3, -1}, {3, 1}}, {-2, -1}, {2, 1}};
     if (kind == "vcvs" || kind == "vccs" || kind == "cccs" || kind == "ccvs")
         return {{{2, -4}, {2, 4}, {-3, -2}, {-3, 2}}, {-2, -3}, {3, 3}};
@@ -67,6 +94,12 @@ SymbolShape symbolShape(const std::string& kind) {
     if (kind == "stepper") return {{{-4, -3}, {-4, -1}, {-4, 1}, {-4, 3}}, {-3, -4}, {3, 4}};
     if (kind == "stepper-uni") return {{{-4, -4}, {-4, -2}, {-4, 0}, {-4, 2}, {-4, 4}}, {-3, -5}, {3, 5}};
     if (kind == "joystick") return {{{-6, -4}, {-6, -2}, {-6, 0}, {-6, 2}, {-6, 4}}, {-5, -5}, {5, 5}};
+    if (kind == "keypad4x4")
+        return {{{-10, -7}, {-10, -5}, {-10, -3}, {-10, -1}, {-10, 1}, {-10, 3}, {-10, 5}, {-10, 7}}, {-8, -8}, {8, 8}};
+    if (kind == "hcsr04") return {{{-3, 7}, {-1, 7}, {1, 7}, {3, 7}}, {-9, -5}, {9, 5}};
+    if (kind == "dht11") return {{{-2, 9}, {0, 9}, {2, 9}}, {-5, -7}, {5, 7}};
+    if (isBusModuleKind(kind)) return {{{-3, 9}, {-1, 9}, {1, 9}, {3, 9}}, {-6, -7}, {6, 7}};
+    if (isSdCardKind(kind)) return {{{-5, 9}, {-3, 9}, {-1, 9}, {1, 9}, {3, 9}, {5, 9}}, {-7, -7}, {7, 7}};
     // Displays: the pins where the real ones have them.
     if (kind == "seg7")
         return {{{-4, 9}, {-2, 9}, {0, 9}, {2, 9}, {4, 9}, {4, -9}, {2, -9}, {0, -9}, {-2, -9}, {-4, -9}}, {-5, -7}, {5, 7}};
@@ -82,6 +115,17 @@ SymbolShape symbolShape(const std::string& kind) {
     if (kind == "lcd1602i2c") return {{{-22, -3}, {-22, -1}, {-22, 1}, {-22, 3}}, {-20, -5}, {18, 5}};
     if (kind == "lcd2004i2c") return {{{-24, -3}, {-24, -1}, {-24, 1}, {-24, 3}}, {-22, -8}, {20, 8}};
     if (kind == "oled12864") return {{{-3, -11}, {-1, -11}, {1, -11}, {3, -11}}, {-14, -9}, {14, 8}};
+    if (kind == "oled12864spi") return {{{-6, -11}, {-4, -11}, {-2, -11}, {0, -11}, {2, -11}, {4, -11}, {6, -11}}, {-14, -9}, {14, 8}};
+    if (kind == "matrix8x8") return {{{-11, -4}, {-11, -2}, {-11, 0}, {-11, 2}, {-11, 4}}, {-9, -7}, {8, 7}};
+    if (kind == "matrix32x8") return {{{-23, -4}, {-23, -2}, {-23, 0}, {-23, 2}, {-23, 4}}, {-21, -6}, {20, 6}};
+    if (const auto [w, h] = colourSize(kind); w > 0) {
+        SymbolShape s{{}, {-12, -18}, {12, 16}};
+        if (kind == "tft128x160") s = {{}, {-10, -14}, {10, 12}};
+        if (kind == "tft240x240") s = {{}, {-11, -13}, {11, 11}};
+        const int pins = kind == "tft240x320" ? 9 : kind == "tft128x160" ? 8 : 7;
+        for (int i = 0; i < pins; ++i) s.pins.push_back({2 * i - 2 * (pins / 2), s.bodyMin.y - 2});
+        return s;
+    }
     if (kind == "voltmeter" || kind == "ammeter") return {{{-3, 0}, {3, 0}}, {-2, -2}, {2, 2}};
     if (kind == "potentiometer") return {{{-3, 0}, {0, -3}, {3, 0}}, {-2, -2}, {2, 1}};
     // Digital parts.
@@ -142,6 +186,8 @@ Schematic& Schematic::operator=(const Schematic& o) {
     wires_ = o.wires_;
     labels_ = o.labels_;
     probes_ = o.probes_;
+    notes_ = o.notes_;
+    pages_ = o.pages_;
     nextId_ = o.nextId_;
     return *this;
 }
@@ -258,6 +304,11 @@ int Schematic::addLabel(GridPoint pos, std::string text, int rotation) {
     return id;
 }
 
+void Schematic::takeProbes(const Schematic& from) {
+    probes_ = from.probes_;
+    nextId_ = std::max(nextId_, from.nextId_);
+}
+
 int Schematic::addProbe(Probe probe) {
     // The multimeter has one red and one black lead: placing it again moves it.
     if (probe.kind == ProbeKind::DmmPlus || probe.kind == ProbeKind::DmmMinus)
@@ -266,6 +317,12 @@ int Schematic::addProbe(Probe probe) {
     probe.id = newId();
     probes_.push_back(std::move(probe));
     return probes_.back().id;
+}
+
+int Schematic::addNote(Note note) {
+    note.id = newId();
+    notes_.push_back(std::move(note));
+    return notes_.back().id;
 }
 
 namespace {
@@ -301,6 +358,7 @@ bool Schematic::remove(ItemRef item) {
     case ItemType::Wire: return eraseId(wires_, item.id);
     case ItemType::Label: return eraseId(labels_, item.id);
     case ItemType::Probe: return eraseId(probes_, item.id);
+    case ItemType::Note: return eraseId(notes_, item.id);
     }
     return false;
 }
@@ -310,6 +368,177 @@ void Schematic::clear() {
     wires_.clear();
     labels_.clear();
     probes_.clear();
+    notes_.clear();
+    pages_ = {SchematicPage{}};
+}
+
+// --- sheets ---------------------------------------------------------------
+
+int Schematic::slotOf(int x) {
+    const long shifted = long(x) + kPageSpan / 2;
+    return int(shifted >= 0 ? shifted / kPageSpan : -((-shifted + kPageSpan - 1) / kPageSpan));
+}
+
+const SchematicPage* Schematic::page(int slot) const {
+    for (const auto& p : pages_)
+        if (p.slot == slot) return &p;
+    return nullptr;
+}
+
+int Schematic::slotOf(ItemRef item) const {
+    auto* self = const_cast<Schematic*>(this);
+    switch (item.type) {
+    case ItemType::Part:
+        if (const Part* p = part(item.id)) return slotOf(p->placement.pos.x);
+        break;
+    case ItemType::Wire:
+        if (const Wire* w = self->wire(item.id)) return slotOf(w->points.front().x);
+        break;
+    case ItemType::Label:
+        if (const NetLabel* l = self->label(item.id)) return slotOf(l->pos.x);
+        break;
+    case ItemType::Probe:
+        if (const Probe* p = self->probe(item.id)) return slotOf(p->pos.x);
+        break;
+    case ItemType::Note:
+        if (const Note* n = note(item.id)) return slotOf(n->x);
+        break;
+    }
+    return pages_.front().slot;
+}
+
+int Schematic::addPage(std::string name, DrawingSheet sheet) {
+    SchematicPage p;
+    while (page(p.slot)) ++p.slot;
+    for (const auto& q : pages_) p.group = std::max(p.group, q.group + 1);
+    p.name = std::move(name);
+    p.sheet = std::move(sheet);
+    p.sheet.x = originX(p.slot) + (p.sheet.x - originX(slotOf(p.sheet.x)));
+    pages_.push_back(std::move(p));
+    return pages_.back().slot;
+}
+
+bool Schematic::removePage(int slot) {
+    if (pages_.size() < 2 || !page(slot)) return false;
+    std::set<int> rest;
+    for (const auto& p : pages_)
+        if (p.slot != slot) rest.insert(p.slot);
+    *this = only(rest);
+    for (auto& p : pages_) p.sheet.place = p.sheet.total = 0;
+    return true;
+}
+
+bool Schematic::movePage(int from, int to) {
+    const int n = int(pages_.size());
+    if (from == to || from < 0 || to < 0 || from >= n || to >= n) return false;
+    SchematicPage p = std::move(pages_[from]);
+    pages_.erase(pages_.begin() + from);
+    pages_.insert(pages_.begin() + to, std::move(p));
+    return true;
+}
+
+bool Schematic::renamePage(int slot, std::string name) {
+    for (auto& p : pages_)
+        if (p.slot == slot && p.name != name) {
+            p.name = std::move(name);
+            return true;
+        }
+    return false;
+}
+
+bool Schematic::linked(int a, int b) const {
+    const SchematicPage *pa = page(a), *pb = page(b);
+    return pa && pb && pa->group == pb->group;
+}
+
+bool Schematic::setLinked(int a, int b, bool on) {
+    if (a == b || !page(a) || !page(b) || linked(a, b) == on) return false;
+    const int mine = page(a)->group, other = page(b)->group;
+    int fresh = 0;
+    for (const auto& p : pages_) fresh = std::max(fresh, p.group + 1);
+    for (auto& p : pages_) {
+        if (on && p.group == other) p.group = mine;
+        if (!on && p.slot == b) p.group = fresh;
+    }
+    return true;
+}
+
+void Schematic::setPages(std::vector<SchematicPage> pages) {
+    pages_.clear();
+    for (auto& p : pages)
+        if (!page(p.slot)) pages_.push_back(std::move(p));
+    if (pages_.empty()) pages_.push_back({});
+}
+
+Schematic Schematic::only(const std::set<int>& slots) const {
+    Schematic s = *this;
+    auto out = [&](int x) { return !slots.count(slotOf(x)); };
+    auto drop = [](auto& list, const auto& gone) { list.erase(std::remove_if(list.begin(), list.end(), gone), list.end()); };
+    drop(s.parts_, [&](const Part& p) { return out(p.placement.pos.x); });
+    drop(s.wires_, [&](const Wire& w) { return out(w.points.front().x); });
+    drop(s.labels_, [&](const NetLabel& l) { return out(l.pos.x); });
+    drop(s.notes_, [&](const Note& n) { return out(n.x); });
+    drop(s.probes_, [&](const Probe& p) { return out(p.pos.x); });
+    s.pages_.clear();
+    for (const auto& p : pages_)
+        if (slots.count(p.slot)) {
+            s.pages_.push_back(p);
+            s.pages_.back().sheet = sheet(p.slot); // "2/3" stays 2/3
+        }
+    if (s.pages_.empty()) s.pages_.push_back(pages_.front());
+    return s;
+}
+
+Schematic Schematic::linkedWith(int slot) const {
+    std::set<int> slots;
+    for (const auto& p : pages_)
+        if (linked(slot, p.slot)) slots.insert(p.slot);
+    return only(slots);
+}
+
+std::string Schematic::netName(const NetLabel& l) const {
+    if (pages_.size() < 2) return l.text;
+    // The first sheet that has the name keeps it, with the ones linked to it.
+    const std::string name = sanitizeNodeName(l.text);
+    const int slot = slotOf(l.pos.x);
+    if (name == "0") return l.text; // the ground is the same everywhere
+    for (const auto& p : pages_) {
+        if (linked(p.slot, slot)) return l.text;
+        for (const auto& other : labels_)
+            if (slotOf(other.pos.x) == p.slot && sanitizeNodeName(other.text) == name) {
+                int first = slot;
+                for (const auto& q : pages_)
+                    if (linked(q.slot, slot)) first = std::min(first, q.slot);
+                return l.text + "_f" + std::to_string(first + 1);
+            }
+    }
+    return l.text;
+}
+
+DrawingSheet Schematic::sheet(int slot) const {
+    for (std::size_t i = 0; i < pages_.size(); ++i) {
+        if (slot >= 0 && pages_[i].slot != slot) continue;
+        DrawingSheet s = pages_[i].sheet;
+        if (!s.total) {
+            s.place = int(i) + 1;
+            s.total = int(pages_.size());
+        }
+        return s;
+    }
+    return {};
+}
+
+void Schematic::setSheet(DrawingSheet s, int slot) {
+    s.place = s.total = 0;
+    for (auto& p : pages_)
+        if (slot < 0 || p.slot == slot) {
+            if (p.sheet.total) { // a copy with some of the sheets keeps its numbers
+                s.place = p.sheet.place;
+                s.total = p.sheet.total;
+            }
+            p.sheet = std::move(s);
+            return;
+        }
 }
 
 Part* Schematic::part(int id) { return findId(parts_, id); }
@@ -317,6 +546,8 @@ const Part* Schematic::part(int id) const { return const_cast<Schematic*>(this)-
 Wire* Schematic::wire(int id) { return findId(wires_, id); }
 NetLabel* Schematic::label(int id) { return findId(labels_, id); }
 Probe* Schematic::probe(int id) { return findId(probes_, id); }
+Note* Schematic::note(int id) { return findId(notes_, id); }
+const Note* Schematic::note(int id) const { return const_cast<Schematic*>(this)->note(id); }
 
 const Part* Schematic::partByReference(const std::string& ref) const {
     for (const auto& p : parts_)
@@ -331,6 +562,7 @@ bool Schematic::contains(ItemRef item) const {
     case ItemType::Wire: return self->wire(item.id);
     case ItemType::Label: return self->label(item.id);
     case ItemType::Probe: return self->probe(item.id);
+    case ItemType::Note: return self->note(item.id);
     }
     return false;
 }
@@ -404,6 +636,12 @@ void Schematic::move(const std::set<ItemRef>& items, GridPoint d) {
         case ItemType::Probe:
             if (Probe* p = probe(it.id)) p->pos = p->pos + d;
             break;
+        case ItemType::Note:
+            if (Note* n = note(it.id)) {
+                n->x += d.x;
+                n->y += d.y;
+            }
+            break;
         }
     }
     relocatePins(movedPins, movedWires);
@@ -439,6 +677,16 @@ void Schematic::rotate(const std::set<ItemRef>& items) {
     const bool onlyLabels = std::all_of(items.begin(), items.end(), [](const ItemRef& i) { return i.type == ItemType::Label; });
     for (const auto& it : items)
         if (NetLabel* l = it.type == ItemType::Label ? label(it.id) : nullptr) l->rotation = (l->rotation + (onlyLabels ? 3 : 1)) % 4;
+    for (const auto& it : items)
+        if (Note* n = it.type == ItemType::Note ? note(it.id) : nullptr) {
+            if (n->kind == Note::Kind::Text) {
+                n->rotation = (n->rotation + 3) % 4; // the first turn reads from the bottom up
+            } else {
+                n->x += (n->width - n->height) / 2;
+                n->y -= (n->width - n->height) / 2;
+                std::swap(n->width, n->height);
+            }
+        }
     relocatePins(moved, {});
 }
 
@@ -576,7 +824,7 @@ Schematic::Built Schematic::buildCircuit() const {
         auto g = groupAt(c, l.pos);
         if (!g || !pinsOf.count(*g)) continue;
         const auto& list = pinsOf[*g];
-        b.circuit->addNetLabel(list[std::min(used[*g]++, list.size() - 1)], l.text);
+        b.circuit->addNetLabel(list[std::min(used[*g]++, list.size() - 1)], netName(l));
     }
     for (const auto& pr : probes_) {
         if (!onNet(pr.kind)) continue;

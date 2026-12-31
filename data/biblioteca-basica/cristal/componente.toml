@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Cristal"
+categoria = "Passivos"
+descricao = "Cristal de quartzo de dois terminais. Dá o clock de um microcontrolador, ligado em XTAL1 e XTAL2."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "crystal"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+frequency = 16000000.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

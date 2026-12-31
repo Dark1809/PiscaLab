@@ -1,0 +1,377 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "STM32F103C8"
+categoria = "Microcontroladores"
+descricao = "Microcontrolador ARM Cortex-M3 de 32 bits (72 MHz, 64 KB de flash e 20 KB de RAM), simulado pelo próprio app. Escolha o programa (.bin, .hex ou .elf) no painel Propriedades. Desenhado como o LQFP-48 visto de cima. Alimente com 3,3 V. Funcionam: pinos, interrupções, timers e PWM, ADC, serial, I2C com os displays, SPI, DMA, flash, relógio e watchdog. Não funcionam: USB e CAN. Guia: docs/stm32.md."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mcu"
+niveis = ["basico"]
+
+[caixa] # símbolo em caixa, pinos e comportamento (docs/formato-biblioteca.md)
+titulo = "STM32F103C8"
+subtitulo = "LQFP-48"
+chip = "stm32f103c8"
+clock = 72000000.0
+programa = "" # .bin/.hex/.elf inicial; vazio = o usuário escolhe
+passo = 5e-05 # passo de sincronização com o circuito (s)
+led_placa = ""
+regulador = false
+adc = true
+
+[[caixa.pinos]]
+nome = "VBAT"
+funcao = "bateria do relógio (RTC): não simulada"
+liga = ""
+lado = "L"
+numero = 1
+
+[[caixa.pinos]]
+nome = "PC13"
+funcao = ""
+liga = "PC13"
+lado = "L"
+numero = 2
+
+[[caixa.pinos]]
+nome = "PC14"
+funcao = "OSC32_IN"
+liga = "PC14"
+lado = "L"
+numero = 3
+
+[[caixa.pinos]]
+nome = "PC15"
+funcao = "OSC32_OUT"
+liga = "PC15"
+lado = "L"
+numero = 4
+
+[[caixa.pinos]]
+nome = "OSC_IN"
+funcao = "cristal de 8 MHz (já simulado)"
+liga = "XTAL1"
+lado = "L"
+numero = 5
+
+[[caixa.pinos]]
+nome = "OSC_OUT"
+funcao = "cristal de 8 MHz (já simulado)"
+liga = "XTAL2"
+lado = "L"
+numero = 6
+
+[[caixa.pinos]]
+nome = "NRST"
+funcao = "reset"
+liga = "RESET"
+lado = "L"
+numero = 7
+
+[[caixa.pinos]]
+nome = "VSSA"
+funcao = "terra do ADC"
+liga = "GND"
+lado = "L"
+numero = 8
+
+[[caixa.pinos]]
+nome = "VDDA"
+funcao = "alimentação e referência do ADC"
+liga = "AVCC"
+lado = "L"
+numero = 9
+
+[[caixa.pinos]]
+nome = "PA0"
+funcao = "ADC0 · TIM2_CH1"
+liga = "PA0"
+lado = "L"
+numero = 10
+
+[[caixa.pinos]]
+nome = "PA1"
+funcao = "ADC1 · TIM2_CH2"
+liga = "PA1"
+lado = "L"
+numero = 11
+
+[[caixa.pinos]]
+nome = "PA2"
+funcao = "ADC2 · TIM2_CH3 · USART2_TX"
+liga = "PA2"
+lado = "L"
+numero = 12
+
+[[caixa.pinos]]
+nome = "PA3"
+funcao = "ADC3 · TIM2_CH4 · USART2_RX"
+liga = "PA3"
+lado = "B"
+numero = 13
+
+[[caixa.pinos]]
+nome = "PA4"
+funcao = "ADC4 · SPI1_NSS"
+liga = "PA4"
+lado = "B"
+numero = 14
+
+[[caixa.pinos]]
+nome = "PA5"
+funcao = "ADC5 · SPI1_SCK"
+liga = "PA5"
+lado = "B"
+numero = 15
+
+[[caixa.pinos]]
+nome = "PA6"
+funcao = "ADC6 · TIM3_CH1 · SPI1_MISO"
+liga = "PA6"
+lado = "B"
+numero = 16
+
+[[caixa.pinos]]
+nome = "PA7"
+funcao = "ADC7 · TIM3_CH2 · SPI1_MOSI"
+liga = "PA7"
+lado = "B"
+numero = 17
+
+[[caixa.pinos]]
+nome = "PB0"
+funcao = "ADC8 · TIM3_CH3"
+liga = "PB0"
+lado = "B"
+numero = 18
+
+[[caixa.pinos]]
+nome = "PB1"
+funcao = "ADC9 · TIM3_CH4"
+liga = "PB1"
+lado = "B"
+numero = 19
+
+[[caixa.pinos]]
+nome = "PB2"
+funcao = "BOOT1"
+liga = "PB2"
+lado = "B"
+numero = 20
+
+[[caixa.pinos]]
+nome = "PB10"
+funcao = "I2C2_SCL · USART3_TX"
+liga = "PB10"
+lado = "B"
+numero = 21
+
+[[caixa.pinos]]
+nome = "PB11"
+funcao = "I2C2_SDA · USART3_RX"
+liga = "PB11"
+lado = "B"
+numero = 22
+
+[[caixa.pinos]]
+nome = "VSS"
+funcao = "terra"
+liga = "GND"
+lado = "B"
+numero = 23
+
+[[caixa.pinos]]
+nome = "VDD"
+funcao = "alimentação"
+liga = "VCC"
+lado = "B"
+numero = 24
+
+[[caixa.pinos]]
+nome = "VDD"
+funcao = "alimentação"
+liga = "VCC"
+lado = "R"
+numero = 36
+
+[[caixa.pinos]]
+nome = "VSS"
+funcao = "terra"
+liga = "GND"
+lado = "R"
+numero = 35
+
+[[caixa.pinos]]
+nome = "PA13"
+funcao = "SWDIO"
+liga = "PA13"
+lado = "R"
+numero = 34
+
+[[caixa.pinos]]
+nome = "PA12"
+funcao = "USB D+"
+liga = "PA12"
+lado = "R"
+numero = 33
+
+[[caixa.pinos]]
+nome = "PA11"
+funcao = "USB D− · TIM1_CH4"
+liga = "PA11"
+lado = "R"
+numero = 32
+
+[[caixa.pinos]]
+nome = "PA10"
+funcao = "USART1_RX · TIM1_CH3"
+liga = "PA10"
+lado = "R"
+numero = 31
+
+[[caixa.pinos]]
+nome = "PA9"
+funcao = "USART1_TX · TIM1_CH2"
+liga = "PA9"
+lado = "R"
+numero = 30
+
+[[caixa.pinos]]
+nome = "PA8"
+funcao = "TIM1_CH1"
+liga = "PA8"
+lado = "R"
+numero = 29
+
+[[caixa.pinos]]
+nome = "PB15"
+funcao = "SPI2_MOSI · TIM1_CH3N"
+liga = "PB15"
+lado = "R"
+numero = 28
+
+[[caixa.pinos]]
+nome = "PB14"
+funcao = "SPI2_MISO · TIM1_CH2N"
+liga = "PB14"
+lado = "R"
+numero = 27
+
+[[caixa.pinos]]
+nome = "PB13"
+funcao = "SPI2_SCK · TIM1_CH1N"
+liga = "PB13"
+lado = "R"
+numero = 26
+
+[[caixa.pinos]]
+nome = "PB12"
+funcao = "SPI2_NSS"
+liga = "PB12"
+lado = "R"
+numero = 25
+
+[[caixa.pinos]]
+nome = "VDD"
+funcao = "alimentação"
+liga = "VCC"
+lado = "T"
+numero = 48
+
+[[caixa.pinos]]
+nome = "VSS"
+funcao = "terra"
+liga = "GND"
+lado = "T"
+numero = 47
+
+[[caixa.pinos]]
+nome = "PB9"
+funcao = "TIM4_CH4"
+liga = "PB9"
+lado = "T"
+numero = 46
+
+[[caixa.pinos]]
+nome = "PB8"
+funcao = "TIM4_CH3"
+liga = "PB8"
+lado = "T"
+numero = 45
+
+[[caixa.pinos]]
+nome = "BOOT0"
+funcao = "simulado em 0: roda o programa da flash"
+liga = ""
+lado = "T"
+numero = 44
+
+[[caixa.pinos]]
+nome = "PB7"
+funcao = "I2C1_SDA · TIM4_CH2"
+liga = "PB7"
+lado = "T"
+numero = 43
+
+[[caixa.pinos]]
+nome = "PB6"
+funcao = "I2C1_SCL · TIM4_CH1"
+liga = "PB6"
+lado = "T"
+numero = 42
+
+[[caixa.pinos]]
+nome = "PB5"
+funcao = ""
+liga = "PB5"
+lado = "T"
+numero = 41
+
+[[caixa.pinos]]
+nome = "PB4"
+funcao = "NJTRST"
+liga = "PB4"
+lado = "T"
+numero = 40
+
+[[caixa.pinos]]
+nome = "PB3"
+funcao = "JTDO"
+liga = "PB3"
+lado = "T"
+numero = 39
+
+[[caixa.pinos]]
+nome = "PA15"
+funcao = "JTDI"
+liga = "PA15"
+lado = "T"
+numero = 38
+
+[[caixa.pinos]]
+nome = "PA14"
+funcao = "SWCLK"
+liga = "PA14"
+lado = "T"
+numero = 37
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "padrao"
+padrao = true
+fabricante = "STMicroelectronics"
+part_number = "STM32F103C8T6"
+encapsulamento = "LQFP-48"
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+sync = 5e-05
+
+[variantes.pinos] # pino do símbolo = pino do modelo

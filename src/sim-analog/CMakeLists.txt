@@ -4,7 +4,10 @@
 add_library(simc_sim_analog
   src/SimulationResult.cpp
   src/NgspiceEngine.cpp
-  src/McuCoSim.cpp)
+  src/McuCoSim.cpp
+  src/Sensor.cpp
+  src/BusModule.cpp
+  src/SdCard.cpp)
 add_library(simc::sim_analog ALIAS simc_sim_analog)
 target_include_directories(simc_sim_analog PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(simc_sim_analog PUBLIC simc::core simc::mcu_api simc::displays PRIVATE PkgConfig::NGSPICE)

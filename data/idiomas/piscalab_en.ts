@@ -2,6 +2,646 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en" sourcelanguage="pt_BR">
     <context>
+        <name>BoardExport</name>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>Could not write to %1: %2.</translation>
+        </message>
+        <message>
+            <source>A placa é maior que uma folha A4, então não cabe no PDF em tamanho real. Diminua a placa ou exporte para a fábrica.</source>
+            <translation>The board is larger than an A4 sheet, so it does not fit in the PDF at real size. Make the board smaller or export it for the factory.</translation>
+        </message>
+        <message>
+            <source>Imprima em tamanho real (100 %, sem ajustar à página). A régua deve medir 50 mm.</source>
+            <translation>Print at real size (100%, without fitting to the page). The ruler must measure 50 mm.</translation>
+        </message>
+        <message>
+            <source>Cobre de baixo, para transferência térmica (não espelhe)</source>
+            <translation>Bottom copper, for toner transfer (do not mirror)</translation>
+        </message>
+        <message>
+            <source>Cobre de cima, para transferência térmica (já está espelhado)</source>
+            <translation>Top copper, for toner transfer (already mirrored)</translation>
+        </message>
+        <message>
+            <source>Onde vai cada peça, visto de cima</source>
+            <translation>Where each part goes, seen from above</translation>
+        </message>
+        <message>
+            <source>Peças</source>
+            <translation>Parts</translation>
+        </message>
+        <message>
+            <source>Quantidade</source>
+            <translation>Quantity</translation>
+        </message>
+        <message>
+            <source>Valor</source>
+            <translation>Value</translation>
+        </message>
+        <message>
+            <source>Encapsulamento</source>
+            <translation>Package</translation>
+        </message>
+        <message>
+            <source>%1 - folha de teste.pdf</source>
+            <translation>%1 - test sheet.pdf</translation>
+        </message>
+        <message>
+            <source>Folha de teste em tamanho real</source>
+            <translation>Test sheet at real size</translation>
+        </message>
+        <message>
+            <source>PDF (*.pdf)</source>
+            <translation>PDF (*.pdf)</translation>
+        </message>
+        <message>
+            <source>Esta peça é maior que uma folha A4.</source>
+            <translation>This part is bigger than an A4 sheet.</translation>
+        </message>
+        <message>
+            <source>%1 em tamanho real, visto de cima</source>
+            <translation>%1 at real size, seen from above</translation>
+        </message>
+        <message>
+            <source>1. Imprima em 100 %, sem ajustar à página. A régua abaixo deve medir 50 mm.
+2. Espete a peça no papel, ou apoie se for SMD: as pernas têm de cair no meio dos furos e dos pads.
+3. Confira também o contorno do corpo e qual é o pino 1.</source>
+            <translation>1. Print at 100%, without fitting to the page. The ruler below must measure 50 mm.
+2. Push the part through the paper, or lay it on top if it is SMD: the legs must land in the middle of the holes and pads.
+3. Also check the outline of the body and which pin is number 1.</translation>
+        </message>
+    </context>
+    <context>
+        <name>BoardWords</name>
+        <message>
+            <source>Cima</source>
+            <translation>Top</translation>
+        </message>
+        <message>
+            <source>Baixo</source>
+            <translation>Bottom</translation>
+        </message>
+        <message>
+            <source>nenhum</source>
+            <translation>none</translation>
+        </message>
+        <message>
+            <source>Com pernas, deitado (furos a 10,16 mm)</source>
+            <translation>With leads, lying down (holes 10.16 mm apart)</translation>
+        </message>
+        <message>
+            <source>SMD 0805 (2,0 × 1,25 mm)</source>
+            <translation>SMD 0805 (2.0 × 1.25 mm)</translation>
+        </message>
+        <message>
+            <source>SMD 1206 (3,2 × 1,6 mm)</source>
+            <translation>SMD 1206 (3.2 × 1.6 mm)</translation>
+        </message>
+        <message>
+            <source>Disco com pernas (furos a 5 mm)</source>
+            <translation>Disc with leads (holes 5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Redondo de 5 mm (furos a 2 mm)</source>
+            <translation>Round, 5 mm (holes 2 mm apart)</translation>
+        </message>
+        <message>
+            <source>Redondo de 6,3 mm (furos a 2,5 mm)</source>
+            <translation>Round, 6.3 mm (holes 2.5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Redondo de 8 mm (furos a 3,5 mm)</source>
+            <translation>Round, 8 mm (holes 3.5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Redondo de 10 mm (furos a 5 mm)</source>
+            <translation>Round, 10 mm (holes 5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Bobina redonda de 8,7 mm (furos a 5 mm)</source>
+            <translation>Round coil, 8.7 mm (holes 5 mm apart)</translation>
+        </message>
+        <message>
+            <source>SOD-123 (SMD)</source>
+            <translation>SOD-123 (SMD)</translation>
+        </message>
+        <message>
+            <source>LED de 5 mm</source>
+            <translation>5 mm LED</translation>
+        </message>
+        <message>
+            <source>LED de 3 mm</source>
+            <translation>3 mm LED</translation>
+        </message>
+        <message>
+            <source>LED SMD 0805</source>
+            <translation>0805 SMD LED</translation>
+        </message>
+        <message>
+            <source>TO-92, pequeno de plástico</source>
+            <translation>TO-92, small plastic</translation>
+        </message>
+        <message>
+            <source>TO-220, com aba de metal</source>
+            <translation>TO-220, with a metal tab</translation>
+        </message>
+        <message>
+            <source>SOT-23 (SMD)</source>
+            <translation>SOT-23 (SMD)</translation>
+        </message>
+        <message>
+            <source>SOT-223 (SMD)</source>
+            <translation>SOT-223 (SMD)</translation>
+        </message>
+        <message>
+            <source>Ponte KBP, 4 pernas em linha</source>
+            <translation>KBP bridge, 4 leads in a row</translation>
+        </message>
+        <message>
+            <source>Botão 6 × 6 mm, 4 pernas</source>
+            <translation>6 × 6 mm push button, 4 legs</translation>
+        </message>
+        <message>
+            <source>Chave deslizante, 3 pernas</source>
+            <translation>Slide switch, 3 legs</translation>
+        </message>
+        <message>
+            <source>Trimpot 3296 (ajuste com chave de fenda)</source>
+            <translation>3296 trimmer (set with a screwdriver)</translation>
+        </message>
+        <message>
+            <source>Display de 1 dígito (0,56&quot;)</source>
+            <translation>1-digit display (0.56&quot;)</translation>
+        </message>
+        <message>
+            <source>Display de 4 dígitos (0,56&quot;)</source>
+            <translation>4-digit display (0.56&quot;)</translation>
+        </message>
+        <message>
+            <source>TQFP-100 (SMD, pernas a 0,5 mm)</source>
+            <translation>TQFP-100 (SMD, legs 0.5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-WROOM-32 (SMD)</source>
+            <translation>ESP32-WROOM-32 module (SMD)</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-S3-WROOM-1 (SMD)</source>
+            <translation>ESP32-S3-WROOM-1 module (SMD)</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-C3-WROOM-02 (SMD)</source>
+            <translation>ESP32-C3-WROOM-02 module (SMD)</translation>
+        </message>
+        <message>
+            <source>Furo de 3,2 mm para parafuso M3</source>
+            <translation>3.2 mm hole for an M3 screw</translation>
+        </message>
+        <message>
+            <source>%1, chip largo com pernas (15,24 mm)</source>
+            <translation>%1, wide chip with legs (15.24 mm)</translation>
+        </message>
+        <message>
+            <source>%1, chip com pernas (7,62 mm)</source>
+            <translation>%1, chip with legs (7.62 mm)</translation>
+        </message>
+        <message>
+            <source>%1, chip SMD</source>
+            <translation>%1, SMD chip</translation>
+        </message>
+        <message numerus="yes">
+            <source>Barra de %n pino(s) (2,54 mm)</source>
+            <translation>
+                <numerusform>Pin header, %n pin (2.54 mm)</numerusform>
+                <numerusform>Pin header, %n pins (2.54 mm)</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Borne de parafuso, %n via(s)</source>
+            <translation>
+                <numerusform>Screw terminal, %n way</numerusform>
+                <numerusform>Screw terminal, %n ways</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Placa pronta, 2 × %1 pinos, fileiras a %2 mm</source>
+            <translation>Ready-made board, 2 × %1 pins, rows %2 mm apart</translation>
+        </message>
+        <message>
+            <source>Curto: %1 encosta em %2. Afaste ou apague a trilha.</source>
+            <translation>Short circuit: %1 touches %2. Move it away or delete the track.</translation>
+        </message>
+        <message>
+            <source>%1 está a %3 de %2, e o mínimo é %4. Afaste um do outro.</source>
+            <translation>%1 is %3 from %2, and the minimum is %4. Move them apart.</translation>
+        </message>
+        <message>
+            <source>%1 está perto demais da borda, ou fora da placa. Afaste ou aumente a placa.</source>
+            <translation>%1 is too close to the edge, or outside the board. Move it or make the board larger.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Falta(m) %n ligação(ões) em %1. Use Trilha ou Rotear.</source>
+            <translation>
+                <numerusform>%n connection missing in %1. Use Track or Route.</numerusform>
+                <numerusform>%n connections missing in %1. Use Track or Route.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1 e %2 estão uma em cima da outra. Afaste as peças.</source>
+            <translation>%1 and %2 are on top of each other. Move them apart.</translation>
+        </message>
+        <message>
+            <source>%1 está fora da placa. Arraste para dentro.</source>
+            <translation>%1 is outside the board. Drag it in.</translation>
+        </message>
+        <message>
+            <source>Trilha de %1 com só %2 de largura. Aumente a largura.</source>
+            <translation>The track of %1 is only %2 wide. Make it wider.</translation>
+        </message>
+        <message>
+            <source>Os furos de %1 e %2 estão quase juntos, e a broca pode quebrar. Afaste.</source>
+            <translation>The holes of %1 and %2 almost touch, and the drill may break. Move them apart.</translation>
+        </message>
+        <message>
+            <source>Tem cobre embaixo da antena de %1, e o Wi-Fi fica fraco. Tire as trilhas de lá.</source>
+            <translation>There is copper under the antenna of %1, which makes the Wi-Fi weak. Take the tracks away from there.</translation>
+        </message>
+        <message>
+            <source>%1 não tem footprint. Clique na peça e escolha um.</source>
+            <translation>%1 has no footprint. Click the part and choose one.</translation>
+        </message>
+        <message>
+            <source>%1 não chega a nenhum conector, então a placa fica sem alimentação. Use Conector para pôr um.</source>
+            <translation>%1 reaches no connector, so the board has no power. Use Connector to add one.</translation>
+        </message>
+        <message>
+            <source>A placa é de uma face e há trilhas em cima. Passe para baixo ou use duas faces.</source>
+            <translation>The board has one side and there are tracks on top. Move them to the bottom or use two sides.</translation>
+        </message>
+        <message>
+            <source>%1 é SMD e está em cima, mas o cobre fica só embaixo. Vire a peça (F).</source>
+            <translation>%1 is SMD and sits on top, but the copper is only on the bottom. Flip the part (F).</translation>
+        </message>
+        <message>
+            <source>desenho seu, sem nome</source>
+            <translation>your own drawing, unnamed</translation>
+        </message>
+        <message>
+            <source>Os pads %1 e %2 encostam ou quase. Diminua os pads ou confira a distância entre as pernas.</source>
+            <translation>Pads %1 and %2 touch or nearly touch. Make the pads smaller or check the distance between the legs.</translation>
+        </message>
+        <message>
+            <source>O pad %1 quase não tem cobre em volta do furo. Aumente o pad.</source>
+            <translation>Pad %1 has almost no copper around the hole. Make the pad bigger.</translation>
+        </message>
+        <message>
+            <source>O furo do pad %1 tem menos de 0,3 mm. Muitas fábricas não fazem.</source>
+            <translation>The hole of pad %1 is under 0.3 mm. Many factories cannot make it.</translation>
+        </message>
+        <message>
+            <source>Há um pad sem número, então nenhum pino chega nele.</source>
+            <translation>There is a pad without a number, so no pin reaches it.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Faltam %n pad(s) para os pinos desta peça.</source>
+            <translation>
+                <numerusform>%n pad is missing for the pins of this part.</numerusform>
+                <numerusform>%n pads are missing for the pins of this part.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Jack P4 para plugue de 5,5 mm (DC-005)</source>
+            <translation>DC jack for 5.5 mm plugs (DC-005)</translation>
+        </message>
+        <message>
+            <source>Jack P2 estéreo de 3,5 mm (SJ1-3523N)</source>
+            <translation>3.5 mm stereo jack (SJ1-3523N)</translation>
+        </message>
+        <message>
+            <source>USB-C de energia, 6 contatos (SMD)</source>
+            <translation>Power-only USB-C, 6 contacts (SMD)</translation>
+        </message>
+        <message numerus="yes">
+            <source>Barra fêmea de %n pino(s) (2,54 mm)</source>
+            <translation>
+                <numerusform>%n-pin socket (2.54 mm)</numerusform>
+                <numerusform>%n-pin socket (2.54 mm)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Barra de pinos dupla, 2 × %1 (2,54 mm)</source>
+            <translation>Double pin header, 2 × %1 (2.54 mm)</translation>
+        </message>
+        <message>
+            <source>Barra fêmea dupla, 2 × %1 (2,54 mm)</source>
+            <translation>Double socket, 2 × %1 (2.54 mm)</translation>
+        </message>
+        <message numerus="yes">
+            <source>JST XH, %n via(s) (2,5 mm)</source>
+            <translation>
+                <numerusform>JST XH, %n way (2.5 mm)</numerusform>
+                <numerusform>JST XH, %n ways (2.5 mm)</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>JST PH, %n via(s) (2 mm)</source>
+            <translation>
+                <numerusform>JST PH, %n way (2 mm)</numerusform>
+                <numerusform>JST PH, %n ways (2 mm)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>A trilha de %1 tem %2 e a corrente pede %3. Ela pode esquentar demais. Aumente a largura ou refaça as trilhas.</source>
+            <translation>The track of %1 is %2 wide and the current asks for %3. It may get too hot. Make it wider or route it again.</translation>
+        </message>
+        <message>
+            <source>O cobre fica só em cima e há trilhas embaixo. Passe para cima ou use duas faces.</source>
+            <translation>The copper is only on the top and there are tracks on the bottom. Move them to the top or use two sides.</translation>
+        </message>
+        <message>
+            <source>%1 é SMD e está embaixo, mas o cobre fica só em cima. Vire a peça (F).</source>
+            <translation>%1 is SMD and is on the bottom, but the copper is only on the top. Flip the part (F).</translation>
+        </message>
+        <message>
+            <source>O contorno da placa cruza a si mesmo, e a fábrica não aceita. Mova um dos cantos.</source>
+            <translation>The outline of the board crosses itself, and the factory does not accept it. Move one of the corners.</translation>
+        </message>
+        <message>
+            <source>A placa tem %1 × %2 e passou do tamanho máximo que você pediu. Aproxime as peças, use duas faces ou aumente o máximo.</source>
+            <translation>The board is %1 × %2, over the maximum size you asked for. Bring the parts closer, use two sides or raise the maximum.</translation>
+        </message>
+        <message>
+            <source>A placa está sem contorno, e ninguém sabe onde cortar. Desenhe um no botão Contorno, ou use Fazer a placa.</source>
+            <translation>The board has no outline, so nobody knows where to cut. Draw one with the Outline button, or use Make the board.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Há %n figura(s) ou linha(s) fora do contorno, que não vai(vão) para a fábrica. No Contorno, use Cortar, Estender ou Apagar.</source>
+            <translation>
+                <numerusform>%n figure or line besides the outline does not go to the factory. In Outline, use Trim, Extend or Delete.</numerusform>
+                <numerusform>%n figures or lines besides the outline do not go to the factory. In Outline, use Trim, Extend or Delete.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Botão 12 × 12 mm, com tampa colorida</source>
+            <translation>12 × 12 mm button with coloured cap</translation>
+        </message>
+        <message>
+            <source>Chave de alavanca (MTS-102)</source>
+            <translation>Lever switch (MTS-102)</translation>
+        </message>
+        <message>
+            <source>Poliéster, caixinha (furos a 5 mm)</source>
+            <translation>Polyester, small box (holes 5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Potenciômetro redondo de 16 mm, eixo para cima</source>
+            <translation>Round 16 mm potentiometer, shaft up</translation>
+        </message>
+        <message>
+            <source>Potenciômetro redondo de 16 mm, em pé, eixo para fora da placa</source>
+            <translation>Round 16 mm potentiometer, standing, shaft out of the board</translation>
+        </message>
+        <message>
+            <source>Potenciômetro pequeno de 9 mm (RK09)</source>
+            <translation>Small 9 mm potentiometer (RK09)</translation>
+        </message>
+        <message>
+            <source>Potenciômetro deslizante de 45 mm</source>
+            <translation>45 mm slide potentiometer</translation>
+        </message>
+        <message>
+            <source>Trimpot quadrado de uma volta (3386P)</source>
+            <translation>Square one-turn trimpot (3386P)</translation>
+        </message>
+        <message>
+            <source>Trimpot redondo de 6 mm (RM-065)</source>
+            <translation>Round 6 mm trimpot (RM-065)</translation>
+        </message>
+        <message>
+            <source>Pequeno, deitado (furos a 7,62 mm)</source>
+            <translation>Small, lying down (holes 7.62 mm apart)</translation>
+        </message>
+        <message>
+            <source>Grande, deitado (furos a 15,24 mm)</source>
+            <translation>Large, lying down (holes 15.24 mm apart)</translation>
+        </message>
+        <message>
+            <source>De cerâmica, potência (furos a 25,4 mm)</source>
+            <translation>Ceramic power resistor (holes 25.4 mm apart)</translation>
+        </message>
+        <message>
+            <source>SMD 0603 (1,6 × 0,8 mm)</source>
+            <translation>SMD 0603 (1.6 × 0.8 mm)</translation>
+        </message>
+        <message>
+            <source>SMD 2512 (6,3 × 3,2 mm)</source>
+            <translation>SMD 2512 (6.3 × 3.2 mm)</translation>
+        </message>
+        <message>
+            <source>Disco azul, alta tensão (furos a 5 mm)</source>
+            <translation>Blue disc, high voltage (holes 5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Cerâmico amarelo, multicamada (furos a 2,54 mm)</source>
+            <translation>Yellow multilayer ceramic (holes 2.54 mm apart)</translation>
+        </message>
+        <message>
+            <source>Redondo de 13 mm (furos a 5 mm)</source>
+            <translation>Round, 13 mm (holes 5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Redondo de 16 mm (furos a 7,5 mm)</source>
+            <translation>Round, 16 mm (holes 7.5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Eletrolítico SMD de 6,3 mm</source>
+            <translation>SMD electrolytic, 6.3 mm</translation>
+        </message>
+        <message>
+            <source>Eletrolítico SMD de 10 mm</source>
+            <translation>SMD electrolytic, 10 mm</translation>
+        </message>
+        <message>
+            <source>Tântalo, gota (furos a 2,5 mm)</source>
+            <translation>Tantalum drop (holes 2.5 mm apart)</translation>
+        </message>
+        <message>
+            <source>Tântalo SMD, tamanho A (3216)</source>
+            <translation>SMD tantalum, size A (3216)</translation>
+        </message>
+        <message>
+            <source>Tântalo SMD, tamanho B (3528)</source>
+            <translation>SMD tantalum, size B (3528)</translation>
+        </message>
+        <message>
+            <source>Toroide em pé, 14 mm (furos a 5,3 mm)</source>
+            <translation>Standing toroid, 14 mm (holes 5.3 mm apart)</translation>
+        </message>
+        <message>
+            <source>Indutor SMD blindado, 7 × 7 mm</source>
+            <translation>Shielded SMD inductor, 7 × 7 mm</translation>
+        </message>
+        <message>
+            <source>Indutor SMD blindado, 12 × 12 mm</source>
+            <translation>Shielded SMD inductor, 12 × 12 mm</translation>
+        </message>
+        <message>
+            <source>DO-201, grosso, 3 A</source>
+            <translation>DO-201, thick, 3 A</translation>
+        </message>
+        <message>
+            <source>SMA (SMD)</source>
+            <translation>SMA (SMD)</translation>
+        </message>
+        <message>
+            <source>SMB (SMD)</source>
+            <translation>SMB (SMD)</translation>
+        </message>
+        <message>
+            <source>MiniMELF, vidro (SMD)</source>
+            <translation>MiniMELF, glass (SMD)</translation>
+        </message>
+        <message>
+            <source>LED de 8 mm</source>
+            <translation>8 mm LED</translation>
+        </message>
+        <message>
+            <source>LED de 10 mm</source>
+            <translation>10 mm LED</translation>
+        </message>
+        <message>
+            <source>LED retangular, 5 × 2 mm</source>
+            <translation>Rectangular LED, 5 × 2 mm</translation>
+        </message>
+        <message>
+            <source>LED SMD 1206</source>
+            <translation>SMD LED 1206</translation>
+        </message>
+        <message>
+            <source>LED SMD 3020</source>
+            <translation>SMD LED 3020</translation>
+        </message>
+        <message>
+            <source>TO-126, médio com furo</source>
+            <translation>TO-126, medium with a hole</translation>
+        </message>
+        <message>
+            <source>TO-247, grande com furo</source>
+            <translation>TO-247, large with a hole</translation>
+        </message>
+        <message>
+            <source>TO-220 deitado, parafusado na placa</source>
+            <translation>TO-220 lying down, screwed to the board</translation>
+        </message>
+        <message>
+            <source>TO-3, lata de metal com dois parafusos</source>
+            <translation>TO-3, metal can with two screws</translation>
+        </message>
+        <message>
+            <source>DPAK, TO-252 (SMD)</source>
+            <translation>DPAK, TO-252 (SMD)</translation>
+        </message>
+        <message>
+            <source>D2PAK, TO-263 (SMD)</source>
+            <translation>D2PAK, TO-263 (SMD)</translation>
+        </message>
+        <message>
+            <source>SOT-89 (SMD)</source>
+            <translation>SOT-89 (SMD)</translation>
+        </message>
+        <message>
+            <source>SOT-23-5 (SMD, 5 pernas)</source>
+            <translation>SOT-23-5 (SMD, 5 legs)</translation>
+        </message>
+        <message>
+            <source>Ponte GBU, 4 pernas em linha, grande</source>
+            <translation>GBU bridge, 4 legs in a row, large</translation>
+        </message>
+        <message>
+            <source>Ponte redonda, 4 pernas em quadrado</source>
+            <translation>Round bridge, 4 legs in a square</translation>
+        </message>
+        <message>
+            <source>Ponte DIP de 4 pernas</source>
+            <translation>4-leg DIP bridge</translation>
+        </message>
+        <message>
+            <source>Botão 6 × 6 mm, haste comprida (13 mm)</source>
+            <translation>6 × 6 mm button, long stem (13 mm)</translation>
+        </message>
+        <message>
+            <source>Botão 6 × 6 mm (SMD)</source>
+            <translation>6 × 6 mm button (SMD)</translation>
+        </message>
+        <message>
+            <source>Chave DIP de 1 tecla</source>
+            <translation>1-way DIP switch</translation>
+        </message>
+        <message>
+            <source>Suporte de moeda CR2032 (SMD)</source>
+            <translation>CR2032 coin cell holder (SMD)</translation>
+        </message>
+        <message>
+            <source>Suporte de 1 pilha AAA</source>
+            <translation>Holder for 1 AAA cell</translation>
+        </message>
+        <message>
+            <source>Suporte de 1 bateria 18650</source>
+            <translation>Holder for one 18650 cell</translation>
+        </message>
+        <message>
+            <source>Transformador de placa EI30</source>
+            <translation>EI30 board transformer</translation>
+        </message>
+        <message>
+            <source>TQFP-32 (SMD, pernas a 0,8 mm)</source>
+            <translation>TQFP-32 (SMD, legs 0.8 mm apart)</translation>
+        </message>
+        <message>
+            <source>TQFP-44 (SMD, pernas a 0,8 mm)</source>
+            <translation>TQFP-44 (SMD, legs 0.8 mm apart)</translation>
+        </message>
+        <message>
+            <source>DO-35, vidro pequeno</source>
+            <translation>DO-35, small glass</translation>
+        </message>
+        <message>
+            <source>DO-41, o comum de 1 A</source>
+            <translation>DO-41, the common 1 A one</translation>
+        </message>
+        <message>
+            <source>%1 com soquete</source>
+            <translation>%1 with socket</translation>
+        </message>
+        <message numerus="yes">
+            <source>Barra de %n pino(s) deitada, para a borda</source>
+            <translation>
+                <numerusform>Right-angle %n-pin header, for the edge</numerusform>
+                <numerusform>Right-angle %n-pin header, for the edge</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Borne pequeno, %n via(s) (3,5 mm)</source>
+            <translation>
+                <numerusform>Small terminal block, %n way (3.5 mm)</numerusform>
+                <numerusform>Small terminal block, %n ways (3.5 mm)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1, chip SMD largo</source>
+            <translation>%1, wide SMD chip</translation>
+        </message>
+        <message>
+            <source>Cristal HC-49, alto (furos a 4,88 mm)</source>
+            <translation>HC-49 crystal, tall (4.88 mm holes)</translation>
+        </message>
+        <message>
+            <source>Cristal HC-49/S, baixo (furos a 4,88 mm)</source>
+            <translation>HC-49/S crystal, low (4.88 mm holes)</translation>
+        </message>
+    </context>
+    <context>
         <name>Brand</name>
         <message>
             <source>Simulador de circuitos eletrônicos e embarcados</source>
@@ -73,10 +713,6 @@
         <message>
             <source>erro ao extrair.</source>
             <translation>error while extracting.</translation>
-        </message>
-        <message>
-            <source>este app foi compilado sem o simavr; instale libsimavr-dev e compile de novo (make deps)</source>
-            <translation>this app was built without simavr; install libsimavr-dev and build again (make deps)</translation>
         </message>
         <message>
             <source>outro chip (código %1)</source>
@@ -187,8 +823,8 @@
             <translation>The program is larger than the memory of any chip.</translation>
         </message>
         <message>
-            <source>O simavr não conhece o %1.</source>
-            <translation>simavr does not know the %1.</translation>
+            <source>O simulador de AVR não conhece o %1.</source>
+            <translation>The AVR simulator does not know the %1.</translation>
         </message>
         <message>
             <source>O programa (%1 KB) não cabe nos %2 KB de memória do %3.</source>
@@ -245,6 +881,30 @@
         <message>
             <source>o simulador do %1 ainda não foi compilado neste computador; feche o app, rode &quot;make esp32&quot; de novo na pasta do projeto e abra outra vez</source>
             <translation>the %1 simulator has not been compiled on this computer yet; close the app, run &quot;make esp32&quot; again in the project folder and open it again</translation>
+        </message>
+        <message>
+            <source>este programa foi compilado para outro tipo de chip.</source>
+            <translation>this program was compiled for another kind of chip.</translation>
+        </message>
+        <message>
+            <source>Não consegui usar o .elf: %1</source>
+            <translation>Could not use the .elf: %1</translation>
+        </message>
+        <message>
+            <source>O programa não está no começo da memória: ele foi compilado para trabalhar com um bootloader. Compile de novo sem bootloader (endereço 0x08000000).</source>
+            <translation>The program is not at the start of the memory: it was compiled to work with a bootloader. Compile it again without a bootloader (address 0x08000000).</translation>
+        </message>
+        <message>
+            <source>Este arquivo não é um programa para o %1. Confira se o projeto foi compilado para esse chip.</source>
+            <translation>This file is not a program for the %1. Check that the project was compiled for that chip.</translation>
+        </message>
+        <message>
+            <source>O programa usa mais memória RAM do que os %1 KB do %2. Confira o chip escolhido no projeto.</source>
+            <translation>The program uses more RAM than the %1 KB of the %2. Check the chip chosen in the project.</translation>
+        </message>
+        <message>
+            <source>O simulador de STM32 não conhece o %1.</source>
+            <translation>The STM32 simulator does not know the %1.</translation>
         </message>
     </context>
     <context>
@@ -386,10 +1046,6 @@
             <translation>%1: the SDA and SCL wires are swapped. Exchange the two.</translation>
         </message>
         <message>
-            <source>%1: o simulador do ESP32 instalado é de antes dos displays. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
-            <translation>%1: the installed ESP32 simulator is from before the displays. Close PiscaLab, run &quot;make esp32&quot; in the source folder and open it again.</translation>
-        </message>
-        <message>
             <source>Os nomes %1 e %2 estão no mesmo fio, então todos os pontos com esses nomes ficam ligados. Se não for isso, apague um dos rótulos.</source>
             <translation>The names %1 and %2 are on the same wire, so every point with either name is connected. If that is not what you want, delete one of the labels.</translation>
         </message>
@@ -400,6 +1056,78 @@
         <message>
             <source>%1: o chip ficou sem alimentação (menos de %2) e não rodou. Ligue o pino %4 numa fonte de %3 e o GND no terra.</source>
             <translation>%1: the chip had no supply (less than %2) and did not run. Connect pin %4 to a %3 source and GND to ground.</translation>
+        </message>
+        <message>
+            <source>%1: o simulador do ESP32 instalado é de antes do teclado, e o programa pode não ver as teclas. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1: the installed ESP32 simulator is from before the keypad, and the program may miss the keys. Close PiscaLab, run &quot;make esp32&quot; in the source folder and open it again.</translation>
+        </message>
+        <message>
+            <source>%1: o simulador do ESP32 instalado é antigo demais para este display. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1: the installed ESP32 simulator is too old for this display. Close PiscaLab, run &quot;make esp32&quot; in the source folder and open it again.</translation>
+        </message>
+        <message>
+            <source>%1: chegam %2 nos pinos de sinal, e este display é feito para 3,3 V. Na bancada isso pode estragá-lo. Alimente o chip com 3,3 V, ou ponha em cada fio um resistor de 1 kΩ, com outro de 2 kΩ do display até o GND.</source>
+            <translation>%1: %2 reaches the signal pins, and this display is made for 3.3 V. On the bench this can damage it. Power the chip with 3.3 V, or put a 1 kΩ resistor in each wire, with another of 2 kΩ from the display to GND.</translation>
+        </message>
+        <message>
+            <source>%1: o programa grava dados na flash, e o simulador do ESP32 instalado é antigo demais para ler de volta. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1: the program writes data to the flash, and the installed ESP32 simulator is too old to read it back. Close PiscaLab, run &quot;make esp32&quot; in the source folder and open it again.</translation>
+        </message>
+        <message>
+            <source>%1: o programa chama o endereço %2, mas este módulo está no %3. Mude o endereço no programa ou nas propriedades do módulo.</source>
+            <translation>%1: the program calls address %2, but this module is at %3. Change the address in the program or in the properties of the module.</translation>
+        </message>
+        <message>
+            <source>%1: está sem alimentação, ou com tensão baixa demais, e não responde. Ligue o VCC dele em %2 e o GND no terra.</source>
+            <translation>%1: it has no supply, or too low a voltage, and does not answer. Connect its VCC to %2 and its GND to ground.</translation>
+        </message>
+        <message>
+            <source>%1: o cristal é de %2, e os fuses pedem um de %3 a %4. Com esse o oscilador não liga e o chip não roda. Troque o cristal ou a Fonte do clock.</source>
+            <translation>%1: the crystal is %2, and the fuses ask for one from %3 to %4. With this one the oscillator does not start and the chip does not run. Change the crystal or the Clock source.</translation>
+        </message>
+        <message>
+            <source>%1: o cristal é de %2, e os fuses estão para um de %3 a %4. Aqui o chip roda, mas o de verdade pode não ligar. Ajuste a Fonte do clock nas propriedades.</source>
+            <translation>%1: the crystal is %2, and the fuses are set for one from %3 to %4. Here the chip runs, but the real one may not start. Adjust the Clock source in the properties.</translation>
+        </message>
+        <message>
+            <source>%1: o cristal %2 pede um capacitor de cada perna até o GND, de 12 a 22 pF (o comum é 22 pF). Aqui o chip roda sem eles, mas o de verdade pode não ligar.</source>
+            <translation>%1: the crystal %2 needs a capacitor from each leg to GND, 12 to 22 pF (22 pF is the usual one). Here the chip runs without them, but the real one may not start.</translation>
+        </message>
+        <message>
+            <source>%1: não consigo saber a frequência do sinal que chega em XTAL1. O chip roda em %2, o valor do campo Clock.</source>
+            <translation>%1: the frequency of the signal at XTAL1 cannot be known. The chip runs at %2, the value of the Clock field.</translation>
+        </message>
+        <message>
+            <source>%1: o fuse baixo %2 escolhe um clock que este chip não tem ou que o PiscaLab não simula, então ele não roda. Escolha a Fonte do clock nas propriedades.</source>
+            <translation>%1: the low fuse %2 chooses a clock that this chip does not have or that PiscaLab does not simulate, so it does not run. Choose the Clock source in the properties.</translation>
+        </message>
+        <message>
+            <source>%1: o clock é de %2, e o datasheet só garante este chip até %3. Aqui ele roda; o de verdade pode falhar.</source>
+            <translation>%1: the clock is %2, and the datasheet only guarantees this chip up to %3. Here it runs; the real one may fail.</translation>
+        </message>
+        <message>
+            <source>%1: o cristal não está ligado nos dois pinos, então o chip não roda. Ligue uma perna em XTAL1 e a outra em XTAL2, ou apague o cristal: sem ele, o chip usa o campo Clock.</source>
+            <translation>%1: the crystal is not wired to both pins, so the chip does not run. Wire one leg to XTAL1 and the other to XTAL2, or delete the crystal: without it, the chip uses the Clock field.</translation>
+        </message>
+        <message>
+            <source>%1: nenhum programa falou com este módulo. Confira se SDA e SCL vão nos pinos de I²C do chip (no ATmega328P, PC4 e PC5; no ESP32, normalmente GPIO21 e GPIO22) e se o programa o inicia.</source>
+            <translation>%1: no program talked to this module. Check that SDA and SCL go to the I²C pins of the chip (PC4 and PC5 on the ATmega328P; usually GPIO21 and GPIO22 on the ESP32) and that the program starts it.</translation>
+        </message>
+        <message>
+            <source>%1: o simulador do ESP32 instalado é de antes das comunicações por fio (serial, I²C e SPI com resposta). Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1: the installed ESP32 simulator is from before communication over the wires (serial, and I²C and SPI with answers). Close PiscaLab, run &quot;make esp32&quot; in the source folder and open it again.</translation>
+        </message>
+        <message>
+            <source>%1: nenhum programa iniciou este cartão. Confira se o CS vai no pino que o programa usa (no Arduino, SD.begin(10) é o PB2; no ESP32, SD.begin(5) é o GPIO5) e se o programa inicia o cartão.</source>
+            <translation>%1: no program started this card. Check that CS goes to the pin the program uses (on Arduino, SD.begin(10) is PB2; on the ESP32, SD.begin(5) is GPIO5) and that the program starts the card.</translation>
+        </message>
+        <message>
+            <source>%1: os fios não estão nos pinos de SPI do chip. Ligue MOSI com MOSI, MISO com MISO e SCK com SCK (no ATmega328P, PB3, PB4 e PB5; no ESP32, normalmente GPIO23, GPIO19 e GPIO18).</source>
+            <translation>%1: the wires are not on the SPI pins of the chip. Wire MOSI to MOSI, MISO to MISO and SCK to SCK (PB3, PB4 and PB5 on the ATmega328P; usually GPIO23, GPIO19 and GPIO18 on the ESP32).</translation>
+        </message>
+        <message>
+            <source>%1: por enquanto o cartão SD só responde ao ESP32 e aos AVR que têm SPI, como o ATmega328P.</source>
+            <translation>%1: for now the SD card only answers the ESP32 and the AVRs that have SPI, such as the ATmega328P.</translation>
         </message>
     </context>
     <context>
@@ -580,6 +1308,213 @@
             <source>8 fios de dados (D0 a D7), e o programa também lê o LCD pelo RW</source>
             <translation>8 data wires (D0 to D7), and the program also reads the LCD through RW</translation>
         </message>
+        <message>
+            <source>STM32 Blue Pill piscando</source>
+            <translation>STM32 Blue Pill blinking</translation>
+        </message>
+        <message>
+            <source>O STM32F103 pisca o LED da própria placa</source>
+            <translation>The STM32F103 blinks the LED on its own board</translation>
+        </message>
+        <message>
+            <source>STM32 com potenciômetro</source>
+            <translation>STM32 with a potentiometer</translation>
+        </message>
+        <message>
+            <source>O ADC lê o potenciômetro e o PWM muda o brilho do LED</source>
+            <translation>The ADC reads the potentiometer and the PWM changes the brightness of the LED</translation>
+        </message>
+        <message>
+            <source>STM32 com display OLED</source>
+            <translation>STM32 with an OLED display</translation>
+        </message>
+        <message>
+            <source>Uma bola quicando, por I²C nos pinos PB6 e PB7</source>
+            <translation>A bouncing ball, over I²C on pins PB6 and PB7</translation>
+        </message>
+        <message>
+            <source>Monitor serial com o ATmega328P</source>
+            <translation>Serial monitor with the ATmega328P</translation>
+        </message>
+        <message>
+            <source>O programa manda o potenciômetro, e você digita o limite do LED</source>
+            <translation>The program sends the potentiometer, and you type the limit of the LED</translation>
+        </message>
+        <message>
+            <source>Monitor serial com o ESP32</source>
+            <translation>Serial monitor with the ESP32</translation>
+        </message>
+        <message>
+            <source>Veja o potenciômetro no gráfico e digite o limite do LED</source>
+            <translation>See the potentiometer on the graph and type the limit of the LED</translation>
+        </message>
+        <message>
+            <source>Placa de alimentação</source>
+            <translation>Power supply board</translation>
+        </message>
+        <message>
+            <source>Jack P4, regulador de 5 V e conectores, pronta para virar placa</source>
+            <translation>DC jack, 5 V regulator and connectors, ready to become a board</translation>
+        </message>
+        <message>
+            <source>Sensor de distância HC-SR04</source>
+            <translation>HC-SR04 distance sensor</translation>
+        </message>
+        <message>
+            <source>Arraste a distância: o LED acende a menos de 10 cm</source>
+            <translation>Drag the distance: the LED lights up below 10 cm</translation>
+        </message>
+        <message>
+            <source>Termômetro com DHT11 e LCD</source>
+            <translation>Thermometer with DHT11 and LCD</translation>
+        </message>
+        <message>
+            <source>Arraste a temperatura e a umidade e veja no display</source>
+            <translation>Drag the temperature and humidity and see them on the display</translation>
+        </message>
+        <message>
+            <source>Teclado 4x4 com senha</source>
+            <translation>4x4 keypad with a password</translation>
+        </message>
+        <message>
+            <source>Segure as teclas 1, 2, 3, 4 e # para acender o LED</source>
+            <translation>Hold the keys 1, 2, 3, 4 and # to light the LED</translation>
+        </message>
+        <message>
+            <source>ESP32 com HC-SR04 e DHT11</source>
+            <translation>ESP32 with HC-SR04 and DHT11</translation>
+        </message>
+        <message>
+            <source>Os dois sensores juntos, no Monitor serial (Ctrl+6)</source>
+            <translation>Both sensors together, on the Serial monitor (Ctrl+6)</translation>
+        </message>
+        <message>
+            <source>Letreiro com matriz de LED</source>
+            <translation>Moving sign with an LED matrix</translation>
+        </message>
+        <message>
+            <source>Quatro MAX7219 em SPI: um texto que corre</source>
+            <translation>Four MAX7219 over SPI: a scrolling text</translation>
+        </message>
+        <message>
+            <source>Tela colorida com o ATmega328P</source>
+            <translation>Colour screen with the ATmega328P</translation>
+        </message>
+        <message>
+            <source>Uma bola quicando no TFT de 128x160, em SPI e 3,3 V</source>
+            <translation>A bouncing ball on the 128x160 TFT, over SPI at 3.3 V</translation>
+        </message>
+        <message>
+            <source>ESP32 com tela colorida</source>
+            <translation>ESP32 with a colour screen</translation>
+        </message>
+        <message>
+            <source>O potenciômetro move a barra e o número no TFT de 240x320</source>
+            <translation>The potentiometer moves the bar and the number on the 240x320 TFT</translation>
+        </message>
+        <message>
+            <source>LED que lembra (EEPROM)</source>
+            <translation>LED that remembers (EEPROM)</translation>
+        </message>
+        <message>
+            <source>Pare e rode de novo: o LED volta como estava</source>
+            <translation>Stop and run again: the LED comes back as it was</translation>
+        </message>
+        <message>
+            <source>ESP32 que conta as vezes que ligou</source>
+            <translation>ESP32 that counts how many times it was turned on</translation>
+        </message>
+        <message>
+            <source>Rode mais de uma vez: o LED dá uma piscada a mais em cada</source>
+            <translation>Run it more than once: the LED blinks one more time in each</translation>
+        </message>
+        <message>
+            <source>Dois ATmega328P conversando</source>
+            <translation>Two ATmega328P talking</translation>
+        </message>
+        <message>
+            <source>O potenciômetro de um muda o brilho do LED do outro, por TX e RX</source>
+            <translation>The potentiometer of one sets the brightness of the LED of the other, over TX and RX</translation>
+        </message>
+        <message>
+            <source>Dois ATmega328P no mesmo I²C</source>
+            <translation>Two ATmega328P on one I²C bus</translation>
+        </message>
+        <message>
+            <source>Um chama o outro: manda o potenciômetro e lê o botão</source>
+            <translation>One calls the other: sends the potentiometer and reads the button</translation>
+        </message>
+        <message>
+            <source>Relógio e estação do tempo</source>
+            <translation>Clock and weather station</translation>
+        </message>
+        <message>
+            <source>DS3231, BMP280 e LCD nos mesmos dois fios de I²C</source>
+            <translation>DS3231, BMP280 and LCD on the same two I²C wires</translation>
+        </message>
+        <message>
+            <source>Nível de bolha com MPU6050</source>
+            <translation>Bubble level with the MPU6050</translation>
+        </message>
+        <message>
+            <source>Arraste a inclinação e a bolha anda no OLED</source>
+            <translation>Drag the tilt and the bubble moves on the OLED</translation>
+        </message>
+        <message>
+            <source>Dois ATmega328P no SPI</source>
+            <translation>Two ATmega328P on SPI</translation>
+        </message>
+        <message>
+            <source>Potenciômetro e botão, um byte vai enquanto outro vem</source>
+            <translation>Potentiometer and button, one byte goes while another comes</translation>
+        </message>
+        <message>
+            <source>Registrador no cartão SD</source>
+            <translation>Data logger on an SD card</translation>
+        </message>
+        <message>
+            <source>Grava a tensão num arquivo que você abre depois</source>
+            <translation>Writes the voltage to a file that you open later</translation>
+        </message>
+        <message>
+            <source>ATmega328P com cristal</source>
+            <translation>ATmega328P with a crystal</translation>
+        </message>
+        <message>
+            <source>Cristal de 16 MHz, e um botão que divide o clock pelo programa</source>
+            <translation>16 MHz crystal, and a button that makes the program divide the clock</translation>
+        </message>
+        <message>
+            <source>Dois ESP32 conversando</source>
+            <translation>Two ESP32 boards talking</translation>
+        </message>
+        <message>
+            <source>O botão de uma placa acende o LED da outra, por TX e RX</source>
+            <translation>The button of one board lights the LED of the other, over TX and RX</translation>
+        </message>
+        <message>
+            <source>ESP32 com BMP280 e cartão SD</source>
+            <translation>ESP32 with BMP280 and SD card</translation>
+        </message>
+        <message>
+            <source>Grava a temperatura num arquivo do cartão, uma linha por segundo</source>
+            <translation>Writes the temperature to a file on the card, one line per second</translation>
+        </message>
+    </context>
+    <context>
+        <name>FootprintPicker</name>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1 (mine)</translation>
+        </message>
+        <message>
+            <source>Outro encapsulamento</source>
+            <translation>Board (can wait)</translation>
+        </message>
+        <message>
+            <source>Escolha o encapsulamento. Depois confira na tabela em que furo entra cada pino.</source>
+            <translation>Another footprint</translation>
+        </message>
     </context>
     <context>
         <name>Library</name>
@@ -624,8 +1559,8 @@
             <translation>Microcontrollers</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-40 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
-            <translation>Microchip 8-bit AVR microcontroller, simulated by simavr. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-40 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB0.</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-40 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
+            <translation>Microchip 8-bit AVR microcontroller, simulated by the app itself. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-40 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB0.</translation>
         </message>
         <message>
             <source>reset (ativo em 0)</source>
@@ -642,10 +1577,6 @@
         <message>
             <source>cristal</source>
             <translation>crystal</translation>
-        </message>
-        <message>
-            <source>cristal (o clock vem do parâmetro Clock)</source>
-            <translation>crystal (the clock comes from the Clock parameter)</translation>
         </message>
         <message>
             <source>RXD0 (serial)</source>
@@ -672,8 +1603,8 @@
             <translation>ATmega168P</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB5.</source>
-            <translation>Microchip 8-bit AVR microcontroller, simulated by simavr. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-28 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB5.</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB5.</source>
+            <translation>Microchip 8-bit AVR microcontroller, simulated by the app itself. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-28 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB5.</translation>
         </message>
         <message>
             <source>PC6 · reset (ativo em 0)</source>
@@ -688,10 +1619,6 @@
             <translation>TXD (serial)</translation>
         </message>
         <message>
-            <source>PB6 · cristal (o clock vem do parâmetro Clock)</source>
-            <translation>PB6 · crystal (the clock comes from the Clock parameter)</translation>
-        </message>
-        <message>
             <source>PB7 · cristal</source>
             <translation>PB7 · crystal</translation>
         </message>
@@ -700,8 +1627,8 @@
             <translation>ATmega2560</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o TQFP-100 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB7.</source>
-            <translation>Microchip 8-bit AVR microcontroller, simulated by simavr. Choose the program (.hex or .elf) in the Properties panel. Drawn like the TQFP-100 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB7.</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o TQFP-100 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB7.</source>
+            <translation>Microchip 8-bit AVR microcontroller, simulated by the app itself. Choose the program (.hex or .elf) in the Properties panel. Drawn like the TQFP-100 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB7.</translation>
         </message>
         <message>
             <source>ATmega32</source>
@@ -712,8 +1639,8 @@
             <translation>ATmega328P</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet; XTAL1/XTAL2 ficam no desenho, mas o clock é um parâmetro.</source>
-            <translation>8-bit AVR microcontroller simulated by simavr. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-28 seen from above, with the datasheet pinout; XTAL1/XTAL2 are in the drawing, but the clock is a parameter.</translation>
+            <source>Microcontrolador AVR de 8 bits simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet; XTAL1/XTAL2 ficam no desenho, mas o clock é um parâmetro.</source>
+            <translation>8-bit AVR microcontroller simulated by the app itself. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-28 seen from above, with the datasheet pinout; XTAL1/XTAL2 are in the drawing, but the clock is a parameter.</translation>
         </message>
         <message>
             <source>ATmega644P</source>
@@ -732,8 +1659,8 @@
             <translation>ATtiny2313</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-20 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
-            <translation>Microchip 8-bit AVR microcontroller, simulated by simavr. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-20 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB0.</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-20 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
+            <translation>Microchip 8-bit AVR microcontroller, simulated by the app itself. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-20 seen from above, with the datasheet pinout. Example: exemplos/pisca-led.hex blinks PB0.</translation>
         </message>
         <message>
             <source>PA2 · reset (ativo em 0)</source>
@@ -744,8 +1671,8 @@
             <translation>ATtiny84</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-14 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB2.</source>
-            <translation>Microchip 8-bit AVR microcontroller, simulated by simavr. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-14 seen from above, with the datasheet pinout. It has no UART (serial). Example: exemplos/pisca-led.hex blinks PB2.</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-14 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB2.</source>
+            <translation>Microchip 8-bit AVR microcontroller, simulated by the app itself. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-14 seen from above, with the datasheet pinout. It has no UART (serial). Example: exemplos/pisca-led.hex blinks PB2.</translation>
         </message>
         <message>
             <source>PB3 · reset (ativo em 0)</source>
@@ -756,8 +1683,8 @@
             <translation>ATtiny85</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-8 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
-            <translation>Microchip 8-bit AVR microcontroller, simulated by simavr. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-8 seen from above, with the datasheet pinout. It has no UART (serial). Example: exemplos/pisca-led.hex blinks PB0.</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-8 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
+            <translation>Microchip 8-bit AVR microcontroller, simulated by the app itself. Choose the program (.hex or .elf) in the Properties panel. Drawn like the PDIP-8 seen from above, with the datasheet pinout. It has no UART (serial). Example: exemplos/pisca-led.hex blinks PB0.</translation>
         </message>
         <message>
             <source>PB5 · reset (ativo em 0) · ADC0</source>
@@ -1548,18 +2475,6 @@
             <translation>The segments are wired together and each digit has its own common pin. The program lights one digit at a time, very quickly.</translation>
         </message>
         <message>
-            <source>Módulo ESP32-C3 da Espressif: um núcleo RISC-V de 160 MHz, pequeno e barato, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO8.</source>
-            <translation>Espressif ESP32-C3 module: one 160 MHz RISC-V core, small and cheap, 3.3 V supply, drawn as seen from above. Working: pins, PWM, I2C displays, analog reading (GPIO0 to GPIO4), interrupts, timers, serial and USB serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks GPIO8.</translation>
-        </message>
-        <message>
-            <source>Módulo ESP32-S3 da Espressif: dois núcleos de 240 MHz e muitos pinos, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial e USB serial. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
-            <translation>Espressif ESP32-S3 module: two 240 MHz cores and many pins, 3.3 V supply, drawn as seen from above. Working: pins, PWM, I2C displays, analog reading, interrupts, timers, serial and USB serial. Not working yet: Wi-Fi and Bluetooth (the program stops when it turns the radio on, and the app warns you), touch, PSRAM and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks GPIO2.</translation>
-        </message>
-        <message>
-            <source>Módulo ESP32 clássico da Espressif: dois núcleos de 240 MHz, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
-            <translation>Classic Espressif ESP32 module: two 240 MHz cores, 3.3 V supply, drawn as seen from above. Working: pins, PWM, I2C displays, analog reading, interrupts, timers and serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth, touch and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks GPIO2.</translation>
-        </message>
-        <message>
             <source>LCD de texto 16x2</source>
             <translation>16x2 text LCD</translation>
         </message>
@@ -1598,26 +2513,6 @@
         <message>
             <source>Tela de desenho com 128 x 64 pontos, de 3,3 V a 5 V, com SDA e SCL. Entende os comandos do controlador SSD1306, endereço 0x3C ou 0x3D.</source>
             <translation>Drawing screen with 128 x 64 dots, 3.3 V to 5 V, with SDA and SCL. Understands the commands of the SSD1306 controller, address 0x3C or 0x3D.</translation>
-        </message>
-        <message>
-            <source>Placa de desenvolvimento comum com o ESP32 clássico: duas fileiras de 19 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO2 (muitas placas têm; confira a sua). O número escrito no pino é o número usado no programa. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-pwm.bin controla o brilho do LED com um potenciômetro no pino 34, e exemplos/oled-i2c.bin mostra os segundos num display OLED (SDA no 21, SCL no 22).</source>
-            <translation>Common development board with the classic ESP32: two rows of 19 pins, a 3.3 V regulator fed by the 5V pin and an LED on GPIO2 (many boards have it; check yours). The number written on the pin is the one used in the program. Working: pins, PWM, I2C displays, analog reading, interrupts, timers and serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth, touch and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pot-pwm.bin sets the brightness of the LED with a potentiometer on pin 34, and exemplos/oled-i2c.bin shows the seconds on an OLED display (SDA on 21, SCL on 22).</translation>
-        </message>
-        <message>
-            <source>Placa muito comum com o ESP32 clássico, com duas fileiras de 15 pinos: regulador de 3,3 V alimentado pelo pino VIN (5 V) e LED no GPIO2. No programa use só o número: o pino D4 é o 4. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Os exemplos do ESP32-WROOM-32 servem nela.</source>
-            <translation>Very common board with the classic ESP32 and two rows of 15 pins: a 3.3 V regulator fed by the VIN pin (5 V) and an LED on GPIO2. In the program use only the number: pin D4 is 4. Working: pins, PWM, I2C displays, analog reading, interrupts, timers and serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth, touch and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). The examples of the ESP32-WROOM-32 work on it.</translation>
-        </message>
-        <message>
-            <source>Placa de desenvolvimento com o ESP32-C3, na pinagem da DevKitM-1: duas fileiras de 15 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO8. Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial, USB serial e LED RGB. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/botao-rgb.bin troca a cor do LED com um botão no IO4.</source>
-            <translation>Development board with the ESP32-C3 and the pinout of the DevKitM-1: two rows of 15 pins, a 3.3 V regulator fed by the 5V pin and an RGB LED on GPIO8. Working: pins, PWM, I2C displays, analog reading (GPIO0 to GPIO4), interrupts, timers, serial, USB serial and RGB LED. Wi-Fi turns on but finds no network. Not working yet: Bluetooth and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/botao-rgb.bin changes the colour of the LED with a button on IO4.</translation>
-        </message>
-        <message>
-            <source>Placa bem pequena com o ESP32-C3 (vendida como Super Mini): duas fileiras de 8 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO8 que acende em 0 (LOW). Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o LED da placa.</source>
-            <translation>Very small board with the ESP32-C3 (sold as Super Mini): two rows of 8 pins, a 3.3 V regulator fed by the 5V pin and an LED on GPIO8 that lights at 0 (LOW). Working: pins, PWM, I2C displays, analog reading (GPIO0 to GPIO4), interrupts, timers, serial and USB serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks the LED on the board.</translation>
-        </message>
-        <message>
-            <source>Placa de desenvolvimento com o ESP32-S3, na pinagem da DevKitC-1: duas fileiras de 22 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO48 (na versão 1.1 da placa ele fica no GPIO38). Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial, USB serial e LED RGB. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-rgb.bin muda a cor do LED com um potenciômetro no pino 4.</source>
-            <translation>Development board with the ESP32-S3 and the pinout of the DevKitC-1: two rows of 22 pins, a 3.3 V regulator fed by the 5V pin and an RGB LED on GPIO48 (on version 1.1 of the board it is on GPIO38). Working: pins, PWM, I2C displays, analog reading, interrupts, timers, serial, USB serial and RGB LED. Not working yet: Wi-Fi and Bluetooth (the program stops when it turns the radio on, and the app warns you), touch, PSRAM and SPI parts. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pot-rgb.bin changes the colour of the LED with a potentiometer on pin 4.</translation>
         </message>
         <message>
             <source>Buffer tri-state</source>
@@ -2119,6 +3014,302 @@
             <source>Gerador de sinal de dois pinos: seno, cosseno, quadrada, PWM, triangular, dente de serra, pulso, degrau, exponencial, AM, FM e ruído.</source>
             <translation>Signal generator with two pins: sine, cosine, square, PWM, triangle, sawtooth, pulse, step, exponential, AM, FM and noise.</translation>
         </message>
+        <message>
+            <source>Placa Blue Pill (STM32F103C8)</source>
+            <translation>Blue Pill board (STM32F103C8)</translation>
+        </message>
+        <message>
+            <source>Placa pequena e barata com o STM32F103C8: duas fileiras de 20 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no PC13 que acende em 0 (LOW). Simulada pelo próprio app. Aceita o programa do STM32CubeIDE ou da IDE do Arduino (.bin, .hex ou .elf). Não funcionam: USB e CAN. Exemplo: exemplos/pisca-led.bin pisca o LED da placa. Guia: docs/stm32.md.</source>
+            <translation>Small, cheap board with the STM32F103C8: two rows of 20 pins, a 3.3 V regulator fed by the 5V pin and an LED on PC13 that lights at 0 (LOW). Simulated by the app itself. Takes the program from STM32CubeIDE or from the Arduino IDE (.bin, .hex or .elf). Not working: USB and CAN. Example: exemplos/pisca-led.bin blinks the LED on the board. Guide: docs/stm32.md.</translation>
+        </message>
+        <message>
+            <source>placa Blue Pill</source>
+            <translation>Blue Pill board</translation>
+        </message>
+        <message>
+            <source>terra do ADC</source>
+            <translation>ground of the ADC</translation>
+        </message>
+        <message>
+            <source>reset</source>
+            <translation>reset</translation>
+        </message>
+        <message>
+            <source>bateria do relógio (RTC): não simulada</source>
+            <translation>battery of the clock (RTC): not simulated</translation>
+        </message>
+        <message>
+            <source>Microcontrolador ARM Cortex-M3 de 32 bits (72 MHz, 64 KB de flash e 20 KB de RAM), simulado pelo próprio app. Escolha o programa (.bin, .hex ou .elf) no painel Propriedades. Desenhado como o LQFP-48 visto de cima. Alimente com 3,3 V. Funcionam: pinos, interrupções, timers e PWM, ADC, serial, I2C com os displays, SPI, DMA, flash, relógio e watchdog. Não funcionam: USB e CAN. Guia: docs/stm32.md.</source>
+            <translation>32-bit ARM Cortex-M3 microcontroller (72 MHz, 64 KB of flash and 20 KB of RAM), simulated by the app itself. Choose the program (.bin, .hex or .elf) in the Properties panel. Drawn as the LQFP-48 seen from above. Supply it with 3.3 V. Working: pins, interrupts, timers and PWM, ADC, serial, I2C with the displays, SPI, DMA, flash, clock and watchdog. Not working: USB and CAN. Guide: docs/stm32.md.</translation>
+        </message>
+        <message>
+            <source>cristal de 8 MHz (já simulado)</source>
+            <translation>8 MHz crystal (already simulated)</translation>
+        </message>
+        <message>
+            <source>alimentação e referência do ADC</source>
+            <translation>supply and reference of the ADC</translation>
+        </message>
+        <message>
+            <source>simulado em 0: roda o programa da flash</source>
+            <translation>simulated at 0: runs the program in the flash</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea</source>
+            <translation>Pin socket</translation>
+        </message>
+        <message>
+            <source>Conectores</source>
+            <translation>Connectors</translation>
+        </message>
+        <message>
+            <source>Barra onde os pinos encaixam (2,54 mm), de 1 a 40 pinos. Para pôr e tirar um módulo ou uma placa.</source>
+            <translation>Strip that pins plug into (2.54 mm), 1 to 40 pins. To put in and take out a module or a board.</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea dupla</source>
+            <translation>Double pin socket</translation>
+        </message>
+        <message>
+            <source>Duas fileiras de encaixes (2,54 mm), de 2 a 20 em cada. Os ímpares ficam de um lado e os pares do outro.</source>
+            <translation>Two rows of sockets (2.54 mm), 2 to 20 in each. Odd numbers are on one side and even ones on the other.</translation>
+        </message>
+        <message>
+            <source>Barra de pinos macho</source>
+            <translation>Pin header</translation>
+        </message>
+        <message>
+            <source>Barra de pinos comum (2,54 mm), de 1 a 40 pinos. Para jumpers, módulos e sensores.</source>
+            <translation>Ordinary pin header (2.54 mm), 1 to 40 pins. For jumper wires, modules and sensors.</translation>
+        </message>
+        <message>
+            <source>Barra de pinos macho dupla</source>
+            <translation>Double pin header</translation>
+        </message>
+        <message>
+            <source>Duas fileiras de pinos (2,54 mm), de 2 a 20 em cada. Os ímpares ficam de um lado e os pares do outro.</source>
+            <translation>Two rows of pins (2.54 mm), 2 to 20 in each. Odd numbers are on one side and even ones on the other.</translation>
+        </message>
+        <message>
+            <source>Borne de parafuso</source>
+            <translation>Screw terminal</translation>
+        </message>
+        <message>
+            <source>Prende fios com parafuso (5,08 mm), de 2 a 12 vias. Para alimentação, motores e lâmpadas.</source>
+            <translation>Holds wires with screws (5.08 mm), 2 to 12 ways. For power, motors and lamps.</translation>
+        </message>
+        <message>
+            <source>Conector de gravação ICSP</source>
+            <translation>ICSP programming header</translation>
+        </message>
+        <message>
+            <source>Os 6 pinos para gravar um AVR na placa pronta: MISO, VCC, SCK, MOSI, RST e GND.</source>
+            <translation>The 6 pins to program an AVR on the finished board: MISO, VCC, SCK, MOSI, RST and GND.</translation>
+        </message>
+        <message>
+            <source>Conector JST</source>
+            <translation>JST connector</translation>
+        </message>
+        <message>
+            <source>Encaixe que só entra de um lado, de 2 a 12 vias. Na placa escolha XH (2,5 mm) ou PH (2 mm, o das baterias pequenas).</source>
+            <translation>A plug that only goes in one way, 2 to 12 ways. On the board, choose XH (2.5 mm) or PH (2 mm, the one of small batteries).</translation>
+        </message>
+        <message>
+            <source>Jack P2 (áudio)</source>
+            <translation>3.5 mm jack (audio)</translation>
+        </message>
+        <message>
+            <source>Jack estéreo de 3,5 mm: T é a ponta (esquerdo), R é o anel (direito) e S é a manga (terra).</source>
+            <translation>3.5 mm stereo jack: T is the tip (left), R is the ring (right) and S is the sleeve (ground).</translation>
+        </message>
+        <message>
+            <source>Jack P4 (energia)</source>
+            <translation>DC jack (power)</translation>
+        </message>
+        <message>
+            <source>Entrada para fonte de tomada, com o positivo no meio. Alimenta a simulação com a tensão escolhida. O SW encosta no − quando não há plugue.</source>
+            <translation>Input for a wall adapter, positive in the middle. Supplies the simulation with the chosen voltage. SW touches − when no plug is in.</translation>
+        </message>
+        <message>
+            <source>USB-C (só energia)</source>
+            <translation>USB-C (power only)</translation>
+        </message>
+        <message>
+            <source>Entrada de 5 V. Um carregador com cabo USB-C dos dois lados só liga a placa de verdade com um resistor de 5,1 kΩ do CC1 ao GND e outro do CC2 ao GND.</source>
+            <translation>5 V input. A charger with a cable that is USB-C on both ends only powers the real board with a 5.1 kΩ resistor from CC1 to GND and another from CC2 to GND.</translation>
+        </message>
+        <message>
+            <source>Sensor de temperatura e umidade DHT11</source>
+            <translation>DHT11 temperature and humidity sensor</translation>
+        </message>
+        <message>
+            <source>Sensores</source>
+            <translation>Sensors</translation>
+        </message>
+        <message>
+            <source>Mede de 0 a 50 °C e de 20 a 90 % de umidade, com um fio de dados (o resistor de pull-up já vem no módulo). Arraste os valores no desenho.</source>
+            <translation>Measures 0 to 50 °C and 20 to 90 % humidity, over one data wire (the pull-up resistor is already on the module). Drag the values in the drawing.</translation>
+        </message>
+        <message>
+            <source>Sensor de distância HC-SR04</source>
+            <translation>HC-SR04 distance sensor</translation>
+        </message>
+        <message>
+            <source>Sensor ultrassônico de 2 a 400 cm, com TRIG e ECHO, em 5 V. Arraste a distância no desenho durante a simulação.</source>
+            <translation>Ultrasonic sensor from 2 to 400 cm, with TRIG and ECHO, on 5 V. Drag the distance in the drawing during the simulation.</translation>
+        </message>
+        <message>
+            <source>Teclado 4x4</source>
+            <translation>4x4 keypad</translation>
+        </message>
+        <message>
+            <source>Teclado de membrana com 16 teclas entre 4 linhas (R1 a R4) e 4 colunas (C1 a C4). Durante a simulação, segure uma tecla com o mouse.</source>
+            <translation>Membrane keypad with 16 keys between 4 rows (R1 to R4) and 4 columns (C1 to C4). During the simulation, hold a key with the mouse.</translation>
+        </message>
+        <message>
+            <source>Display colorido IPS 240x240 (ST7789)</source>
+            <translation>240x240 IPS colour display (ST7789)</translation>
+        </message>
+        <message>
+            <source>Tela colorida quadrada de 1,3 polegada com SPI, sem o pino CS. O programa tem de usar o modo 3 do SPI. Sinais de 3,3 V.</source>
+            <translation>Square 1.3 inch colour screen with SPI, without the CS pin. The program has to use SPI mode 3. 3.3 V signals.</translation>
+        </message>
+        <message>
+            <source>Display OLED 128x64 SPI</source>
+            <translation>128x64 SPI OLED display</translation>
+        </message>
+        <message>
+            <source>A mesma tela do OLED I²C, na versão de 7 pinos: D0 é o clock e D1 são os dados. Mais rápida para desenhar.</source>
+            <translation>The same screen as the I²C OLED, in the 7-pin version: D0 is the clock and D1 is the data. Faster to draw on.</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 128x160 (ST7735)</source>
+            <translation>128x160 TFT colour display (ST7735)</translation>
+        </message>
+        <message>
+            <source>Tela colorida de 1,8 polegada com SPI. Os sinais são de 3,3 V, e o pino LED liga a luz de fundo.</source>
+            <translation>1.8 inch colour screen with SPI. The signals are 3.3 V, and the LED pin turns on the backlight.</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 240x320 (ILI9341)</source>
+            <translation>240x320 TFT colour display (ILI9341)</translation>
+        </message>
+        <message>
+            <source>Tela colorida de 2,4 a 3,2 polegadas com SPI. Os sinais são de 3,3 V, e o pino LED liga a luz de fundo.</source>
+            <translation>2.4 to 3.2 inch colour screen with SPI. The signals are 3.3 V, and the LED pin turns on the backlight.</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 32x8 (4 × MAX7219)</source>
+            <translation>32x8 LED matrix (4 × MAX7219)</translation>
+        </message>
+        <message>
+            <source>Quatro matrizes 8x8 em fila, cada uma com um MAX7219, em 5 V. Boa para texto que corre. Liga com DIN, CS e CLK (SPI).</source>
+            <translation>Four 8x8 matrices in a row, each with a MAX7219, on 5 V. Good for scrolling text. Connects with DIN, CS and CLK (SPI).</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 8x8 (MAX7219)</source>
+            <translation>8x8 LED matrix (MAX7219)</translation>
+        </message>
+        <message>
+            <source>Módulo com 64 LEDs e o driver MAX7219, em 5 V. O programa manda o desenho por DIN, CS e CLK (SPI).</source>
+            <translation>Module with 64 LEDs and the MAX7219 driver, on 5 V. The program sends the picture over DIN, CS and CLK (SPI).</translation>
+        </message>
+        <message>
+            <source>Sensor de luz BH1750</source>
+            <translation>BH1750 light sensor</translation>
+        </message>
+        <message>
+            <source>Mede a luz em lux, por I²C (endereço 0x23 ou 0x5C). Os resistores de pull-up já vêm no módulo. Arraste a luz no desenho.</source>
+            <translation>Measures light in lux, over I²C (address 0x23 or 0x5C). The pull-up resistors come on the module. Drag the light on the drawing.</translation>
+        </message>
+        <message>
+            <source>Sensor de pressão e temperatura BMP280</source>
+            <translation>BMP280 pressure and temperature sensor</translation>
+        </message>
+        <message>
+            <source>Mede de 300 a 1100 hPa e de -40 a 85 °C, por I²C (endereço 0x76 ou 0x77). Os resistores de pull-up já vêm no módulo. Arraste os valores no desenho.</source>
+            <translation>Measures 300 to 1100 hPa and -40 to 85 °C, over I²C (address 0x76 or 0x77). The pull-up resistors come on the module. Drag the values on the drawing.</translation>
+        </message>
+        <message>
+            <source>Relógio com bateria DS3231</source>
+            <translation>DS3231 clock with battery</translation>
+        </message>
+        <message>
+            <source>Data, hora, dois alarmes e termômetro, por I²C (endereço 0x68). Começa com a hora do computador, e o programa pode acertar.</source>
+            <translation>Date, time, two alarms and a thermometer, over I²C (address 0x68). It starts with the time of the computer, and the program can set it.</translation>
+        </message>
+        <message>
+            <source>Memória EEPROM 24C32 (4 KB)</source>
+            <translation>24C32 EEPROM memory (4 KB)</translation>
+        </message>
+        <message>
+            <source>Guarda 4096 bytes sem energia, por I²C (endereço de 0x50 a 0x57). O que o programa grava fica no projeto.</source>
+            <translation>Keeps 4096 bytes without power, over I²C (address 0x50 to 0x57). What the program writes stays in the project.</translation>
+        </message>
+        <message>
+            <source>Acelerômetro e giroscópio MPU6050</source>
+            <translation>MPU6050 accelerometer and gyroscope</translation>
+        </message>
+        <message>
+            <source>Sente a inclinação e o giro, por I²C (endereço 0x68 ou 0x69). Os resistores de pull-up já vêm no módulo. Arraste a inclinação no desenho.</source>
+            <translation>Senses tilt and rotation, over I²C (address 0x68 or 0x69). The pull-up resistors come on the module. Drag the tilt on the drawing.</translation>
+        </message>
+        <message>
+            <source>Cartão SD (64 MB)</source>
+            <translation>SD card (64 MB)</translation>
+        </message>
+        <message>
+            <source>Guarda arquivos por SPI, em FAT16. Clique no módulo para ver, pôr e tirar arquivos. O que o programa grava fica no projeto.</source>
+            <translation>Keeps files over SPI, in FAT16. Click the module to see, add and remove files. What the program writes stays in the project.</translation>
+        </message>
+        <message>
+            <source>cristal (veja Fonte do clock)</source>
+            <translation>crystal (see Clock source)</translation>
+        </message>
+        <message>
+            <source>PB6 · cristal (veja Fonte do clock)</source>
+            <translation>PB6 · crystal (see Clock source)</translation>
+        </message>
+        <message>
+            <source>Cristal</source>
+            <translation>Crystal</translation>
+        </message>
+        <message>
+            <source>Cristal de quartzo de dois terminais. Dá o clock de um microcontrolador, ligado em XTAL1 e XTAL2.</source>
+            <translation>Two-terminal quartz crystal. Gives the clock of a microcontroller, wired to XTAL1 and XTAL2.</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-C3 da Espressif: um núcleo RISC-V de 160 MHz, pequeno e barato, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funciona ainda: Bluetooth. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO8.</source>
+            <translation>Espressif ESP32-C3 module: one 160 MHz RISC-V core, small and cheap, 3.3 V supply, drawn as seen from above. Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading (GPIO0 to GPIO4), interrupts, timers, serial and USB serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks GPIO8.</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-S3 da Espressif: dois núcleos de 240 MHz e muitos pinos, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers, serial e USB serial. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch) e PSRAM. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
+            <translation>Espressif ESP32-S3 module: two 240 MHz cores and many pins, 3.3 V supply, drawn as seen from above. Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading, interrupts, timers, serial and USB serial. Not working yet: Wi-Fi and Bluetooth (the program stops when it turns the radio on, and the app warns you), touch and PSRAM. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks GPIO2.</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32 clássico da Espressif: dois núcleos de 240 MHz, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
+            <translation>Classic Espressif ESP32 module: two 240 MHz cores, 3.3 V supply, drawn as seen from above. Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading, interrupts, timers and serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth and touch. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks GPIO2.</translation>
+        </message>
+        <message>
+            <source>Placa de desenvolvimento comum com o ESP32 clássico: duas fileiras de 19 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO2 (muitas placas têm; confira a sua). O número escrito no pino é o número usado no programa. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-pwm.bin controla o brilho do LED com um potenciômetro no pino 34, e exemplos/oled-i2c.bin mostra os segundos num display OLED (SDA no 21, SCL no 22).</source>
+            <translation>Common development board with the classic ESP32: two rows of 19 pins, a 3.3 V regulator fed by the 5V pin and an LED on GPIO2 (many boards have it; check yours). The number written on the pin is the one used in the program. Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading, interrupts, timers and serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth and touch. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pot-pwm.bin sets the brightness of the LED with a potentiometer on pin 34, and exemplos/oled-i2c.bin shows the seconds on an OLED display (SDA on 21, SCL on 22).</translation>
+        </message>
+        <message>
+            <source>Placa muito comum com o ESP32 clássico, com duas fileiras de 15 pinos: regulador de 3,3 V alimentado pelo pino VIN (5 V) e LED no GPIO2. No programa use só o número: o pino D4 é o 4. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Os exemplos do ESP32-WROOM-32 servem nela.</source>
+            <translation>Very common board with the classic ESP32 and two rows of 15 pins: a 3.3 V regulator fed by the VIN pin (5 V) and an LED on GPIO2. In the program use only the number: pin D4 is 4. Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading, interrupts, timers and serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth and touch. Simulated by QEMU in a separate program (compile it once with make esp32). The examples of the ESP32-WROOM-32 work on it.</translation>
+        </message>
+        <message>
+            <source>Placa de desenvolvimento com o ESP32-C3, na pinagem da DevKitM-1: duas fileiras de 15 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO8. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial, USB serial e LED RGB. O Wi-Fi liga, mas não acha nenhuma rede. Não funciona ainda: Bluetooth. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/botao-rgb.bin troca a cor do LED com um botão no IO4.</source>
+            <translation>Development board with the ESP32-C3 and the pinout of the DevKitM-1: two rows of 15 pins, a 3.3 V regulator fed by the 5V pin and an RGB LED on GPIO8. Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading (GPIO0 to GPIO4), interrupts, timers, serial, USB serial and RGB LED. Wi-Fi turns on but finds no network. Not working yet: Bluetooth. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/botao-rgb.bin changes the colour of the LED with a button on IO4.</translation>
+        </message>
+        <message>
+            <source>Placa bem pequena com o ESP32-C3 (vendida como Super Mini): duas fileiras de 8 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO8 que acende em 0 (LOW). Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funciona ainda: Bluetooth. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o LED da placa.</source>
+            <translation>Very small board with the ESP32-C3 (sold as Super Mini): two rows of 8 pins, a 3.3 V regulator fed by the 5V pin and an LED on GPIO8 that lights at 0 (LOW). Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading (GPIO0 to GPIO4), interrupts, timers, serial and USB serial. Wi-Fi turns on but finds no network. Not working yet: Bluetooth. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pisca-led.bin blinks the LED on the board.</translation>
+        </message>
+        <message>
+            <source>Placa de desenvolvimento com o ESP32-S3, na pinagem da DevKitC-1: duas fileiras de 22 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO48 (na versão 1.1 da placa ele fica no GPIO38). Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers, serial, USB serial e LED RGB. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch) e PSRAM. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-rgb.bin muda a cor do LED com um potenciômetro no pino 4.</source>
+            <translation>Development board with the ESP32-S3 and the pinout of the DevKitC-1: two rows of 22 pins, a 3.3 V regulator fed by the 5V pin and an RGB LED on GPIO48 (on version 1.1 of the board it is on GPIO38). Working: pins, PWM, I2C and SPI (displays, sensors, SD card and other chips), analog reading, interrupts, timers, serial, USB serial and RGB LED. Not working yet: Wi-Fi and Bluetooth (the program stops when it turns the radio on, and the app warns you), touch and PSRAM. Simulated by QEMU in a separate program (compile it once with make esp32). Example: exemplos/pot-rgb.bin changes the colour of the LED with a potentiometer on pin 4.</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPicker</name>
@@ -2208,6 +3399,37 @@
         <message>
             <source>consumo elétrico aproximado, e o display entende os comandos do programa</source>
             <translation>approximate current draw, and the display understands the commands of the program</translation>
+        </message>
+        <message>
+            <source>só junta fios: não muda nada na simulação</source>
+            <translation>only joins wires: changes nothing in the simulation</translation>
+        </message>
+        <message>
+            <source>fonte ideal enquanto a fonte está ligada nele</source>
+            <translation>ideal source while its supply is plugged in</translation>
+        </message>
+        <message>
+            <source>consumo elétrico aproximado, com os pulsos do datasheet</source>
+            <translation>approximate power draw, with the pulses of the datasheet</translation>
+        </message>
+        <message>
+            <source>responde por I²C com os registradores do datasheet</source>
+            <translation>answers over I²C with the registers of the datasheet</translation>
+        </message>
+        <message>
+            <source>responde por SPI como um cartão de verdade, com arquivos</source>
+            <translation>answers over SPI as a real card, with files</translation>
+        </message>
+    </context>
+    <context>
+        <name>OwnFootprints</name>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>Could not write to %1: %2.</translation>
+        </message>
+        <message>
+            <source>a pasta não pôde ser criada</source>
+            <translation>the folder could not be created</translation>
         </message>
     </context>
     <context>
@@ -2359,6 +3581,18 @@
             <source>Próximo circuito aberto · fechar a aba</source>
             <translation>Next open circuit · close the tab</translation>
         </message>
+        <message>
+            <source>Placa (PCB) · voltar ao esquema</source>
+            <translation>Board (PCB) · back to the schematic</translation>
+        </message>
+        <message>
+            <source>Exportar o esquema em PDF</source>
+            <translation>Export the schematic to PDF</translation>
+        </message>
+        <message>
+            <source>Retângulo · texto (só desenho)</source>
+            <translation>Rectangle · text (drawing only)</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -2453,6 +3687,48 @@
         <message>
             <source>não informado</source>
             <translation>not given</translation>
+        </message>
+    </context>
+    <context>
+        <name>SchematicPrint</name>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>Could not write to %1: %2.</translation>
+        </message>
+    </context>
+    <context>
+        <name>SheetPainter</name>
+        <message>
+            <source>Não consegui ler a imagem %1. Use um arquivo PNG ou JPG.</source>
+            <translation>I could not read the image %1. Use a PNG or JPG file.</translation>
+        </message>
+        <message>
+            <source>Título</source>
+            <translation>Title</translation>
+        </message>
+        <message>
+            <source>Desenhado por</source>
+            <translation>Drawn by</translation>
+        </message>
+        <message>
+            <source>Data</source>
+            <translation>Date</translation>
+        </message>
+        <message>
+            <source>Papel</source>
+            <translation>Paper</translation>
+        </message>
+        <message>
+            <source>Número do documento</source>
+            <translation>Document number</translation>
+        </message>
+        <message>
+            <source>Revisão</source>
+            <translation>Revision</translation>
+        </message>
+        <message>
+            <source>Folha</source>
+            <translation>Sheet</translation>
         </message>
     </context>
     <context>
@@ -3166,10 +4442,6 @@
         <message>
             <source>Quanto o valor real pode variar do nominal. Usado no nível avançado.</source>
             <translation>How far the real value can be from the nominal one. Used at the advanced level.</translation>
-        </message>
-        <message>
-            <source>Frequência do cristal do microcontrolador. O programa (.hex) precisa ter sido compilado para ela.</source>
-            <translation>Crystal frequency of the microcontroller. The program (.hex) must have been compiled for it.</translation>
         </message>
         <message>
             <source>De quanto em quanto tempo o chip e o circuito trocam informação. Menor = mais fiel, mais lento. 50 µs serve para LEDs, botões e PWM comuns.</source>
@@ -3995,6 +5267,234 @@
             <source>%1 a %2</source>
             <translation>%1 to %2</translation>
         </message>
+        <message>
+            <source>Barra de pinos macho</source>
+            <translation>Pin header</translation>
+        </message>
+        <message>
+            <source>Barra de pinos macho dupla</source>
+            <translation>Double pin header</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea</source>
+            <translation>Pin socket</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea dupla</source>
+            <translation>Double pin socket</translation>
+        </message>
+        <message>
+            <source>Borne de parafuso</source>
+            <translation>Screw terminal</translation>
+        </message>
+        <message>
+            <source>Conector JST</source>
+            <translation>JST connector</translation>
+        </message>
+        <message>
+            <source>Conector de gravação ICSP</source>
+            <translation>ICSP programming header</translation>
+        </message>
+        <message>
+            <source>Jack P4 (energia)</source>
+            <translation>DC jack (power)</translation>
+        </message>
+        <message>
+            <source>USB-C (só energia)</source>
+            <translation>USB-C (power only)</translation>
+        </message>
+        <message>
+            <source>Jack P2 (áudio)</source>
+            <translation>3.5 mm jack (audio)</translation>
+        </message>
+        <message>
+            <source>Número de pinos</source>
+            <translation>Number of pins</translation>
+        </message>
+        <message>
+            <source>Pinos por fileira</source>
+            <translation>Pins per row</translation>
+        </message>
+        <message>
+            <source>Fonte no conector</source>
+            <translation>Supply in the connector</translation>
+        </message>
+        <message>
+            <source>O pino 1 fica no lugar e os outros entram ou saem embaixo, então os fios já feitos continuam certos.</source>
+            <translation>Pin 1 stays in place and the others come or go at the bottom, so the wires already drawn stay right.</translation>
+        </message>
+        <message>
+            <source>Ligada: o conector alimenta o circuito, como se a fonte estivesse encaixada. Desligada: ele está vazio.</source>
+            <translation>Plugged in: the connector supplies the circuit. Unplugged: it is empty.</translation>
+        </message>
+        <message>
+            <source>ligada</source>
+            <translation>plugged in</translation>
+        </message>
+        <message>
+            <source>desligada</source>
+            <translation>unplugged</translation>
+        </message>
+        <message>
+            <source>sem fonte</source>
+            <translation>no supply</translation>
+        </message>
+        <message>
+            <source>2 × %1 pinos</source>
+            <translation>2 × %1 pins</translation>
+        </message>
+        <message>
+            <source>1 pino</source>
+            <translation>1 pin</translation>
+        </message>
+        <message>
+            <source>%1 pinos</source>
+            <translation>%1 pins</translation>
+        </message>
+        <message>
+            <source>Teclado 4x4</source>
+            <translation>4x4 keypad</translation>
+        </message>
+        <message>
+            <source>Sensor de distância HC-SR04</source>
+            <translation>HC-SR04 distance sensor</translation>
+        </message>
+        <message>
+            <source>Sensor de temperatura e umidade DHT11</source>
+            <translation>DHT11 temperature and humidity sensor</translation>
+        </message>
+        <message>
+            <source>Distância</source>
+            <translation>Distance</translation>
+        </message>
+        <message>
+            <source>Temperatura</source>
+            <translation>Temperature</translation>
+        </message>
+        <message>
+            <source>Umidade</source>
+            <translation>Humidity</translation>
+        </message>
+        <message>
+            <source>Do sensor até o obstáculo. Acima de 400 cm ele não ouve o eco: é como não ter nada na frente.</source>
+            <translation>From the sensor to the obstacle. Above 400 cm it hears no echo: the same as nothing in front.</translation>
+        </message>
+        <message>
+            <source>O DHT11 mede de 0 a 50 °C, em graus inteiros.</source>
+            <translation>The DHT11 measures 0 to 50 °C, in whole degrees.</translation>
+        </message>
+        <message>
+            <source>Umidade relativa do ar. O DHT11 mede de 20 a 90 %, em números inteiros.</source>
+            <translation>Relative humidity of the air. The DHT11 measures 20 to 90 %, in whole numbers.</translation>
+        </message>
+        <message>
+            <source>nada na frente</source>
+            <translation>nothing in front</translation>
+        </message>
+        <message>
+            <source>Display OLED 128x64 SPI</source>
+            <translation>128x64 SPI OLED display</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 240x320 (ILI9341)</source>
+            <translation>240x320 TFT colour display (ILI9341)</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 128x160 (ST7735)</source>
+            <translation>128x160 TFT colour display (ST7735)</translation>
+        </message>
+        <message>
+            <source>Display colorido IPS 240x240 (ST7789)</source>
+            <translation>240x240 IPS colour display (ST7789)</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 8x8 (MAX7219)</source>
+            <translation>8x8 LED matrix (MAX7219)</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 32x8 (4 × MAX7219)</source>
+            <translation>32x8 LED matrix (4 × MAX7219)</translation>
+        </message>
+        <message>
+            <source>Sensor de pressão e temperatura BMP280</source>
+            <translation>BMP280 pressure and temperature sensor</translation>
+        </message>
+        <message>
+            <source>Acelerômetro e giroscópio MPU6050</source>
+            <translation>MPU6050 accelerometer and gyroscope</translation>
+        </message>
+        <message>
+            <source>Sensor de luz BH1750</source>
+            <translation>BH1750 light sensor</translation>
+        </message>
+        <message>
+            <source>Relógio com bateria DS3231</source>
+            <translation>DS3231 clock with battery</translation>
+        </message>
+        <message>
+            <source>Memória EEPROM 24C32 (4 KB)</source>
+            <translation>24C32 EEPROM memory (4 KB)</translation>
+        </message>
+        <message>
+            <source>Pressão do ar</source>
+            <translation>Air pressure</translation>
+        </message>
+        <message>
+            <source>Luz</source>
+            <translation>Light</translation>
+        </message>
+        <message>
+            <source>Inclinação em X (rolagem)</source>
+            <translation>Tilt in X (roll)</translation>
+        </message>
+        <message>
+            <source>Inclinação em Y (arfagem)</source>
+            <translation>Tilt in Y (pitch)</translation>
+        </message>
+        <message>
+            <source>O que o termômetro do módulo mede, de -40 a 85 °C.</source>
+            <translation>What the thermometer of the module measures, from -40 to 85 °C.</translation>
+        </message>
+        <message>
+            <source>Ao nível do mar são uns 1013 hPa, e caem perto de 12 hPa a cada 100 m de altura.</source>
+            <translation>About 1013 hPa at sea level, falling some 12 hPa for every 100 m of height.</translation>
+        </message>
+        <message>
+            <source>Sala à noite: uns 150 lx. Dia nublado: 1000 lx. Sol direto: 50000 lx.</source>
+            <translation>Living room at night: some 150 lx. Cloudy day: 1000 lx. Direct sun: 50000 lx.</translation>
+        </message>
+        <message>
+            <source>Quanto a placa gira em volta do eixo X. Parada na mesa é 0°. O giroscópio sente enquanto você arrasta.</source>
+            <translation>How far the board is turned around the X axis. Flat on the table is 0°. The gyroscope feels it while you drag.</translation>
+        </message>
+        <message>
+            <source>Quanto a placa gira em volta do eixo Y. Parada na mesa é 0°. O giroscópio sente enquanto você arrasta.</source>
+            <translation>How far the board is turned around the Y axis. Flat on the table is 0°. The gyroscope feels it while you drag.</translation>
+        </message>
+        <message>
+            <source>Cartão SD (64 MB)</source>
+            <translation>SD card (64 MB)</translation>
+        </message>
+        <message>
+            <source>%1 × %2 passos da grade</source>
+            <translation>%1 × %2 grid steps</translation>
+        </message>
+        <message>
+            <source>%1 × %2 mm no papel</source>
+            <translation>%1 × %2 mm on paper</translation>
+        </message>
+        <message>
+            <source>Folha %1</source>
+            <translation>Sheet %1</translation>
+        </message>
+        <message>
+            <source>Cristal</source>
+            <translation>Crystal</translation>
+        </message>
+        <message>
+            <source>Velocidade em que o microcontrolador roda. O programa precisa ter sido compilado para ela (F_CPU).</source>
+            <translation>Speed at which the microcontroller runs. The program must have been compiled for it (F_CPU).</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::AnalysisPanel</name>
@@ -4118,6 +5618,1477 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
         </message>
     </context>
     <context>
+        <name>simc::ui::Board3DWindow</name>
+        <message>
+            <source>Placa em 3D</source>
+            <translation>Board in 3D</translation>
+        </message>
+        <message>
+            <source>Inclinada</source>
+            <translation>Tilted</translation>
+        </message>
+        <message>
+            <source>Ver a placa inteira, inclinada</source>
+            <translation>See the whole board, tilted</translation>
+        </message>
+        <message>
+            <source>Por cima</source>
+            <translation>From above</translation>
+        </message>
+        <message>
+            <source>Ver o lado das peças</source>
+            <translation>See the side with the parts</translation>
+        </message>
+        <message>
+            <source>Por baixo</source>
+            <translation>From below</translation>
+        </message>
+        <message>
+            <source>Ver o lado da solda, como se você virasse a placa</source>
+            <translation>See the solder side, as if you turned the board over</translation>
+        </message>
+        <message>
+            <source>De frente</source>
+            <translation>From the front</translation>
+        </message>
+        <message>
+            <source>Ver a altura das peças</source>
+            <translation>See how tall the parts are</translation>
+        </message>
+        <message>
+            <source>Peças</source>
+            <translation>Parts</translation>
+        </message>
+        <message>
+            <source>Mostrar as peças, ou só a placa vazia como ela vem da fábrica (P)</source>
+            <translation>Show the parts, or only the empty board as it comes from the factory (P)</translation>
+        </message>
+        <message>
+            <source>Placa verde</source>
+            <translation>Green board</translation>
+        </message>
+        <message>
+            <source>Placa azul</source>
+            <translation>Blue board</translation>
+        </message>
+        <message>
+            <source>Placa vermelha</source>
+            <translation>Red board</translation>
+        </message>
+        <message>
+            <source>Placa preta</source>
+            <translation>Black board</translation>
+        </message>
+        <message>
+            <source>Placa branca</source>
+            <translation>White board</translation>
+        </message>
+        <message>
+            <source>Placa amarela</source>
+            <translation>Yellow board</translation>
+        </message>
+        <message>
+            <source>Salvar imagem…</source>
+            <translation>Save picture…</translation>
+        </message>
+        <message>
+            <source>Guardar o que está na tela como foto (.png)</source>
+            <translation>Keep what is on the screen as a picture (.png)</translation>
+        </message>
+        <message>
+            <source>A placa feita em casa não leva verniz: fica o cobre à vista.</source>
+            <translation>A home-made board has no varnish: the copper stays in sight.</translation>
+        </message>
+        <message>
+            <source>Cor do verniz, que você escolhe na fábrica</source>
+            <translation>Colour of the varnish, which you choose at the factory</translation>
+        </message>
+        <message>
+            <source>altura %1</source>
+            <translation>height %1</translation>
+        </message>
+        <message>
+            <source>A altura vai da ponta da solda até o alto da peça mais alta. É aproximada: confira no datasheet antes de comprar a caixa.</source>
+            <translation>The height goes from the tip of the solder to the top of the tallest part. It is approximate: check the datasheet before buying the case.</translation>
+        </message>
+        <message>
+            <source>Salvar imagem</source>
+            <translation>Save picture</translation>
+        </message>
+        <message>
+            <source>Imagem (*.png)</source>
+            <translation>Picture (*.png)</translation>
+        </message>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>Could not write to %1: %2.</translation>
+        </message>
+        <message>
+            <source>Arraste ou use o cubo para girar. Roda aproxima, botão do meio move, Shift + botão do meio gira.</source>
+            <translation>Drag or use the cube to turn. Wheel zooms, middle button moves, Shift + middle button turns.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::BoardPage</name>
+        <message>
+            <source>Seleção</source>
+            <translation>Selection</translation>
+        </message>
+        <message>
+            <source>Regras</source>
+            <translation>Rules</translation>
+        </message>
+        <message>
+            <source>Avisos</source>
+            <translation>Warnings</translation>
+        </message>
+        <message>
+            <source>Parar</source>
+            <translation>Stop</translation>
+        </message>
+        <message>
+            <source>Desfazer: %1 (Ctrl+Z)</source>
+            <translation>Undo: %1 (Ctrl+Z)</translation>
+        </message>
+        <message>
+            <source>Entendi</source>
+            <translation>Got it</translation>
+        </message>
+        <message>
+            <source>← Esquema</source>
+            <translation>← Schematic</translation>
+        </message>
+        <message>
+            <source>Voltar para o desenho do circuito (F6)</source>
+            <translation>Back to the circuit drawing (F6)</translation>
+        </message>
+        <message>
+            <source>Selecionar</source>
+            <translation>Select</translation>
+        </message>
+        <message>
+            <source>Selecionar e mover (S)</source>
+            <translation>Select and move (S)</translation>
+        </message>
+        <message>
+            <source>Trilha</source>
+            <translation>Track</translation>
+        </message>
+        <message>
+            <source>Desenhar trilha (W): clique no pino, clique nos cantos e termine em outro pino.
+V põe uma via e troca de face, Espaço muda o canto, Backspace volta um canto.</source>
+            <translation>Draw a track (W): click a pin, click the corners and end on another pin.
+V adds a via and changes side, Space changes the corner, Backspace goes back one corner.</translation>
+        </message>
+        <message>
+            <source>Face onde a trilha é desenhada (V troca)</source>
+            <translation>Side where the track is drawn (V changes)</translation>
+        </message>
+        <message>
+            <source>Girar</source>
+            <translation>Rotate</translation>
+        </message>
+        <message>
+            <source>Girar 90° (R)</source>
+            <translation>Rotate 90° (R)</translation>
+        </message>
+        <message>
+            <source>Outro lado</source>
+            <translation>Other side</translation>
+        </message>
+        <message>
+            <source>Passar para o outro lado da placa (F)</source>
+            <translation>Move to the other side of the board (F)</translation>
+        </message>
+        <message>
+            <source>Apagar</source>
+            <translation>Delete</translation>
+        </message>
+        <message>
+            <source>Apagar (Del)</source>
+            <translation>Delete (Del)</translation>
+        </message>
+        <message>
+            <source>Desfazer</source>
+            <translation>Undo</translation>
+        </message>
+        <message>
+            <source>Desfazer (Ctrl+Z)</source>
+            <translation>Undo (Ctrl+Z)</translation>
+        </message>
+        <message>
+            <source>Refazer</source>
+            <translation>Redo</translation>
+        </message>
+        <message>
+            <source>Refazer (Ctrl+Shift+Z)</source>
+            <translation>Redo (Ctrl+Shift+Z)</translation>
+        </message>
+        <message>
+            <source>Fazer a placa</source>
+            <translation>Make the board</translation>
+        </message>
+        <message>
+            <source>Automático: arruma as peças, desenha todas as trilhas e ajusta o tamanho da placa</source>
+            <translation>Automatic: arranges the parts, draws all the tracks and sets the size of the board</translation>
+        </message>
+        <message>
+            <source>Organizar</source>
+            <translation>Arrange</translation>
+        </message>
+        <message>
+            <source>Automático: põe perto as peças que se ligam. Peças travadas ficam no lugar. As trilhas são refeitas depois.</source>
+            <translation>Automatic: puts parts that connect close together. Locked parts stay in place. The tracks are made again afterwards.</translation>
+        </message>
+        <message>
+            <source>Rotear</source>
+            <translation>Route</translation>
+        </message>
+        <message>
+            <source>Autorouter: desenha as trilhas sozinho</source>
+            <translation>Autorouter: draws the tracks by itself</translation>
+        </message>
+        <message>
+            <source>Rotear o que falta</source>
+            <translation>Route what is missing</translation>
+        </message>
+        <message>
+            <source>As trilhas que já existem ficam como estão.</source>
+            <translation>The tracks that already exist stay as they are.</translation>
+        </message>
+        <message>
+            <source>Rotear tudo de novo</source>
+            <translation>Route everything again</translation>
+        </message>
+        <message>
+            <source>Apaga e refaz as trilhas. As travadas ficam.</source>
+            <translation>Deletes and redoes the tracks. Locked ones stay.</translation>
+        </message>
+        <message>
+            <source>Desenhar à mão</source>
+            <translation>Draw by hand</translation>
+        </message>
+        <message>
+            <source>Apagar todas as trilhas</source>
+            <translation>Delete all tracks</translation>
+        </message>
+        <message>
+            <source>Apagar trilhas</source>
+            <translation>Delete tracks</translation>
+        </message>
+        <message>
+            <source>Adicionar</source>
+            <translation>Add</translation>
+        </message>
+        <message>
+            <source>Conector, furo de parafuso ou texto</source>
+            <translation>Connector, screw hole or text</translation>
+        </message>
+        <message>
+            <source>Conector…</source>
+            <translation>Connector…</translation>
+        </message>
+        <message>
+            <source>Furo de parafuso (3,2 mm)</source>
+            <translation>Screw hole (3.2 mm)</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>Text</translation>
+        </message>
+        <message>
+            <source>Ver</source>
+            <translation>View</translation>
+        </message>
+        <message>
+            <source>O que aparece na tela</source>
+            <translation>What appears on the screen</translation>
+        </message>
+        <message>
+            <source>Placa inteira (Z)</source>
+            <translation>Whole board (Z)</translation>
+        </message>
+        <message>
+            <source>Cobre de cima</source>
+            <translation>Top copper</translation>
+        </message>
+        <message>
+            <source>Cobre de baixo</source>
+            <translation>Bottom copper</translation>
+        </message>
+        <message>
+            <source>Grade</source>
+            <translation>Grid</translation>
+        </message>
+        <message>
+            <source>Exportar</source>
+            <translation>Export</translation>
+        </message>
+        <message>
+            <source>Arquivos para fabricar a placa</source>
+            <translation>Files to have the board made</translation>
+        </message>
+        <message>
+            <source>Para a fábrica (Gerber, .zip)…</source>
+            <translation>For the factory (Gerber, .zip)…</translation>
+        </message>
+        <message>
+            <source>Para fazer em casa (PDF em tamanho real)…</source>
+            <translation>To make at home (PDF at real size)…</translation>
+        </message>
+        <message>
+            <source>Lista de peças (.csv)…</source>
+            <translation>Parts list (.csv)…</translation>
+        </message>
+        <message>
+            <source>Trazer as mudanças do esquema</source>
+            <translation>Bring the changes of the schematic</translation>
+        </message>
+        <message>
+            <source>Entraram na placa: %1.</source>
+            <translation>Added to the board: %1.</translation>
+        </message>
+        <message>
+            <source>Saíram da placa: %1.</source>
+            <translation>Removed from the board: %1.</translation>
+        </message>
+        <message>
+            <source>As ligações mudaram no esquema. Confira as linhas amarelas.</source>
+            <translation>The connections changed in the schematic. Check the yellow lines.</translation>
+        </message>
+        <message>
+            <source>Ficaram fora: %1. São blocos lógicos ideais, que não dizem qual chip de verdade usar.</source>
+            <translation>Left out: %1. They are ideal logic blocks, which do not say which real chip to use.</translation>
+        </message>
+        <message>
+            <source>Este circuito ainda não tem peças para montar. Desenhe no esquema e volte aqui.</source>
+            <translation>This circuit has no parts to mount yet. Draw in the schematic and come back here.</translation>
+        </message>
+        <message>
+            <source>Como fazer a placa</source>
+            <translation>How to make the board</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;1. Arrume as peças.&lt;/b&gt; Arraste à mão (R gira, F passa para o outro lado) ou clique em &lt;b&gt;Organizar&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;1. Place the parts.&lt;/b&gt; Drag them by hand (R rotates, F moves to the other side) or click &lt;b&gt;Arrange&lt;/b&gt;.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;2. Ligue os pinos.&lt;/b&gt; As linhas amarelas mostram o que falta. Use &lt;b&gt;Trilha&lt;/b&gt; para desenhar à mão ou &lt;b&gt;Rotear&lt;/b&gt; para o automático. Dá para misturar os dois.</source>
+            <translation>&lt;b&gt;2. Connect the pins.&lt;/b&gt; The yellow lines show what is missing. Use &lt;b&gt;Track&lt;/b&gt; to draw by hand or &lt;b&gt;Route&lt;/b&gt; for the automatic one. You can mix both.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;3. Confira.&lt;/b&gt; A aba &lt;b&gt;Avisos&lt;/b&gt; diz o que está errado e onde.</source>
+            <translation>&lt;b&gt;3. Check.&lt;/b&gt; The &lt;b&gt;Warnings&lt;/b&gt; tab says what is wrong and where.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;4. Exporte.&lt;/b&gt; Gerber para a fábrica ou PDF em tamanho real para fazer em casa.</source>
+            <translation>&lt;b&gt;4. Export.&lt;/b&gt; Gerber for the factory or a PDF at real size to make at home.</translation>
+        </message>
+        <message>
+            <source>Com pressa? &lt;b&gt;Fazer a placa&lt;/b&gt; faz os passos 1 e 2 sozinho.</source>
+            <translation>In a hurry? &lt;b&gt;Make the board&lt;/b&gt; does steps 1 and 2 by itself.</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n item(ns) selecionado(s)</source>
+            <translation>
+                <numerusform>%n item selected</numerusform>
+                <numerusform>%n items selected</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Travar no lugar</source>
+            <translation>Lock in place</translation>
+        </message>
+        <message>
+            <source>Travar</source>
+            <translation>Lock</translation>
+        </message>
+        <message>
+            <source>Alinhar</source>
+            <translation>Align</translation>
+        </message>
+        <message>
+            <source>Em coluna</source>
+            <translation>In a column</translation>
+        </message>
+        <message>
+            <source>Em linha</source>
+            <translation>In a row</translation>
+        </message>
+        <message>
+            <source>Põe as peças na mesma posição horizontal</source>
+            <translation>Puts the parts at the same horizontal position</translation>
+        </message>
+        <message>
+            <source>Põe as peças na mesma altura</source>
+            <translation>Puts the parts at the same height</translation>
+        </message>
+        <message>
+            <source>Encapsulamento (footprint)</source>
+            <translation>Package (footprint)</translation>
+        </message>
+        <message>
+            <source>%1, pinos à sua escolha</source>
+            <translation>%1, pins of your choice</translation>
+        </message>
+        <message>
+            <source>Outro…</source>
+            <translation>Other…</translation>
+        </message>
+        <message>
+            <source>Encapsulamento</source>
+            <translation>Package</translation>
+        </message>
+        <message>
+            <source>O que sai em cada pino</source>
+            <translation>What comes out at each pin</translation>
+        </message>
+        <message>
+            <source>Pino do símbolo → furo da placa</source>
+            <translation>Pin of the symbol → hole of the board</translation>
+        </message>
+        <message>
+            <source>Pino</source>
+            <translation>Pin</translation>
+        </message>
+        <message>
+            <source>Furo</source>
+            <translation>Hole</translation>
+        </message>
+        <message>
+            <source>Ligação</source>
+            <translation>Connection</translation>
+        </message>
+        <message>
+            <source>nada</source>
+            <translation>nothing</translation>
+        </message>
+        <message>
+            <source>Ligação do conector</source>
+            <translation>Connection of the connector</translation>
+        </message>
+        <message>
+            <source>Dê dois cliques para trocar. Confira a ordem dos pinos no datasheet da sua peça.</source>
+            <translation>Double-click to change it. Check the order of the pins in the datasheet of your part.</translation>
+        </message>
+        <message>
+            <source>Esse encapsulamento não tem o furo %1.</source>
+            <translation>This package has no hole %1.</translation>
+        </message>
+        <message>
+            <source>Ordem dos pinos</source>
+            <translation>Order of the pins</translation>
+        </message>
+        <message>
+            <source>Posição (do canto de cima da placa)</source>
+            <translation>Position (from the top corner of the board)</translation>
+        </message>
+        <message>
+            <source>Mover</source>
+            <translation>Move</translation>
+        </message>
+        <message>
+            <source>Montada na face de cima</source>
+            <translation>Mounted on the top side</translation>
+        </message>
+        <message>
+            <source>Montada na face de baixo</source>
+            <translation>Mounted on the bottom side</translation>
+        </message>
+        <message>
+            <source>Passar para o outro lado</source>
+            <translation>Move to the other side</translation>
+        </message>
+        <message>
+            <source>O botão Organizar não mexe nesta peça.</source>
+            <translation>The Arrange button does not move this part.</translation>
+        </message>
+        <message>
+            <source>Escrever %1 na placa</source>
+            <translation>Write %1 on the board</translation>
+        </message>
+        <message>
+            <source>Nome na placa</source>
+            <translation>Name on the board</translation>
+        </message>
+        <message>
+            <source>Via</source>
+            <translation>Via</translation>
+        </message>
+        <message>
+            <source>sem ligação</source>
+            <translation>no connection</translation>
+        </message>
+        <message>
+            <source>Ligação: %1</source>
+            <translation>Connection: %1</translation>
+        </message>
+        <message>
+            <source>Comprimento: %1</source>
+            <translation>Length: %1</translation>
+        </message>
+        <message>
+            <source>Vias: %1</source>
+            <translation>Vias: %1</translation>
+        </message>
+        <message>
+            <source>Largura</source>
+            <translation>Width</translation>
+        </message>
+        <message>
+            <source>Largura da trilha</source>
+            <translation>Track width</translation>
+        </message>
+        <message>
+            <source>&quot;Rotear tudo de novo&quot; não apaga o que está travado.</source>
+            <translation>&quot;Route everything again&quot; does not delete what is locked.</translation>
+        </message>
+        <message>
+            <source>Dois cliques selecionam a trilha inteira.</source>
+            <translation>A double click selects the whole track.</translation>
+        </message>
+        <message>
+            <source>Altura das letras</source>
+            <translation>Height of the letters</translation>
+        </message>
+        <message>
+            <source>Como a placa vai ser feita</source>
+            <translation>How the board is going to be made</translation>
+        </message>
+        <message>
+            <source>Numa fábrica</source>
+            <translation>At a factory</translation>
+        </message>
+        <message>
+            <source>Em casa</source>
+            <translation>At home</translation>
+        </message>
+        <message>
+            <source>Do meu jeito</source>
+            <translation>My own way</translation>
+        </message>
+        <message>
+            <source>Fábrica: trilhas finas e duas faces com furos metalizados.
+Em casa: uma face, trilhas largas e furos fáceis de furar; o que cruza vira um fio por cima (jumper).</source>
+            <translation>Factory: thin tracks and two sides with plated holes.
+At home: one side, wide tracks and holes that are easy to drill; what crosses becomes a wire over the top (jumper).</translation>
+        </message>
+        <message>
+            <source>Regras da placa</source>
+            <translation>Rules of the board</translation>
+        </message>
+        <message>
+            <source>As trilhas que já existem não mudam sozinhas. Use Rotear → Rotear tudo de novo para seguir as regras novas.</source>
+            <translation>The tracks that already exist do not change by themselves. Use Route → Route everything again to follow the new rules.</translation>
+        </message>
+        <message>
+            <source>Medidas</source>
+            <translation>Measures</translation>
+        </message>
+        <message>
+            <source>Largura das trilhas de sinal</source>
+            <translation>Width of the signal tracks</translation>
+        </message>
+        <message>
+            <source>Trilha de alimentação</source>
+            <translation>Supply track</translation>
+        </message>
+        <message>
+            <source>Largura das trilhas de GND, +5 V e das outras marcadas abaixo</source>
+            <translation>Width of the tracks of GND, +5 V and the others marked below</translation>
+        </message>
+        <message>
+            <source>Espaço entre cobres</source>
+            <translation>Gap between coppers</translation>
+        </message>
+        <message>
+            <source>Menor distância entre cobres que não podem encostar</source>
+            <translation>Smallest distance between coppers that must not touch</translation>
+        </message>
+        <message>
+            <source>Espaço até a borda</source>
+            <translation>Gap to the edge</translation>
+        </message>
+        <message>
+            <source>Menor distância do cobre até a borda da placa</source>
+            <translation>Smallest distance from the copper to the edge of the board</translation>
+        </message>
+        <message>
+            <source>Diâmetro do cobre da via (a passagem de uma face para a outra)</source>
+            <translation>Diameter of the copper of the via (the passage from one side to the other)</translation>
+        </message>
+        <message>
+            <source>Furo da via</source>
+            <translation>Via hole</translation>
+        </message>
+        <message>
+            <source>Diâmetro do furo da via</source>
+            <translation>Diameter of the hole of the via</translation>
+        </message>
+        <message>
+            <source>Tamanho da placa</source>
+            <translation>Size of the board</translation>
+        </message>
+        <message>
+            <source>Altura</source>
+            <translation>Height</translation>
+        </message>
+        <message>
+            <source>Ajustar às peças</source>
+            <translation>Fit to the parts</translation>
+        </message>
+        <message>
+            <source>Plano de terra (cobre que preenche o resto)</source>
+            <translation>Ground plane (copper that fills the rest)</translation>
+        </message>
+        <message>
+            <source>Plano de terra</source>
+            <translation>Ground plane</translation>
+        </message>
+        <message>
+            <source>Em cima</source>
+            <translation>On top</translation>
+        </message>
+        <message>
+            <source>Embaixo</source>
+            <translation>On the bottom</translation>
+        </message>
+        <message>
+            <source>Ligações de alimentação (trilha mais larga)</source>
+            <translation>Supply connections (wider track)</translation>
+        </message>
+        <message>
+            <source>Ligações de alimentação</source>
+            <translation>Supply connections</translation>
+        </message>
+        <message>
+            <source>não</source>
+            <translation>no</translation>
+        </message>
+        <message>
+            <source>Clique para ver onde é</source>
+            <translation>Click to see where it is</translation>
+        </message>
+        <message>
+            <source>A placa está vazia.</source>
+            <translation>The board is empty.</translation>
+        </message>
+        <message>
+            <source>Tudo certo: nenhum aviso.</source>
+            <translation>All good: no warnings.</translation>
+        </message>
+        <message>
+            <source>Avisos (%1)</source>
+            <translation>Warnings (%1)</translation>
+        </message>
+        <message>
+            <source>%1 de %2 ligações feitas</source>
+            <translation>%1 of %2 connections made</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n ligação(ões) ficou(aram) sem caminho. Afaste as peças, use duas faces ou desenhe à mão.</source>
+            <translation>
+                <numerusform>%n connection found no path. Move the parts apart, use two sides or draw by hand.</numerusform>
+                <numerusform>%n connections found no path. Move the parts apart, use two sides or draw by hand.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Pronto: todas as ligações foram feitas.</source>
+            <translation>Done: all the connections were made.</translation>
+        </message>
+        <message>
+            <source>Organizar peças</source>
+            <translation>Arrange parts</translation>
+        </message>
+        <message>
+            <source>Organizando as peças…</source>
+            <translation>Arranging the parts…</translation>
+        </message>
+        <message>
+            <source>Peças organizadas. Agora ligue os pinos: Rotear faz sozinho e Trilha faz à mão.</source>
+            <translation>Parts arranged. Now connect the pins: Route does it by itself and Track by hand.</translation>
+        </message>
+        <message>
+            <source>Procurando caminho para as trilhas…</source>
+            <translation>Looking for a path for the tracks…</translation>
+        </message>
+        <message>
+            <source>Rodada %1: faltam %2 ligações…</source>
+            <translation>Round %1: %2 connections left…</translation>
+        </message>
+        <message>
+            <source>Você parou o autorouter. O que já estava pronto ficou.</source>
+            <translation>You stopped the autorouter. What was ready stayed.</translation>
+        </message>
+        <message>
+            <source>Fazendo a placa: arrumando as peças e as trilhas…</source>
+            <translation>Making the board: arranging the parts and the tracks…</translation>
+        </message>
+        <message>
+            <source>Entrou o conector %1 para %2.</source>
+            <translation>Connector %1 was added for %2.</translation>
+        </message>
+        <message>
+            <source>Conector</source>
+            <translation>Connector</translation>
+        </message>
+        <message>
+            <source>Por onde a energia e os sinais entram e saem da placa.</source>
+            <translation>Where the power and the signals enter and leave the board.</translation>
+        </message>
+        <message>
+            <source>Borne de parafuso (5,08 mm)</source>
+            <translation>Screw terminal (5.08 mm)</translation>
+        </message>
+        <message>
+            <source>Barra de pinos (2,54 mm)</source>
+            <translation>Pin header (2.54 mm)</translation>
+        </message>
+        <message>
+            <source>Marque o que sai nele, um pino para cada</source>
+            <translation>Mark what comes out of it, one pin for each</translation>
+        </message>
+        <message>
+            <source>Esse conector vai até %1 pinos. Use mais de um.</source>
+            <translation>This connector goes up to %1 pins. Use more than one.</translation>
+        </message>
+        <message>
+            <source>Texto na placa</source>
+            <translation>Text on the board</translation>
+        </message>
+        <message>
+            <source>O que escrever?</source>
+            <translation>What should it say?</translation>
+        </message>
+        <message>
+            <source>Rotear a ligação %1</source>
+            <translation>Route connection %1</translation>
+        </message>
+        <message>
+            <source>Mostrar a ligação %1</source>
+            <translation>Show connection %1</translation>
+        </message>
+        <message>
+            <source>Apagar as trilhas de %1</source>
+            <translation>Delete the tracks of %1</translation>
+        </message>
+        <message>
+            <source>Rotear as ligações desta peça</source>
+            <translation>Route the connections of this part</translation>
+        </message>
+        <message>
+            <source>Desenhar trilha</source>
+            <translation>Draw track</translation>
+        </message>
+        <message>
+            <source>placa</source>
+            <translation>board</translation>
+        </message>
+        <message>
+            <source>Gerber (*.zip)</source>
+            <translation>Gerber (*.zip)</translation>
+        </message>
+        <message>
+            <source>PDF (*.pdf)</source>
+            <translation>PDF (*.pdf)</translation>
+        </message>
+        <message>
+            <source>Planilha (*.csv)</source>
+            <translation>Spreadsheet (*.csv)</translation>
+        </message>
+        <message>
+            <source>Exportar a placa</source>
+            <translation>Export the board</translation>
+        </message>
+        <message>
+            <source>Não foi possível exportar</source>
+            <translation>Could not export</translation>
+        </message>
+        <message>
+            <source>Salvo em %1.</source>
+            <translation>Saved to %1.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Atenção: a placa tem %n problema(s) que podem impedir de funcionar. Veja a aba Avisos.</source>
+            <translation>
+                <numerusform>Attention: the board has %n problem that may keep it from working. See the Warnings tab.</numerusform>
+                <numerusform>Attention: the board has %n problems that may keep it from working. See the Warnings tab.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1 (mine)</translation>
+        </message>
+        <message>
+            <source>Criar ou importar…</source>
+            <translation>Create or import…</translation>
+        </message>
+        <message>
+            <source>Testar no papel…</source>
+            <translation>Test on paper…</translation>
+        </message>
+        <message>
+            <source>PDF da peça em tamanho real: imprima e ponha a peça em cima, antes de fazer a placa.</source>
+            <translation>PDF of the part at real size: print it and lay the part on top before making the board.</translation>
+        </message>
+        <message>
+            <source>Guardar a peça…</source>
+            <translation>Keep the part…</translation>
+        </message>
+        <message>
+            <source>Salva na sua biblioteca o componente com este encapsulamento e esta ordem de pinos.</source>
+            <translation>Saves the component in your library with this footprint and this pin order.</translation>
+        </message>
+        <message>
+            <source>Encapsulamento guardado em %1.</source>
+            <translation>Footprint kept in %1.</translation>
+        </message>
+        <message>
+            <source>3D</source>
+            <translation>3D</translation>
+        </message>
+        <message>
+            <source>Ver a placa pronta em 3D, com as peças (F7)</source>
+            <translation>See the finished board in 3D, with the parts (F7)</translation>
+        </message>
+        <message>
+            <source>Barra fêmea (2,54 mm)</source>
+            <translation>Pin socket (2.54 mm)</translation>
+        </message>
+        <message>
+            <source>JST XH (2,5 mm)</source>
+            <translation>JST XH (2.5 mm)</translation>
+        </message>
+        <message>
+            <source>Corrente</source>
+            <translation>Current</translation>
+        </message>
+        <message>
+            <source>Largura das trilhas pela corrente que passa nelas</source>
+            <translation>Width of the tracks from the current they carry</translation>
+        </message>
+        <message>
+            <source>Largura da trilha que você vai desenhar.
+Automática: a das regras, ou a que a corrente pede, se for maior.</source>
+            <translation>Width of the track you will draw.
+Automatic: the one of the rules, or the one the current asks for, if larger.</translation>
+        </message>
+        <message>
+            <source>Largura automática</source>
+            <translation>Automatic width</translation>
+        </message>
+        <message>
+            <source>Aguenta cerca de %1, esquentando %2 °C.</source>
+            <translation>Holds about %1, getting %2 °C hotter.</translation>
+        </message>
+        <message>
+            <source>Esta ligação pede %1.</source>
+            <translation>This net asks for %1.</translation>
+        </message>
+        <message>
+            <source>Quanto mais corrente, mais larga a trilha. Trilha fina demais esquenta e pode queimar.</source>
+            <translation>The more current, the wider the track. A track that is too thin heats up and may burn.</translation>
+        </message>
+        <message>
+            <source>Medir na simulação</source>
+            <translation>Measure in the simulation</translation>
+        </message>
+        <message>
+            <source>Simula o circuito como está desenhado, com as chaves na posição de agora, e anota a corrente de cada ligação.
+Mudou o circuito? Meça de novo.</source>
+            <translation>Simulates the circuit as drawn, with the switches where they are now, and notes the current of each net.
+Changed the circuit? Measure again.</translation>
+        </message>
+        <message>
+            <source>Corrente das trilhas</source>
+            <translation>Current of the tracks</translation>
+        </message>
+        <message>
+            <source>Fator de cagaço</source>
+            <translation>Safety factor</translation>
+        </message>
+        <message>
+            <source>Margem de segurança: a corrente medida é multiplicada por este número.
+A simulação pode não pegar o pior caso, como um motor travado ou outra chave ligada.</source>
+            <translation>Safety margin: the measured current is multiplied by this number.
+The simulation may miss the worst case, such as a stalled motor or another switch turned on.</translation>
+        </message>
+        <message>
+            <source>Pode esquentar</source>
+            <translation>May heat up by</translation>
+        </message>
+        <message>
+            <source>Quantos graus a trilha pode ficar acima do ar em volta. O comum é 10 °C.</source>
+            <translation>How many degrees above the surrounding air the track may get. 10 °C is usual.</translation>
+        </message>
+        <message>
+            <source>Espessura do cobre da placa. A comum é 35 µm, que as fábricas chamam de 1 oz.</source>
+            <translation>Thickness of the copper of the board. The usual one is 35 µm, which factories call 1 oz.</translation>
+        </message>
+        <message>
+            <source>Cobre</source>
+            <translation>Copper</translation>
+        </message>
+        <message>
+            <source>Medida</source>
+            <translation>Measured</translation>
+        </message>
+        <message>
+            <source>Total</source>
+            <translation>Total</translation>
+        </message>
+        <message>
+            <source>Corrente que a simulação mediu</source>
+            <translation>Current that the simulation measured</translation>
+        </message>
+        <message>
+            <source>Corrente que a trilha tem de aguentar. Sem nada digitado, é a medida vezes o fator.</source>
+            <translation>Current the track must hold. With nothing typed, it is the measured one times the factor.</translation>
+        </message>
+        <message>
+            <source>Largura das próximas trilhas desta ligação, em milímetros</source>
+            <translation>Width of the next tracks of this net, in millimetres</translation>
+        </message>
+        <message>
+            <source>Não entendi a corrente. Escreva como 1,5 ou 800m, e deixe vazio para usar a medida.</source>
+            <translation>I did not understand the current. Write it like 1.5 or 800m, and leave it empty to use the measured one.</translation>
+        </message>
+        <message>
+            <source>Já sabe a corrente? Dê dois cliques em Total e digite, como 1,5 ou 800m. Apague para voltar à medida.</source>
+            <translation>Do you know the current? Double-click Total and type it, like 1.5 or 800m. Clear it to go back to the measured one.</translation>
+        </message>
+        <message>
+            <source>Refazer as trilhas</source>
+            <translation>Route again</translation>
+        </message>
+        <message>
+            <source>Apaga e refaz as trilhas com estas larguras. As travadas ficam.</source>
+            <translation>Deletes the tracks and routes them again with these widths. Locked ones stay.</translation>
+        </message>
+        <message>
+            <source>Digitado por você</source>
+            <translation>Typed by you</translation>
+        </message>
+        <message>
+            <source>Dê dois cliques para digitar</source>
+            <translation>Double-click to type</translation>
+        </message>
+        <message>
+            <source>Medida × %1</source>
+            <translation>Measured × %1</translation>
+        </message>
+        <message>
+            <source>A corrente pede esta largura</source>
+            <translation>The current asks for this width</translation>
+        </message>
+        <message>
+            <source>Largura das regras: já basta para a corrente</source>
+            <translation>Width of the rules: enough for the current</translation>
+        </message>
+        <message>
+            <source>Medir a corrente</source>
+            <translation>Measure the current</translation>
+        </message>
+        <message>
+            <source>Simulando o circuito para medir a corrente de cada ligação…</source>
+            <translation>Simulating the circuit to measure the current of each net…</translation>
+        </message>
+        <message>
+            <source>Você parou a medição. Nada mudou.</source>
+            <translation>You stopped the measurement. Nothing changed.</translation>
+        </message>
+        <message>
+            <source>Não deu para medir: a simulação não terminou. Rode o circuito no esquema para ver o motivo.</source>
+            <translation>Could not measure: the simulation did not finish. Run the circuit in the schematic to see why.</translation>
+        </message>
+        <message>
+            <source>Medido em %1 de simulação, com as chaves como estão. Clique em Refazer as trilhas para usar as larguras.</source>
+            <translation>Measured over %1 of simulation, with the switches as they are. Click Route again to use the widths.</translation>
+        </message>
+        <message>
+            <source>Para fresar numa CNC (G-code)…</source>
+            <translation>To mill on a CNC (G-code)…</translation>
+        </message>
+        <message>
+            <source>Arquivos salvos em %1. Comece pelo LEIA-ME.</source>
+            <translation>Files saved in %1. Start with README.</translation>
+        </message>
+        <message>
+            <source>Trilhas nas duas faces (both)</source>
+            <translation>Tracks on both sides</translation>
+        </message>
+        <message>
+            <source>Trilhas só embaixo (bottom)</source>
+            <translation>Tracks only on the bottom</translation>
+        </message>
+        <message>
+            <source>Trilhas só em cima (top)</source>
+            <translation>Tracks only on the top</translation>
+        </message>
+        <message>
+            <source>Onde fica o cobre. Se já houver trilhas, elas são refeitas na hora.</source>
+            <translation>Where the copper is. If there are tracks already, they are redone right away.</translation>
+        </message>
+        <message>
+            <source>As peças de furo que estão em cima serão soldadas por cima, no mesmo lado delas.</source>
+            <translation>The through-hole parts on the top will be soldered from the top, on their own side.</translation>
+        </message>
+        <message>
+            <source>Faces das trilhas</source>
+            <translation>Track sides</translation>
+        </message>
+        <message>
+            <source>As trilhas novas podem ir nas duas faces.</source>
+            <translation>New tracks can go on both sides.</translation>
+        </message>
+        <message>
+            <source>As trilhas novas vão só embaixo.</source>
+            <translation>New tracks go only on the bottom.</translation>
+        </message>
+        <message>
+            <source>As trilhas novas vão só em cima.</source>
+            <translation>New tracks go only on the top.</translation>
+        </message>
+        <message>
+            <source>Refazendo as trilhas…</source>
+            <translation>Redoing the tracks…</translation>
+        </message>
+        <message numerus="yes">
+            <source>Para cruzar, %n fio(s) (jumper) passa(m) pelo outro lado.</source>
+            <translation>
+                <numerusform>To cross, %n wire (jumper) goes over the other side.</numerusform>
+                <numerusform>To cross, %n wires (jumpers) go over the other side.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Forma e tamanho da placa</source>
+            <translation>Shape and size of the board</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>Rectangle</translation>
+        </message>
+        <message>
+            <source>Cantos redondos</source>
+            <translation>Round corners</translation>
+        </message>
+        <message>
+            <source>Redonda</source>
+            <translation>Round</translation>
+        </message>
+        <message>
+            <source>Livre</source>
+            <translation>Free</translation>
+        </message>
+        <message>
+            <source>Redonda: largura e altura iguais dão um círculo.
+Livre: você põe e arrasta os cantos.
+Na redonda e na livre, as peças é que se arrumam dentro do tamanho escolhido.</source>
+            <translation>Round: equal width and height make a circle.
+Free: you add and drag the corners.
+On round and free boards, the parts are arranged inside the size you chose.</translation>
+        </message>
+        <message>
+            <source>Forma</source>
+            <translation>Shape</translation>
+        </message>
+        <message>
+            <source>Forma da placa</source>
+            <translation>Board shape</translation>
+        </message>
+        <message>
+            <source>Raio dos cantos</source>
+            <translation>Corner radius</translation>
+        </message>
+        <message>
+            <source>Mexer no contorno</source>
+            <translation>Edit the outline</translation>
+        </message>
+        <message>
+            <source>Canto da placa</source>
+            <translation>Board corner</translation>
+        </message>
+        <message>
+            <source>Da esquerda</source>
+            <translation>From the left</translation>
+        </message>
+        <message>
+            <source>De cima</source>
+            <translation>From the top</translation>
+        </message>
+        <message>
+            <source>Raio (0 = canto vivo)</source>
+            <translation>Radius (0 = sharp corner)</translation>
+        </message>
+        <message>
+            <source>Contorno da placa</source>
+            <translation>Board outline</translation>
+        </message>
+        <message>
+            <source>Mexer no contorno da placa</source>
+            <translation>Edit the board outline</translation>
+        </message>
+        <message>
+            <source>Organizar só estas</source>
+            <translation>Arrange only these</translation>
+        </message>
+        <message>
+            <source>Procura o melhor lugar para as peças escolhidas. As outras não se mexem.</source>
+            <translation>Finds the best place for the chosen parts. The others do not move.</translation>
+        </message>
+        <message>
+            <source>Restrições do automático</source>
+            <translation>Automatic restrictions</translation>
+        </message>
+        <message>
+            <source>Pode cruzar com fio por cima</source>
+            <translation>May cross with a wire on top</translation>
+        </message>
+        <message>
+            <source>Uma face só: a trilha que precisa cruzar outra vira um fio (jumper) pelo outro lado.
+Desmarcado, o app não usa nenhum fio e avisa o que ficou sem ligar.</source>
+            <translation>One side only: a track that must cross another becomes a wire (jumper) on the other side.
+Unchecked, the app uses no wires and tells you what was left unconnected.</translation>
+        </message>
+        <message>
+            <source>Vale para as trilhas novas. Use Fazer a placa ou Rotear → Rotear tudo de novo.</source>
+            <translation>Applies to new tracks. Use Make the board or Route → Route everything again.</translation>
+        </message>
+        <message>
+            <source>livre</source>
+            <translation>free</translation>
+        </message>
+        <message>
+            <source>Fazer a placa e Organizar tentam caber nesta medida. Zero deixa livre.
+Serve para a chapa que você tem ou para o preço da fábrica. Na placa redonda ou livre vale o tamanho dela.</source>
+            <translation>Make the board and Arrange try to fit this size. Zero means no limit.
+Useful for the copper-clad sheet you have or for the factory price. Round and free boards keep their own size.</translation>
+        </message>
+        <message>
+            <source>Largura máxima</source>
+            <translation>Maximum width</translation>
+        </message>
+        <message>
+            <source>Altura máxima</source>
+            <translation>Maximum height</translation>
+        </message>
+        <message>
+            <source>Arrumar como um projetista</source>
+            <translation>Arrange like a designer</translation>
+        </message>
+        <message>
+            <source>Capacitor de filtro perto do pino do chip que ele alimenta, e regulador ou transistor que esquenta (TO-220) perto da borda.</source>
+            <translation>Filter capacitor close to the chip pin it supplies, and hot regulators or transistors (TO-220) close to the edge.</translation>
+        </message>
+        <message>
+            <source>Só as peças escolhidas mudaram de lugar. Use Rotear → Rotear o que falta para ligar de novo.</source>
+            <translation>Only the chosen parts moved. Use Route → Route what is missing to connect them again.</translation>
+        </message>
+        <message>
+            <source>Não coube no tamanho máximo que você pediu.</source>
+            <translation>It did not fit the maximum size you asked for.</translation>
+        </message>
+        <message>
+            <source>Arrastar, criar e apagar os cantos, e curvar os lados da placa (C)</source>
+            <translation>Drag, add and delete the corners, and curve the sides of the board (C)</translation>
+        </message>
+        <message>
+            <source>Desenhar do zero</source>
+            <translation>Draw from scratch</translation>
+        </message>
+        <message>
+            <source>Lado da placa</source>
+            <translation>Board side</translation>
+        </message>
+        <message>
+            <source>De canto a canto</source>
+            <translation>Corner to corner</translation>
+        </message>
+        <message>
+            <source>Quanto o meio do lado sai da linha reta. Metade do comprimento dá meio círculo. Negativo curva para dentro.</source>
+            <translation>How far the middle of the side leaves the straight line. Half the length makes a half circle. Negative curves inwards.</translation>
+        </message>
+        <message>
+            <source>Curva (0 = reto)</source>
+            <translation>Curve (0 = straight)</translation>
+        </message>
+        <message>
+            <source>Desenhar o contorno da placa do zero</source>
+            <translation>Draw the board outline from scratch</translation>
+        </message>
+        <message>
+            <source>30,20 é um ponto a partir do canto de baixo à esquerda. @30,20 e 50&lt;90 partem do último ponto. Só 50 anda 50 mm na direção do mouse.</source>
+            <translation>30,20 is a point from the lower left corner. @30,20 and 50&lt;90 start at the last point. Just 50 goes 50 mm towards the mouse.</translation>
+        </message>
+        <message>
+            <source>Clique ou digite: 50 anda na direção do mouse, @50,20 anda para o lado e para cima, 50&lt;90 usa o ângulo. F8 trava reto, ? mostra os comandos.</source>
+            <translation>Click or type: 50 goes towards the mouse, @50,20 goes sideways and up, 50&lt;90 uses the angle. F8 locks straight, ? shows the commands.</translation>
+        </message>
+        <message>
+            <source>Linha</source>
+            <translation>Line</translation>
+        </message>
+        <message>
+            <source>Linhas, uma depois da outra. Segure o botão para riscar à mão livre</source>
+            <translation>Lines, one after the other. Hold the button to draw freehand</translation>
+        </message>
+        <message>
+            <source>Arco</source>
+            <translation>Arc</translation>
+        </message>
+        <message>
+            <source>Arco que continua na direção do lado de antes</source>
+            <translation>Arc that goes on in the direction of the side before</translation>
+        </message>
+        <message>
+            <source>Retângulo por dois cantos</source>
+            <translation>Rectangle by two corners</translation>
+        </message>
+        <message>
+            <source>Círculo</source>
+            <translation>Circle</translation>
+        </message>
+        <message>
+            <source>Círculo por centro e raio</source>
+            <translation>Circle by centre and radius</translation>
+        </message>
+        <message>
+            <source>Desenhar</source>
+            <translation>Draw</translation>
+        </message>
+        <message>
+            <source>Arredondar</source>
+            <translation>Fillet</translation>
+        </message>
+        <message>
+            <source>Arredonda os cantos em que você clicar</source>
+            <translation>Rounds the corners you click</translation>
+        </message>
+        <message>
+            <source>Espelhar</source>
+            <translation>Mirror</translation>
+        </message>
+        <message>
+            <source>Escala</source>
+            <translation>Scale</translation>
+        </message>
+        <message>
+            <source>Chanfrar</source>
+            <translation>Chamfer</translation>
+        </message>
+        <message>
+            <source>Corta na diagonal os cantos em que você clicar</source>
+            <translation>Cuts the corners you click diagonally</translation>
+        </message>
+        <message>
+            <source>Voltar</source>
+            <translation>Back</translation>
+        </message>
+        <message>
+            <source>Volta o último ponto, ou desfaz o último comando</source>
+            <translation>Takes back the last point, or undoes the last command</translation>
+        </message>
+        <message>
+            <source>Modificar</source>
+            <translation>Modify</translation>
+        </message>
+        <message>
+            <source>Terminar</source>
+            <translation>Finish</translation>
+        </message>
+        <message>
+            <source>Pronto</source>
+            <translation>Done</translation>
+        </message>
+        <message>
+            <source>Volta para as peças (Esc)</source>
+            <translation>Back to the parts (Esc)</translation>
+        </message>
+        <message>
+            <source>Contorno</source>
+            <translation>Outline</translation>
+        </message>
+        <message>
+            <source>Desenhar ou mexer no contorno da placa (C)</source>
+            <translation>Draw or edit the outline of the board (C)</translation>
+        </message>
+        <message>
+            <source>Refaz o que foi desfeito</source>
+            <translation>Does again what was undone</translation>
+        </message>
+        <message>
+            <source>Apagar o contorno da placa</source>
+            <translation>Delete the board outline</translation>
+        </message>
+        <message>
+            <source>Cortar</source>
+            <translation>Trim</translation>
+        </message>
+        <message>
+            <source>Corta o pedaço de linha em que você clicar, até onde outra linha cruza</source>
+            <translation>Cuts the piece of line you click, up to where another line crosses it</translation>
+        </message>
+        <message>
+            <source>Estender</source>
+            <translation>Extend</translation>
+        </message>
+        <message>
+            <source>Leva a ponta da linha até a próxima linha no caminho</source>
+            <translation>Takes the end of the line to the next line on its way</translation>
+        </message>
+        <message>
+            <source>Move uma figura. As peças ficam onde estão</source>
+            <translation>Moves a figure. The parts stay where they are</translation>
+        </message>
+        <message>
+            <source>Gira uma figura pelo ângulo que você digitar</source>
+            <translation>Rotates a figure by the angle you type</translation>
+        </message>
+        <message>
+            <source>Apaga só a figura ou a linha em que você clicar</source>
+            <translation>Deletes only the figure or line you click</translation>
+        </message>
+        <message>
+            <source>Espelha uma figura por um eixo de dois pontos</source>
+            <translation>Mirrors a figure across an axis of two points</translation>
+        </message>
+        <message>
+            <source>Aumenta ou diminui uma figura</source>
+            <translation>Makes a figure larger or smaller</translation>
+        </message>
+        <message>
+            <source>Apagar tudo</source>
+            <translation>Delete all</translation>
+        </message>
+        <message>
+            <source>Apaga o contorno e todas as figuras, para começar numa tela vazia</source>
+            <translation>Deletes the outline and all figures, to start on an empty canvas</translation>
+        </message>
+        <message>
+            <source>Fechar figura</source>
+            <translation>Close figure</translation>
+        </message>
+        <message>
+            <source>Liga o último ponto ao primeiro (C). Enter termina com a linha aberta</source>
+            <translation>Joins the last point to the first (C). Enter ends with the line open</translation>
+        </message>
+        <message>
+            <source>Apaga o contorno e começa numa tela vazia, com quantas figuras você quiser. A tecla P desenha sem apagar nada</source>
+            <translation>Deletes the outline and starts on an empty canvas, with as many figures as you want. The P key draws without deleting anything</translation>
+        </message>
+        <message>
+            <source>Escolher em 3D…</source>
+            <translation>Choose in 3D…</translation>
+        </message>
+        <message>
+            <source>Mostra lado a lado, em 3D, os formatos em que esta peça é vendida.</source>
+            <translation>Shows, side by side in 3D, the formats this part is sold in.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::BoardView</name>
+        <message>
+            <source>Clique num pino para começar a trilha. V põe uma via, Espaço muda o canto, Enter termina e Esc cancela.</source>
+            <translation>Click a pin to start the track. V adds a via, Space changes the corner, Enter ends it and Esc cancels.</translation>
+        </message>
+        <message>
+            <source>Clique onde o texto deve ficar.</source>
+            <translation>Click where the text should go.</translation>
+        </message>
+        <message>
+            <source>Clique onde vai o furo do parafuso. Esc termina.</source>
+            <translation>Click where the screw hole goes. Esc ends.</translation>
+        </message>
+        <message>
+            <source>A placa é de uma face só, então não tem via. Mude para duas faces nas Regras.</source>
+            <translation>The board has only one side, so there are no vias. Change to two sides in Rules.</translation>
+        </message>
+        <message>
+            <source>Trilha %1</source>
+            <translation>Track %1</translation>
+        </message>
+        <message>
+            <source>Furo de parafuso</source>
+            <translation>Screw hole</translation>
+        </message>
+        <message>
+            <source>Tamanho da placa</source>
+            <translation>Size of the board</translation>
+        </message>
+        <message>
+            <source>Mover</source>
+            <translation>Move</translation>
+        </message>
+        <message>
+            <source>Ligação: %1</source>
+            <translation>Connection: %1</translation>
+        </message>
+        <message>
+            <source>Girar</source>
+            <translation>Rotate</translation>
+        </message>
+        <message>
+            <source>Passar para o outro lado</source>
+            <translation>Move to the other side</translation>
+        </message>
+        <message>
+            <source>Apagar</source>
+            <translation>Delete</translation>
+        </message>
+        <message>
+            <source>Peças do circuito são apagadas no esquema. A placa acompanha sozinha.</source>
+            <translation>Parts of the circuit are deleted in the schematic. The board follows by itself.</translation>
+        </message>
+        <message>
+            <source>A placa precisa de pelo menos três cantos.</source>
+            <translation>The board needs at least three corners.</translation>
+        </message>
+        <message>
+            <source>Apagar canto</source>
+            <translation>Delete corner</translation>
+        </message>
+        <message>
+            <source>Contorno da placa</source>
+            <translation>Board outline</translation>
+        </message>
+        <message>
+            <source>Arraste um canto, ou a borda para criar outro. A bolinha no meio do lado faz a curva. Clique direito apaga, dois cliques pedem as medidas.</source>
+            <translation>Drag a corner, or the edge to add another. The dot in the middle of a side curves it. Right-click removes, double-click asks for the measures.</translation>
+        </message>
+        <message>
+            <source>Linhas só na horizontal e na vertical. F8 desliga.</source>
+            <translation>Lines only horizontal and vertical. F8 turns it off.</translation>
+        </message>
+        <message>
+            <source>Linhas em qualquer direção. F8 trava na horizontal e na vertical.</source>
+            <translation>Lines in any direction. F8 locks to horizontal and vertical.</translation>
+        </message>
+        <message>
+            <source>Apagar o contorno</source>
+            <translation>Delete the outline</translation>
+        </message>
+        <message>
+            <source>Clique para pôr cada canto, digite a medida e Enter, ou segure e risque à mão livre. Clique no primeiro ponto para fechar, ou Enter para deixar a linha aberta.</source>
+            <translation>Click to place each corner, type the measure and Enter, or hold and draw freehand. Click the first point to close, or press Enter to leave the line open.</translation>
+        </message>
+        <message>
+            <source>Para fechar, a figura precisa de pelo menos três cantos.</source>
+            <translation>To be closed, the figure needs at least three corners.</translation>
+        </message>
+        <message>
+            <source>A figura ficou pequena demais. Desenhe uma maior.</source>
+            <translation>The figure is too small. Draw a larger one.</translation>
+        </message>
+        <message>
+            <source>Desenhar figura</source>
+            <translation>Draw figure</translation>
+        </message>
+        <message>
+            <source>Tela vazia. Desenhe com Linha, Retângulo ou Círculo quantas figuras quiser. Ctrl+Z traz o contorno antigo de volta.</source>
+            <translation>Empty canvas. Draw as many figures as you want with Line, Rectangle or Circle. Ctrl+Z brings the old outline back.</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::BugReportDialog</name>
         <message>
             <source>O que aconteceu?</source>
@@ -4222,6 +7193,85 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
         </message>
     </context>
     <context>
+        <name>simc::ui::CardFilesBox</name>
+        <message>
+            <source>Arquivos no cartão</source>
+            <translation>Files on the card</translation>
+        </message>
+        <message>
+            <source>O que o programa grava aparece aqui depois de Parar, e fica no projeto quando você salva.</source>
+            <translation>What the program writes shows here after Stop, and stays in the project when you save it.</translation>
+        </message>
+        <message>
+            <source>O cartão está vazio, já formatado em FAT16.</source>
+            <translation>The card is empty, already formatted in FAT16.</translation>
+        </message>
+        <message>
+            <source>O programa formatou o cartão de outro jeito, e o PiscaLab só mostra arquivos em FAT16.</source>
+            <translation>The program formatted the card in another way, and PiscaLab only shows files in FAT16.</translation>
+        </message>
+        <message>
+            <source>Ver</source>
+            <translation>View</translation>
+        </message>
+        <message>
+            <source>Salvar como…</source>
+            <translation>Save as…</translation>
+        </message>
+        <message>
+            <source>Salvar arquivo do cartão</source>
+            <translation>Save a file of the card</translation>
+        </message>
+        <message>
+            <source>Copia o arquivo do cartão para o seu computador.</source>
+            <translation>Copies the file from the card to your computer.</translation>
+        </message>
+        <message>
+            <source>Pôr arquivo…</source>
+            <translation>Add file…</translation>
+        </message>
+        <message>
+            <source>Pôr um arquivo no cartão</source>
+            <translation>Put a file on the card</translation>
+        </message>
+        <message>
+            <source>Copia um arquivo do computador para o cartão. O nome fica com até 8 letras e 3 de extensão, como a biblioteca SD do Arduino espera.</source>
+            <translation>Copies a file from the computer to the card. The name is cut to 8 letters and 3 of extension, as the SD library of the Arduino expects.</translation>
+        </message>
+        <message>
+            <source>Tirar</source>
+            <translation>Remove</translation>
+        </message>
+        <message>
+            <source>Apaga este arquivo do cartão.</source>
+            <translation>Deletes this file from the card.</translation>
+        </message>
+        <message>
+            <source>Formatar o cartão</source>
+            <translation>Format the card</translation>
+        </message>
+        <message>
+            <source>Apaga tudo e deixa o cartão como novo.</source>
+            <translation>Deletes everything and leaves the card as new.</translation>
+        </message>
+        <message>
+            <source>Não consegui ler %1: %2</source>
+            <translation>I could not read %1: %2</translation>
+        </message>
+        <message>
+            <source>%1 não cabe no cartão, que tem 64 MB.</source>
+            <translation>%1 does not fit on the card, which has 64 MB.</translation>
+        </message>
+        <message>
+            <source>Não consegui gravar %1: %2</source>
+            <translation>I could not write %1: %2</translation>
+        </message>
+        <message>
+            <source>Só o começo do arquivo. Use Salvar como… para ter tudo.</source>
+            <translation>Only the beginning of the file. Use Save as… to have it all.</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::ComponentCreator</name>
         <message>
             <source>Criar componente</source>
@@ -4244,16 +7294,8 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
             <translation>Behavior</translation>
         </message>
         <message>
-            <source>PCB (pode ficar pra depois)</source>
-            <translation>PCB (can wait)</translation>
-        </message>
-        <message>
             <source>Verificar e salvar</source>
             <translation>Check and save</translation>
-        </message>
-        <message>
-            <source>O editor de PCB vem numa fase futura. O campo do footprint já existe no formato.</source>
-            <translation>The PCB editor comes in a future phase. The footprint field already exists in the format.</translation>
         </message>
         <message>
             <source>Salvar em</source>
@@ -4354,10 +7396,6 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
         <message>
             <source>Embaixo</source>
             <translation>Bottom</translation>
-        </message>
-        <message>
-            <source>Cada pino fica no lado escolhido na tabela (coluna Lado). O símbolo é uma caixa; dá para mudar os lados e os nomes como quiser.</source>
-            <translation>Each pin goes on the side chosen in the table (Side column). The symbol is a box; you can change the sides and names as you like.</translation>
         </message>
         <message>
             <source>2 · Pinos</source>
@@ -4480,10 +7518,6 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
             <translation>Chip</translation>
         </message>
         <message>
-            <source>Só os chips que o app realmente simula: os AVR da Microchip (com o simavr) e o ESP32 (com o QEMU). O ATmega328PB não existe no simavr 1.6.</source>
-            <translation>Only the chips the app really simulates: Microchip AVRs (with simavr) and the ESP32 (with QEMU). The ATmega328PB does not exist in simavr 1.6.</translation>
-        </message>
-        <message>
             <source>Clock</source>
             <translation>Clock</translation>
         </message>
@@ -4522,10 +7556,6 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
         <message>
             <source>Programas (%1);;Todos (*)</source>
             <translation>Programs (%1);;All (*)</translation>
-        </message>
-        <message>
-            <source>4 · Verificar</source>
-            <translation>4 · Check</translation>
         </message>
         <message>
             <source>Editar componente</source>
@@ -4686,10 +7716,6 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
             <translation>The component has no pins</translation>
         </message>
         <message>
-            <source>PCB (footprint) não definido. Pode ficar pra depois.</source>
-            <translation>PCB (footprint) not defined. It can wait.</translation>
-        </message>
-        <message>
             <source>Rodar o teste do %1</source>
             <translation>Run the %1 test</translation>
         </message>
@@ -4796,6 +7822,89 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
         <message>
             <source>Ex.: 16M, 8 MHz, 32,768k, 16E6.</source>
             <translation>E.g. 16M, 8 MHz, 32.768k, 16E6.</translation>
+        </message>
+        <message>
+            <source>Placa (pode ficar pra depois)</source>
+            <translation>Choose the footprint. Then check in the table which hole each pin goes to.</translation>
+        </message>
+        <message>
+            <source>Onde cada pino é soldado na placa. Sem isso, a peça simula igual, e dá para escolher depois.</source>
+            <translation>Where each pin is soldered on the board. Without it the part simulates just the same, and you can choose later.</translation>
+        </message>
+        <message>
+            <source>Desenhar o símbolo…</source>
+            <translation>Draw the symbol…</translation>
+        </message>
+        <message>
+            <source>Desenhe a peça do seu jeito e ponha cada pino onde quiser.</source>
+            <translation>Draw the part your own way and put each pin where you want.</translation>
+        </message>
+        <message>
+            <source>Voltar para a caixa</source>
+            <translation>Back to the box</translation>
+        </message>
+        <message>
+            <source>Tira o desenho e volta para a caixa automática.</source>
+            <translation>Removes the drawing and goes back to the automatic box.</translation>
+        </message>
+        <message>
+            <source>5 · Verificar</source>
+            <translation>5 · Check</translation>
+        </message>
+        <message>
+            <source>4 · Placa (PCB)</source>
+            <translation>4 · Board (PCB)</translation>
+        </message>
+        <message>
+            <source>Os pads onde a peça é soldada. O Nº do pino na tabela é o número do pad.</source>
+            <translation>The pads where the part is soldered. The No. of the pin in the table is the number of the pad.</translation>
+        </message>
+        <message>
+            <source>Escolher depois, na placa</source>
+            <translation>Choose later, on the board</translation>
+        </message>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1 (mine)</translation>
+        </message>
+        <message>
+            <source>Outro…</source>
+            <translation>Other…</translation>
+        </message>
+        <message>
+            <source>Criar ou importar…</source>
+            <translation>Create or import…</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n pino(s) ficam sem pad nesse encapsulamento.</source>
+            <translation>
+                <numerusform>%n pin has no pad in this footprint.</numerusform>
+                <numerusform>%n pins have no pad in this footprint.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>O modelo %1 já está dentro do componente.</source>
+            <translation>The model %1 is already inside the component.</translation>
+        </message>
+        <message>
+            <source>Símbolo desenhado por você. Mudar o Lado na tabela leva o pino para um lugar livre daquele lado.</source>
+            <translation>Symbol drawn by you. Changing the Side in the table takes the pin to a free place on that side.</translation>
+        </message>
+        <message>
+            <source>Cada pino fica no lado escolhido na tabela (coluna Lado). Para um símbolo com a cara da peça, use Desenhar o símbolo.</source>
+            <translation>Each pin is on the side chosen in the table (Side column). For a symbol that looks like the part, use Draw the symbol.</translation>
+        </message>
+        <message>
+            <source>Sem encapsulamento: escolha no passo 4, ou depois na placa (F6)</source>
+            <translation>No footprint: choose it in step 4, or later on the board (F6)</translation>
+        </message>
+        <message>
+            <source>Os pinos %1 e %2 estão no mesmo ponto do símbolo</source>
+            <translation>Pins %1 and %2 are at the same point of the symbol</translation>
+        </message>
+        <message>
+            <source>Só os chips que o app realmente simula: os AVR da Microchip, o ESP32 e o STM32F103. O ATmega328PB tem periféricos diferentes e ainda não é simulado.</source>
+            <translation>Only the chips the app really simulates: the AVR from Microchip, the ESP32 and the STM32F103. The ATmega328PB has different peripherals and is not simulated yet.</translation>
         </message>
     </context>
     <context>
@@ -5232,6 +8341,318 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
         <message>
             <source>Deixar a caixa em pé ou deitada</source>
             <translation>Turn the box vertical or horizontal</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::FootprintDialog</name>
+        <message>
+            <source>Encapsulamento de %1</source>
+            <translation>Footprint of %1</translation>
+        </message>
+        <message>
+            <source>ex.: Relé SRD-05VDC</source>
+            <translation>e.g. SRD-05VDC relay</translation>
+        </message>
+        <message>
+            <source>Nome</source>
+            <translation>Name</translation>
+        </message>
+        <message>
+            <source>Duas fileiras com furos (DIP, módulo)</source>
+            <translation>Two rows with holes (DIP, module)</translation>
+        </message>
+        <message>
+            <source>Uma fileira com furos (2 ou mais pernas)</source>
+            <translation>One row with holes (2 or more legs)</translation>
+        </message>
+        <message>
+            <source>SMD, duas fileiras (SOIC, SOT)</source>
+            <translation>SMD, two rows (SOIC, SOT)</translation>
+        </message>
+        <message>
+            <source>SMD, quatro lados (QFP, QFN)</source>
+            <translation>SMD, four sides (QFP, QFN)</translation>
+        </message>
+        <message>
+            <source>Livre: cada pad na tabela</source>
+            <translation>Free: each pad in the table</translation>
+        </message>
+        <message>
+            <source>Formato</source>
+            <translation>Shape</translation>
+        </message>
+        <message>
+            <source>Número de pinos</source>
+            <translation>Number of pins</translation>
+        </message>
+        <message>
+            <source>Entre uma perna e outra (e)</source>
+            <translation>Between one leg and the next (e)</translation>
+        </message>
+        <message>
+            <source>Do meio de uma perna ao meio da próxima. No datasheet: &quot;pitch&quot; ou &quot;e&quot;.</source>
+            <translation>From the middle of one leg to the middle of the next. In the datasheet: &quot;pitch&quot; or &quot;e&quot;.</translation>
+        </message>
+        <message>
+            <source>Entre as fileiras (E)</source>
+            <translation>Between the rows (E)</translation>
+        </message>
+        <message>
+            <source>Com furos: do meio de uma fileira ao meio da outra. SMD: de ponta a ponta das pernas, contando as pernas (&quot;E&quot; ou &quot;HE&quot;).</source>
+            <translation>With holes: from the middle of one row to the middle of the other. SMD: from tip to tip, legs included (&quot;E&quot; or &quot;HE&quot;).</translation>
+        </message>
+        <message>
+            <source>Grossura da perna (b)</source>
+            <translation>Leg thickness (b)</translation>
+        </message>
+        <message>
+            <source>Diâmetro do fio, ou o lado mais largo da perna. Use o máximo do datasheet. O furo sai com folga.</source>
+            <translation>Diameter of the wire, or the wider side of the leg. Use the maximum of the datasheet. The hole gets some room.</translation>
+        </message>
+        <message>
+            <source>Ponta que apoia na placa (L)</source>
+            <translation>Foot resting on the board (L)</translation>
+        </message>
+        <message>
+            <source>Quanto da perna encosta na placa. No datasheet: &quot;L&quot;.</source>
+            <translation>How much of the leg touches the board. In the datasheet: &quot;L&quot;.</translation>
+        </message>
+        <message>
+            <source>Corpo, na horizontal</source>
+            <translation>Body, horizontal</translation>
+        </message>
+        <message>
+            <source>Largura do corpo da peça, sem as pernas, como aparece no desenho ao lado.</source>
+            <translation>Width of the body, without the legs, as it appears in the drawing beside.</translation>
+        </message>
+        <message>
+            <source>Corpo, na vertical</source>
+            <translation>Body, vertical</translation>
+        </message>
+        <message>
+            <source>Altura do corpo da peça, sem as pernas, como aparece no desenho ao lado.</source>
+            <translation>Height of the body, without the legs, as it appears in the drawing beside.</translation>
+        </message>
+        <message>
+            <source>Metal embaixo, horizontal</source>
+            <translation>Metal below, horizontal</translation>
+        </message>
+        <message>
+            <source>Chapa de metal embaixo do chip, para o calor. 0 = não tem.</source>
+            <translation>Metal plate below the chip, for the heat. 0 = none.</translation>
+        </message>
+        <message>
+            <source>Metal embaixo, vertical</source>
+            <translation>Metal below, vertical</translation>
+        </message>
+        <message>
+            <source>Importar do KiCad (.kicad_mod)…</source>
+            <translation>Import from KiCad (.kicad_mod)…</translation>
+        </message>
+        <message>
+            <source>Muitos fabricantes e sites dão o encapsulamento nesse formato. O arquivo fica só no seu computador.</source>
+            <translation>Many manufacturers and sites offer the footprint in this format. The file stays only on your computer.</translation>
+        </message>
+        <message>
+            <source>Partir do que a peça usa agora</source>
+            <translation>Start from what the part uses now</translation>
+        </message>
+        <message>
+            <source>Carrega o encapsulamento atual para você ajustar os pads.</source>
+            <translation>Loads the current footprint so you can adjust the pads.</translation>
+        </message>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1 (mine)</translation>
+        </message>
+        <message>
+            <source>Pad</source>
+            <translation>Pad</translation>
+        </message>
+        <message>
+            <source>x</source>
+            <translation>x</translation>
+        </message>
+        <message>
+            <source>y</source>
+            <translation>y</translation>
+        </message>
+        <message>
+            <source>Largura</source>
+            <translation>Width</translation>
+        </message>
+        <message>
+            <source>Altura</source>
+            <translation>Height</translation>
+        </message>
+        <message>
+            <source>Furo</source>
+            <translation>Hole</translation>
+        </message>
+        <message>
+            <source>Forma</source>
+            <translation>Form</translation>
+        </message>
+        <message>
+            <source>Medidas em milímetros, a partir do meio da peça. Dê dois cliques para mudar. Furo 0 = SMD.</source>
+            <translation>Measures in millimetres, from the middle of the part. Double-click to change. Hole 0 = SMD.</translation>
+        </message>
+        <message>
+            <source>Mais um pad</source>
+            <translation>One more pad</translation>
+        </message>
+        <message>
+            <source>Copia o pad escolhido, ou o último.</source>
+            <translation>Copies the chosen pad, or the last one.</translation>
+        </message>
+        <message>
+            <source>Tirar pad</source>
+            <translation>Remove pad</translation>
+        </message>
+        <message>
+            <source>Guardar nos meus encapsulamentos</source>
+            <translation>Keep in my footprints</translation>
+        </message>
+        <message>
+            <source>Fica na sua biblioteca, para usar em outras placas. Sem isso, ele vai só dentro deste projeto.</source>
+            <translation>It stays in your library, to use on other boards. Without this, it goes only inside this project.</translation>
+        </message>
+        <message>
+            <source>Folha de teste (PDF)…</source>
+            <translation>Test sheet (PDF)…</translation>
+        </message>
+        <message>
+            <source>Imprime em tamanho real, para pôr a peça em cima do papel antes de fazer a placa.</source>
+            <translation>Prints at real size, to lay the part on the paper before making the board.</translation>
+        </message>
+        <message>
+            <source>Usar nesta peça</source>
+            <translation>Use in this part</translation>
+        </message>
+        <message>
+            <source>Cancelar</source>
+            <translation>Cancel</translation>
+        </message>
+        <message>
+            <source>Meu encapsulamento</source>
+            <translation>My footprint</translation>
+        </message>
+        <message>
+            <source>%1 × %2</source>
+            <translation>%1 × %2</translation>
+        </message>
+        <message>
+            <source>Calculado: pads de %1.</source>
+            <translation>Computed: pads of %1.</translation>
+        </message>
+        <message>
+            <source>Calculado: furos de %1 e pads de %2.</source>
+            <translation>Computed: holes of %1 and pads of %2.</translation>
+        </message>
+        <message numerus="yes">
+            <source>E mais %n aviso(s) como esses.</source>
+            <translation>
+                <numerusform>And %n more warning like these.</numerusform>
+                <numerusform>And %n more warnings like these.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>sem cobre</source>
+            <translation>no copper</translation>
+        </message>
+        <message>
+            <source>reto</source>
+            <translation>square</translation>
+        </message>
+        <message>
+            <source>redondo</source>
+            <translation>round</translation>
+        </message>
+        <message>
+            <source>reto ou redondo</source>
+            <translation>square or round</translation>
+        </message>
+        <message>
+            <source>Importar encapsulamento</source>
+            <translation>Import footprint</translation>
+        </message>
+        <message>
+            <source>Encapsulamento do KiCad (*.kicad_mod)</source>
+            <translation>KiCad footprint (*.kicad_mod)</translation>
+        </message>
+        <message>
+            <source>Não foi possível abrir %1: %2.</source>
+            <translation>Could not open %1: %2.</translation>
+        </message>
+        <message>
+            <source>Este arquivo não é um encapsulamento do KiCad com pads. Procure o arquivo que termina em .kicad_mod.</source>
+            <translation>This file is not a KiCad footprint with pads. Look for the file that ends in .kicad_mod.</translation>
+        </message>
+        <message numerus="yes">
+            <source>Importado: %n pad(s). Confira com o datasheet e com a folha de teste.</source>
+            <translation>
+                <numerusform>Imported: %n pad. Check it with the datasheet and the test sheet.</numerusform>
+                <numerusform>Imported: %n pads. Check them with the datasheet and the test sheet.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Pads de forma livre viraram retângulos do mesmo tamanho.</source>
+            <translation>Free-form pads became rectangles of the same size.</translation>
+        </message>
+        <message>
+            <source>Pads inclinados viraram o retângulo em volta deles.</source>
+            <translation>Tilted pads became the rectangle around them.</translation>
+        </message>
+        <message>
+            <source>Pads só na face de baixo ficaram de fora.</source>
+            <translation>Pads only on the bottom side were left out.</translation>
+        </message>
+        <message>
+            <source>Folha de teste salva em %1.</source>
+            <translation>Test sheet saved to %1.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::FootprintGallery</name>
+        <message>
+            <source>Escolher em 3D: %1</source>
+            <translation>Choose in 3D: %1</translation>
+        </message>
+        <message>
+            <source>Escolha a que se parece com a peça que você tem. Dois cliques já usam. Arraste a figura grande para girar.</source>
+            <translation>Choose the one that looks like the part you have. A double click uses it. Drag the large picture to turn it.</translation>
+        </message>
+        <message>
+            <source>Usar esta</source>
+            <translation>Use this one</translation>
+        </message>
+        <message>
+            <source>Cancelar</source>
+            <translation>Cancel</translation>
+        </message>
+        <message>
+            <source>SMD: soldada por cima da placa, sem furo.</source>
+            <translation>SMD: soldered on top of the board, no holes.</translation>
+        </message>
+        <message>
+            <source>Com pernas: passa pelos furos da placa.</source>
+            <translation>With legs: they go through the holes of the board.</translation>
+        </message>
+        <message>
+            <source>Potência: %1</source>
+            <translation>Power: %1</translation>
+        </message>
+        <message>
+            <source>Exemplos: %1</source>
+            <translation>Examples: %1</translation>
+        </message>
+        <message>
+            <source>Ordem dos pinos (1, 2, 3): %1</source>
+            <translation>Pin order (1, 2, 3): %1</translation>
+        </message>
+        <message>
+            <source>Espaço na placa: %1 × %2. Altura de uns %3 mm.</source>
+            <translation>Space on the board: %1 × %2. About %3 mm tall.</translation>
         </message>
     </context>
     <context>
@@ -6095,6 +9516,10 @@ Accurate: everything becomes SPICE, with real voltages and the analog parts incl
             <source>No circuito (%1)</source>
             <translation>In the circuit (%1)</translation>
         </message>
+        <message>
+            <source>Está na folha %1</source>
+            <translation>On sheet %1</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::LibraryPicker</name>
@@ -6818,6 +10243,14 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
             <translation>%1 (not saved yet)</translation>
         </message>
         <message>
+            <source>Placa (PCB)</source>
+            <translation>Board (PCB)</translation>
+        </message>
+        <message>
+            <source>Montar a placa de circuito impresso deste circuito (F6)</source>
+            <translation>Lay out the printed circuit board of this circuit (F6)</translation>
+        </message>
+        <message>
             <source>Relatar um defeito…</source>
             <translation>Report a bug…</translation>
         </message>
@@ -6842,12 +10275,428 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
             <translation>Opens the page of the new version, with what changed and the installer.</translation>
         </message>
         <message>
+            <source>Monitor serial</source>
+            <translation>Serial monitor</translation>
+        </message>
+        <message>
+            <source>%1 está sem programa: ninguém recebeu o texto.</source>
+            <translation>%1 has no program: nobody received the text.</translation>
+        </message>
+        <message>
+            <source>O programa de %1 está escrevendo na serial. Ctrl+6 abre o Monitor serial.</source>
+            <translation>The program of %1 is writing to the serial port. Ctrl+6 opens the Serial monitor.</translation>
+        </message>
+        <message>
+            <source>O programa de %1 foi compilado de novo: recomecei com a versão nova.</source>
+            <translation>The program of %1 was compiled again: started over with the new version.</translation>
+        </message>
+        <message>
+            <source>t = %1 · gráfico: últimos %2</source>
+            <translation>t = %1 · graph: last %2</translation>
+        </message>
+        <message>
+            <source>Folha do esquema…</source>
+            <translation>Schematic sheet…</translation>
+        </message>
+        <message>
+            <source>Exportar esquema em PDF…</source>
+            <translation>Export schematic to PDF…</translation>
+        </message>
+        <message>
+            <source>Tirar a folha</source>
+            <translation>Remove the sheet</translation>
+        </message>
+        <message>
+            <source>Mudar a folha</source>
+            <translation>Change the sheet</translation>
+        </message>
+        <message>
+            <source>Pôr a folha %1</source>
+            <translation>Add the %1 sheet</translation>
+        </message>
+        <message>
+            <source>Aperte Parar antes de criar a folha do esquema.</source>
+            <translation>Press Stop before creating the schematic sheet.</translation>
+        </message>
+        <message>
+            <source>Salvar o esquema em PDF</source>
+            <translation>Save the schematic as PDF</translation>
+        </message>
+        <message>
+            <source>PDF (*.pdf)</source>
+            <translation>PDF (*.pdf)</translation>
+        </message>
+        <message>
+            <source>Não foi possível exportar</source>
+            <translation>Could not export</translation>
+        </message>
+        <message>
+            <source>Propriedades da folha</source>
+            <translation>Sheet properties</translation>
+        </message>
+        <message>
+            <source>Esta folha não está ligada à que está rodando: ela fica parada.</source>
+            <translation>This sheet is not linked to the one that is running: it stays still.</translation>
+        </message>
+        <message>
             <source>Manual de uso (PDF)</source>
             <translation>User manual (PDF)</translation>
         </message>
         <message>
             <source>Não foi possível abrir o PDF. Ele está em %1</source>
             <translation>The PDF could not be opened. It is in %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::MillDialog</name>
+        <message>
+            <source>Fresar a placa numa CNC (G-code)</source>
+            <translation>Mill the board on a CNC (G-code)</translation>
+        </message>
+        <message>
+            <source> mm/min</source>
+            <translation> mm/min</translation>
+        </message>
+        <message>
+            <source>Máquina</source>
+            <translation>Machine</translation>
+        </message>
+        <message>
+            <source>O controle da máquina. GRBL é o das CNC pequenas, como a 3018.</source>
+            <translation>The controller of the machine. GRBL is the one of small CNCs, such as the 3018.</translation>
+        </message>
+        <message>
+            <source>Controle</source>
+            <translation>Controller</translation>
+        </message>
+        <message>
+            <source>Rotação</source>
+            <translation>Spindle speed</translation>
+        </message>
+        <message>
+            <source>Rotação da fresa. Use a que a sua máquina alcança.</source>
+            <translation>Speed of the spindle. Use one that your machine reaches.</translation>
+        </message>
+        <message>
+            <source> rpm</source>
+            <translation> rpm</translation>
+        </message>
+        <message>
+            <source>Altura para andar</source>
+            <translation>Travel height</translation>
+        </message>
+        <message>
+            <source>Quanto a fresa sobe para ir de um lugar a outro. Tem de passar por cima dos parafusos e grampos.</source>
+            <translation>How high the tool rises to go from one place to another. It must clear the screws and clamps.</translation>
+        </message>
+        <message>
+            <source>Espessura da placa</source>
+            <translation>Board thickness</translation>
+        </message>
+        <message>
+            <source>A comum é 1,6 mm.</source>
+            <translation>The usual one is 1.6 mm.</translation>
+        </message>
+        <message>
+            <source>1. Isolar: contornar as trilhas</source>
+            <translation>1. Isolate: go around the tracks</translation>
+        </message>
+        <message>
+            <source>Fresa V (ponta fina)</source>
+            <translation>V-bit (fine tip)</translation>
+        </message>
+        <message>
+            <source>Fresa reta</source>
+            <translation>End mill</translation>
+        </message>
+        <message>
+            <source>Fresa</source>
+            <translation>Tool</translation>
+        </message>
+        <message>
+            <source>Largura da ponta</source>
+            <translation>Tip width</translation>
+        </message>
+        <message>
+            <source>Vem escrita na fresa, por exemplo 0,1 mm.</source>
+            <translation>It is written on the tool, for example 0.1 mm.</translation>
+        </message>
+        <message>
+            <source>Ângulo</source>
+            <translation>Angle</translation>
+        </message>
+        <message>
+            <source>Ângulo inteiro da ponta. Os comuns são 20°, 30° e 60°.</source>
+            <translation>Full angle of the tip. Usual ones are 20°, 30° and 60°.</translation>
+        </message>
+        <message>
+            <source>Diâmetro</source>
+            <translation>Diameter</translation>
+        </message>
+        <message>
+            <source>Profundidade</source>
+            <translation>Depth</translation>
+        </message>
+        <message>
+            <source>O cobre comum tem 0,035 mm. Um pouco mais compensa a placa torta, mas a fresa V corta mais largo.</source>
+            <translation>Usual copper is 0.035 mm thick. A little more makes up for a warped board, but the V-bit cuts wider.</translation>
+        </message>
+        <message>
+            <source>Voltas</source>
+            <translation>Passes</translation>
+        </message>
+        <message>
+            <source>Cada volta deixa o espaço em volta da trilha mais largo, e fica mais fácil soldar.</source>
+            <translation>Each pass makes the gap around the track wider, and soldering gets easier.</translation>
+        </message>
+        <message>
+            <source>Avanço</source>
+            <translation>Feed</translation>
+        </message>
+        <message>
+            <source>Velocidade cortando para os lados</source>
+            <translation>Speed when cutting sideways</translation>
+        </message>
+        <message>
+            <source>Descida</source>
+            <translation>Plunge</translation>
+        </message>
+        <message>
+            <source>Velocidade entrando na placa</source>
+            <translation>Speed when entering the board</translation>
+        </message>
+        <message>
+            <source>2. Furar</source>
+            <translation>2. Drill</translation>
+        </message>
+        <message>
+            <source>ex.: 0,8; 1; 1,2</source>
+            <translation>e.g. 0.8; 1; 1.2</translation>
+        </message>
+        <message>
+            <source>Separe com ponto e vírgula. O app escolhe a mais próxima para cada furo.
+Vazio: ele diz quais brocas usar.</source>
+            <translation>Separate them with semicolons. The app picks the closest one for each hole.
+Empty: it tells you which drills to use.</translation>
+        </message>
+        <message>
+            <source>Brocas que você tem</source>
+            <translation>Drills you have</translation>
+        </message>
+        <message>
+            <source>3. Cortar o contorno</source>
+            <translation>3. Cut the outline</translation>
+        </message>
+        <message>
+            <source>Diâmetro. Ela também abre os furos maiores que ela.</source>
+            <translation>Diameter. It also opens the holes larger than itself.</translation>
+        </message>
+        <message>
+            <source>Desce por volta</source>
+            <translation>Depth per pass</translation>
+        </message>
+        <message>
+            <source>Fresa fina quebra se cortar fundo de uma vez.</source>
+            <translation>A thin tool breaks if it cuts deep at once.</translation>
+        </message>
+        <message>
+            <source>Pontes</source>
+            <translation>Tabs</translation>
+        </message>
+        <message>
+            <source>Pedaços que ficam sem cortar, para a placa não se soltar no fim. Depois você corta com alicate.</source>
+            <translation>Bits left uncut, so that the board does not come loose at the end. You cut them later with pliers.</translation>
+        </message>
+        <message>
+            <source>Largura da ponte</source>
+            <translation>Tab width</translation>
+        </message>
+        <message>
+            <source>Roda do mouse aproxima, arrastar move, dois cliques mostram tudo</source>
+            <translation>Mouse wheel zooms, dragging moves, double-click shows everything</translation>
+        </message>
+        <message>
+            <source>Um arquivo para cada fresa ou broca, nesta ordem. Clique para ver o caminho:</source>
+            <translation>One file for each tool or drill, in this order. Click to see the path:</translation>
+        </message>
+        <message>
+            <source>Fechar</source>
+            <translation>Close</translation>
+        </message>
+        <message>
+            <source>Salvar os arquivos…</source>
+            <translation>Save the files…</translation>
+        </message>
+        <message>
+            <source>Onde salvar os arquivos da fresa</source>
+            <translation>Where to save the milling files</translation>
+        </message>
+        <message>
+            <source>Não foi possível exportar</source>
+            <translation>Could not export</translation>
+        </message>
+        <message>
+            <source>em cima</source>
+            <translation>on top</translation>
+        </message>
+        <message>
+            <source>embaixo</source>
+            <translation>on the bottom</translation>
+        </message>
+        <message>
+            <source>Furos dos pinos de alinhar, fresa de %1</source>
+            <translation>Holes of the alignment pins, %1 tool</translation>
+        </message>
+        <message>
+            <source>Isolar as trilhas</source>
+            <translation>Isolate the tracks</translation>
+        </message>
+        <message numerus="yes">
+            <source>Furar com broca de %1 (%n furo(s))</source>
+            <translation>
+                <numerusform>Drill with the %1 drill (%n hole)</numerusform>
+                <numerusform>Drill with the %1 drill (%n holes)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Cortar o contorno, fresa de %1</source>
+            <translation>Cut the outline, %1 tool</translation>
+        </message>
+        <message>
+            <source>alinhar</source>
+            <comment>file name</comment>
+            <translation>align</translation>
+        </message>
+        <message>
+            <source>isolar-cima</source>
+            <comment>file name</comment>
+            <translation>isolate-top</translation>
+        </message>
+        <message>
+            <source>isolar-baixo</source>
+            <comment>file name</comment>
+            <translation>isolate-bottom</translation>
+        </message>
+        <message>
+            <source>furar</source>
+            <comment>file name</comment>
+            <translation>drill</translation>
+        </message>
+        <message>
+            <source>cortar</source>
+            <comment>file name</comment>
+            <translation>cut</translation>
+        </message>
+        <message>
+            <source>A fresa tira %1 de largura nesta profundidade.</source>
+            <translation>The tool cuts %1 wide at this depth.</translation>
+        </message>
+        <message>
+            <source>cerca de %1 min</source>
+            <translation>about %1 min</translation>
+        </message>
+        <message>
+            <source>vire a placa antes</source>
+            <translation>turn the board over first</translation>
+        </message>
+        <message>
+            <source>um pad sem ligação</source>
+            <translation>a pad with no net</translation>
+        </message>
+        <message>
+            <source>A fresa não cabe entre %1 e %2, e eles ficam em curto.</source>
+            <translation>The tool does not fit between %1 and %2, and they end up shorted.</translation>
+        </message>
+        <message numerus="yes">
+            <source>E mais %n lugar(es).</source>
+            <translation>
+                <numerusform>And %n more place.</numerusform>
+                <numerusform>And %n more places.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Use uma ponta mais fina, corte mais raso ou afaste as trilhas.</source>
+            <translation>Use a finer tip, cut shallower or move the tracks apart.</translation>
+        </message>
+        <message>
+            <source>Furo de %1: a broca mais próxima que você tem é a de %2.</source>
+            <translation>Hole of %1: the closest drill you have is %2.</translation>
+        </message>
+        <message>
+            <source>%1: arquivos para fresar a placa</source>
+            <translation>%1: files to mill the board</translation>
+        </message>
+        <message>
+            <source>Placa de %1 x %2, com %3 de espessura.</source>
+            <translation>Board of %1 x %2, %3 thick.</translation>
+        </message>
+        <message>
+            <source>Use uma chapa com pelo menos 10 mm de sobra em cada lado, bem presa e plana, com uma madeira embaixo.</source>
+            <translation>Use a sheet with at least 10 mm to spare on each side, held firm and flat, with a piece of wood under it.</translation>
+        </message>
+        <message>
+            <source>Em todos os arquivos:</source>
+            <translation>In every file:</translation>
+        </message>
+        <message>
+            <source>- X0 Y0 é o canto de baixo, à esquerda, da placa. Não mude esse ponto até terminar.</source>
+            <translation>- X0 Y0 is the lower left corner of the board. Do not change this point until the end.</translation>
+        </message>
+        <message>
+            <source>- Z0 é o topo do cobre. Trocou a fresa ou a broca? Acerte o Z0 de novo.</source>
+            <translation>- Z0 is the top of the copper. Changed the tool or the drill? Set Z0 again.</translation>
+        </message>
+        <message>
+            <source>- A primeira vez, rode com a fresa bem acima da placa, para ver se o caminho cabe.</source>
+            <translation>- The first time, run it with the tool well above the board, to see if the path fits.</translation>
+        </message>
+        <message>
+            <source>Prenda a chapa com a face de cima (a das peças) virada para você.</source>
+            <translation>Hold the sheet with the top side (the one of the parts) facing you.</translation>
+        </message>
+        <message>
+            <source>Prenda a chapa com a face de baixo (a das soldas) virada para você.</source>
+            <translation>Hold the sheet with the bottom side (the one of the solder) facing you.</translation>
+        </message>
+        <message>
+            <source>Vire a chapa da esquerda para a direita e encaixe nos mesmos pinos. X0 Y0 continua no mesmo lugar da mesa.</source>
+            <translation>Turn the sheet over from left to right and fit it on the same pins. X0 Y0 stays at the same place of the table.</translation>
+        </message>
+        <message>
+            <source>As velocidades são valores de partida. Compare com o que o fabricante da sua fresa diz.</source>
+            <translation>The speeds are starting values. Compare them with what the maker of your tool says.</translation>
+        </message>
+        <message>
+            <source>O pó da placa faz mal: use máscara, óculos e aspirador.</source>
+            <translation>The dust of the board is harmful: use a mask, goggles and a vacuum cleaner.</translation>
+        </message>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>Could not write to %1: %2.</translation>
+        </message>
+        <message>
+            <source>sem permissão</source>
+            <translation>no permission</translation>
+        </message>
+        <message>
+            <source>LEIA-ME.txt</source>
+            <comment>file name</comment>
+            <translation>README.txt</translation>
+        </message>
+        <message>
+            <source>   Ponha um pino de %1 em cada furo. Eles entram na madeira e guardam a posição.</source>
+            <translation>   Put a %1 pin in each hole. They go into the wood and keep the position.</translation>
+        </message>
+        <message>
+            <source>Isolar as trilhas, %1</source>
+            <translation>Isolate the tracks, %1</translation>
+        </message>
+        <message numerus="yes">
+            <source>A fresa de %1 não entra em %n recorte(s) do contorno, que vão ficar sem cortar.</source>
+            <translation>
+                <numerusform>The %1 tool does not fit in %n notch of the outline, which will stay uncut.</numerusform>
+                <numerusform>The %1 tool does not fit in %n notches of the outline, which will stay uncut.</numerusform>
+            </translation>
         </message>
     </context>
     <context>
@@ -6955,12 +10804,439 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
             <source>Vai criar %1</source>
             <translation>Will create %1</translation>
         </message>
+        <message>
+            <source>Desenhar numa folha para imprimir, com moldura e legenda</source>
+            <translation>Draw on a sheet for printing, with a frame and title block</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::OrientationCube</name>
+        <message>
+            <source>SUPERIOR</source>
+            <translation>TOP</translation>
+        </message>
+        <message>
+            <source>FRONTAL</source>
+            <translation>FRONT</translation>
+        </message>
+        <message>
+            <source>DIREITA</source>
+            <translation>RIGHT</translation>
+        </message>
+        <message>
+            <source>POSTERIOR</source>
+            <translation>BACK</translation>
+        </message>
+        <message>
+            <source>ESQUERDA</source>
+            <translation>LEFT</translation>
+        </message>
+        <message>
+            <source>INFERIOR</source>
+            <translation>BOTTOM</translation>
+        </message>
+        <message>
+            <source>Voltar para a vista inicial (Home)</source>
+            <translation>Back to the first view (Home)</translation>
+        </message>
+        <message>
+            <source>Girar 90°</source>
+            <translation>Turn 90°</translation>
+        </message>
+        <message>
+            <source>Clique para ver esta face de frente. Arraste o cubo para girar.</source>
+            <translation>Click to look straight at this face. Drag the cube to turn.</translation>
+        </message>
+        <message>
+            <source>Clique para ver por esta aresta. Arraste o cubo para girar.</source>
+            <translation>Click to look from this edge. Drag the cube to turn.</translation>
+        </message>
+        <message>
+            <source>Clique para ver por este canto. Arraste o cubo para girar.</source>
+            <translation>Click to look from this corner. Drag the cube to turn.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::OutlineCommands</name>
+        <message>
+            <source>Comando:</source>
+            <translation>Command:</translation>
+        </message>
+        <message>
+            <source>Arco, primeiro ponto:</source>
+            <translation>Arc, first point:</translation>
+        </message>
+        <message>
+            <source>Linha, primeiro ponto:</source>
+            <translation>Line, first point:</translation>
+        </message>
+        <message>
+            <source>Círculo, centro:</source>
+            <translation>Circle, centre:</translation>
+        </message>
+        <message>
+            <source>Raio [D30 = diâmetro 30]:</source>
+            <translation>Radius [D30 = diameter 30]:</translation>
+        </message>
+        <message>
+            <source>Retângulo, primeiro canto:</source>
+            <translation>Rectangle, first corner:</translation>
+        </message>
+        <message>
+            <source>Outro canto (@largura,altura):</source>
+            <translation>Other corner (@width,height):</translation>
+        </message>
+        <message>
+            <source>Arredondar com raio %1: clique no canto ou digite outro raio:</source>
+            <translation>Fillet with radius %1: click the corner or type another radius:</translation>
+        </message>
+        <message>
+            <source>Chanfrar com %1 mm: clique no canto ou digite outra medida:</source>
+            <translation>Chamfer by %1 mm: click the corner or type another measure:</translation>
+        </message>
+        <message>
+            <source>Mover para:</source>
+            <translation>Move to:</translation>
+        </message>
+        <message>
+            <source>Escala (2 dobra, 0.5 divide por dois):</source>
+            <translation>Scale (2 doubles, 0.5 halves):</translation>
+        </message>
+        <message>
+            <source>Girar o contorno</source>
+            <translation>Rotate the outline</translation>
+        </message>
+        <message>
+            <source>Escala do contorno</source>
+            <translation>Scale the outline</translation>
+        </message>
+        <message>
+            <source>Não conheço o comando “%1”. Digite ? para ver a lista.</source>
+            <translation>I do not know the command “%1”. Type ? to see the list.</translation>
+        </message>
+        <message>
+            <source>Não entendi “%1”. Use 30,20 ou @30,20 ou 50&lt;90, com ponto nos decimais.</source>
+            <translation>I did not understand “%1”. Use 30,20 or @30,20 or 50&lt;90, with a point for decimals.</translation>
+        </message>
+        <message>
+            <source>Mover o contorno</source>
+            <translation>Move the outline</translation>
+        </message>
+        <message>
+            <source>Este canto encosta num lado curvo, e o raio não vale nele.</source>
+            <translation>This corner touches a curved side, where a radius has no effect.</translation>
+        </message>
+        <message>
+            <source>O chanfro não cabe neste canto, ou um dos lados é curvo.</source>
+            <translation>The chamfer does not fit in this corner, or one of its sides is curved.</translation>
+        </message>
+        <message>
+            <source>Arredondar canto</source>
+            <translation>Round corner</translation>
+        </message>
+        <message>
+            <source>Chanfrar canto</source>
+            <translation>Chamfer corner</translation>
+        </message>
+        <message>
+            <source>Espelhar, primeiro ponto do eixo:</source>
+            <translation>Mirror, first point of the axis:</translation>
+        </message>
+        <message>
+            <source>Segundo ponto do eixo [F8 trava reto]:</source>
+            <translation>Second point of the axis [F8 locks straight]:</translation>
+        </message>
+        <message>
+            <source>Espelhar o contorno</source>
+            <translation>Mirror the outline</translation>
+        </message>
+        <message>
+            <source>Ainda não há contorno para modificar. Desenhe um com L, REC ou C.</source>
+            <translation>There is no outline to modify yet. Draw one with L, REC or C.</translation>
+        </message>
+        <message>
+            <source>Fim do arco [L linha, U volta, Enter termina]:</source>
+            <translation>End of the arc [L line, U back, Enter ends]:</translation>
+        </message>
+        <message>
+            <source>Próximo ponto [A arco, U volta, Enter termina]:</source>
+            <translation>Next point [A arc, U back, Enter ends]:</translation>
+        </message>
+        <message>
+            <source>Fim do arco [L linha, U volta, C fecha, Enter termina]:</source>
+            <translation>End of the arc [L line, U back, C closes, Enter ends]:</translation>
+        </message>
+        <message>
+            <source>Próximo ponto [A arco, U volta, C fecha, Enter termina]:</source>
+            <translation>Next point [A arc, U back, C closes, Enter ends]:</translation>
+        </message>
+        <message>
+            <source>Mover, ponto de base:</source>
+            <translation>Move, base point:</translation>
+        </message>
+        <message>
+            <source>Apagar: clique na figura ou na linha [T apaga tudo]:</source>
+            <translation>Delete: click the figure or the line [ALL deletes everything]:</translation>
+        </message>
+        <message>
+            <source>Cortar: clique no pedaço que sobra, Enter termina:</source>
+            <translation>Trim: click the piece that is too much, Enter ends:</translation>
+        </message>
+        <message>
+            <source>Estender: clique perto da ponta da linha, Enter termina:</source>
+            <translation>Extend: click near the end of the line, Enter ends:</translation>
+        </message>
+        <message>
+            <source>Clique na figura [T = todas]:</source>
+            <translation>Click the figure [ALL = all of them]:</translation>
+        </message>
+        <message>
+            <source>Girar, ângulo em graus:</source>
+            <translation>Rotate, angle in degrees:</translation>
+        </message>
+        <message>
+            <source>O pedaço em vermelho sai, até onde outra linha cruza. Sem cruzamento, sai o lado inteiro. Quando a volta fica fechada, ela vira a placa.</source>
+            <translation>The red piece goes, up to where another line crosses it. Without a crossing the whole side goes. Once the loop is closed, it becomes the board.</translation>
+        </message>
+        <message>
+            <source>O pedaço em azul entra: a ponta mais perto do mouse segue reto, ou na mesma curva, até a próxima linha.</source>
+            <translation>The blue piece is added: the end nearest to the mouse goes on straight, or along the same curve, to the next line.</translation>
+        </message>
+        <message>
+            <source>A figura em vermelho sai inteira. As outras ficam.</source>
+            <translation>The red figure goes whole. The others stay.</translation>
+        </message>
+        <message>
+            <source>O comando vale só para a figura em que você clicar.</source>
+            <translation>The command is only for the figure you click.</translation>
+        </message>
+        <message>
+            <source>L linha, A arco, REC retângulo, C círculo, F arredonda um canto, CHA chanfra, TR corta o que sobra, EX estende até a próxima linha, E apaga uma figura, DEL apaga tudo, M move, RO gira, MI espelha, SC escala, U desfaz, Z mostra tudo.</source>
+            <translation>L line, A arc, REC rectangle, C circle, F rounds a corner, CHA chamfers, TR trims what is too much, EX extends to the next line, E deletes a figure, DEL deletes everything, M moves, RO rotates, MI mirrors, SC scales, U undoes, Z shows everything.</translation>
+        </message>
+        <message>
+            <source>Desenhar figura</source>
+            <translation>Draw figure</translation>
+        </message>
+        <message>
+            <source>Clique em cima de uma linha da figura.</source>
+            <translation>Click on a line of the figure.</translation>
+        </message>
+        <message>
+            <source>Apagar figura</source>
+            <translation>Delete figure</translation>
+        </message>
+        <message>
+            <source>Cortar</source>
+            <translation>Trim</translation>
+        </message>
+        <message>
+            <source>Clique em cima do pedaço de linha que deve sair.</source>
+            <translation>Click on the piece of line that should go.</translation>
+        </message>
+        <message>
+            <source>Estender</source>
+            <translation>Extend</translation>
+        </message>
+        <message>
+            <source>Clique em cima da linha, perto da ponta que deve crescer.</source>
+            <translation>Click on the line, near the end that should grow.</translation>
+        </message>
+        <message>
+            <source>Esta figura está fechada e não tem ponta para estender.</source>
+            <translation>This figure is closed and has no end to extend.</translation>
+        </message>
+        <message>
+            <source>Não há nenhuma linha no caminho desta ponta. Desenhe uma até onde ela deve chegar.</source>
+            <translation>There is no line on the way of this end. Draw one where it should arrive.</translation>
+        </message>
+        <message>
+            <source>Pronto: a placa tem %1.</source>
+            <translation>Done: the board is %1.</translation>
+        </message>
+        <message numerus="yes">
+            <source>A maior figura fechada é a placa (%1). Ao lado dela há %n figura(s) ou linha(s) solta(s): Cortar, Estender ou Apagar resolve(m).</source>
+            <translation>
+                <numerusform>The largest closed figure is the board (%1). Besides it there is %n loose figure or line: use Trim, Extend or Delete.</numerusform>
+                <numerusform>The largest closed figure is the board (%1). Besides it there are %n loose figures or lines: use Trim, Extend or Delete.</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Nenhuma figura está fechada ainda. Una as pontas marcadas em vermelho com Linha, Estender ou Cortar, e ela vira a placa.</source>
+            <translation>No figure is closed yet. Join the ends marked in red with Line, Extend or Trim, and it becomes the board.</translation>
+        </message>
+        <message>
+            <source>Tela vazia. Desenhe com L, REC ou C.</source>
+            <translation>Empty canvas. Draw with L, REC or C.</translation>
+        </message>
+        <message>
+            <source>A figura ficaria menor que 0,5 mm ou grande demais. Digite outra medida.</source>
+            <translation>The figure would be smaller than 0.5 mm or too large. Type another measure.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::PageBar</name>
+        <message>
+            <source>Nova folha neste projeto</source>
+            <translation>New sheet in this project</translation>
+        </message>
+        <message>
+            <source>Ligar folhas</source>
+            <translation>Link sheets</translation>
+        </message>
+        <message>
+            <source>Folhas ligadas são um circuito só: rodam juntas, e os rótulos com o mesmo nome se conectam.</source>
+            <translation>Linked sheets are a single circuit: they run together, and labels with the same name connect.</translation>
+        </message>
+        <message>
+            <source>%1 ligada com:</source>
+            <translation>%1 linked with:</translation>
+        </message>
+        <message>
+            <source>Ligar todas</source>
+            <translation>Link all</translation>
+        </message>
+        <message>
+            <source>%1 está ligada a esta folha.</source>
+            <translation>%1 is linked to this sheet.</translation>
+        </message>
+        <message>
+            <source>Dois cliques mudam o nome e as propriedades.</source>
+            <translation>Double-click to change the name and the properties.</translation>
+        </message>
+        <message>
+            <source>Renomear…</source>
+            <translation>Rename…</translation>
+        </message>
+        <message>
+            <source>Propriedades da folha…</source>
+            <translation>Sheet properties…</translation>
+        </message>
+        <message>
+            <source>Mudar a ordem das folhas</source>
+            <translation>Change the order of the sheets</translation>
+        </message>
+        <message>
+            <source>Mover para a esquerda</source>
+            <translation>Move left</translation>
+        </message>
+        <message>
+            <source>Mover para a direita</source>
+            <translation>Move right</translation>
+        </message>
+        <message>
+            <source>Apagar folha</source>
+            <translation>Delete sheet</translation>
+        </message>
+        <message>
+            <source>Nova folha</source>
+            <translation>New sheet</translation>
+        </message>
+        <message>
+            <source>Folha %1</source>
+            <translation>Sheet %1</translation>
+        </message>
+        <message>
+            <source>Apagar a folha %1 com tudo o que está nela? Ctrl+Z traz de volta.</source>
+            <translation>Delete sheet %1 with everything on it? Ctrl+Z brings it back.</translation>
+        </message>
+        <message>
+            <source>Apagar a folha %1</source>
+            <translation>Delete sheet %1</translation>
+        </message>
+        <message>
+            <source>Nome da folha</source>
+            <translation>Sheet name</translation>
+        </message>
+        <message>
+            <source>Nome da folha (ex.: Alimentação):</source>
+            <translation>Sheet name (e.g. Power supply):</translation>
+        </message>
+        <message>
+            <source>Renomear a folha para %1</source>
+            <translation>Rename the sheet to %1</translation>
+        </message>
+        <message>
+            <source>Ligar %1 com %2</source>
+            <translation>Link %1 with %2</translation>
+        </message>
+        <message>
+            <source>Separar %1 de %2</source>
+            <translation>Separate %1 from %2</translation>
+        </message>
+        <message>
+            <source>Ligar todas as folhas</source>
+            <translation>Link all sheets</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::PdfView</name>
         <message>
             <source>Abra o PDF do datasheet para começar.</source>
             <translation>Open the datasheet PDF to start.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::PrintDialog</name>
+        <message>
+            <source>Exportar o esquema em PDF</source>
+            <translation>Export the schematic to PDF</translation>
+        </message>
+        <message>
+            <source>Colorido</source>
+            <translation>Colour</translation>
+        </message>
+        <message>
+            <source>Preto e branco</source>
+            <translation>Black and white</translation>
+        </message>
+        <message>
+            <source>Papel da impressão</source>
+            <translation>Printing paper</translation>
+        </message>
+        <message>
+            <source>Cores</source>
+            <translation>Colours</translation>
+        </message>
+        <message>
+            <source>Salvar PDF…</source>
+            <translation>Save PDF…</translation>
+        </message>
+        <message>
+            <source>Na impressora, escolha o papel %1 e o tamanho real (100 %).</source>
+            <translation>At the printer, choose %1 paper and actual size (100 %).</translation>
+        </message>
+        <message>
+            <source>A folha %1 sai ampliada inteira, com %2 % do tamanho.</source>
+            <translation>The whole %1 sheet comes out enlarged, at %2 % of its size.</translation>
+        </message>
+        <message>
+            <source>A folha %1 sai reduzida inteira, com %2 % do tamanho: confira se dá para ler.</source>
+            <translation>The whole %1 sheet comes out reduced, at %2 % of its size: check that it can be read.</translation>
+        </message>
+        <message>
+            <source>Todas (%1 páginas)</source>
+            <translation>All (%1 pages)</translation>
+        </message>
+        <message>
+            <source>Só esta: %1</source>
+            <translation>Only this one: %1</translation>
+        </message>
+        <message>
+            <source>Folhas</source>
+            <translation>Sheets</translation>
+        </message>
+        <message>
+            <source>O de cada folha</source>
+            <translation>The one of each sheet</translation>
+        </message>
+        <message>
+            <source>Folha anterior</source>
+            <translation>Previous sheet</translation>
+        </message>
+        <message>
+            <source>Próxima folha</source>
+            <translation>Next sheet</translation>
         </message>
     </context>
     <context>
@@ -7113,8 +11389,8 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
             <translation>QEMU</translation>
         </message>
         <message>
-            <source>simavr</source>
-            <translation>simavr</translation>
+            <source>próprio app</source>
+            <translation>the app itself</translation>
         </message>
         <message>
             <source>nenhum programa</source>
@@ -7203,6 +11479,238 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
         <message>
             <source>&quot;%1&quot; não é um valor válido. Exemplos: 4,7k  10u  100m  2,2M  1E-3.</source>
             <translation>&quot;%1&quot; is not a valid value. Examples: 4.7k  10u  100m  2.2M  1E-3.</translation>
+        </message>
+        <message>
+            <source>O programa gravou dados no chip</source>
+            <translation>The program stored data in the chip</translation>
+        </message>
+        <message>
+            <source>Ficam guardados para a próxima vez, como na EEPROM ou na flash do chip de verdade. Salve o projeto para levá-los junto.</source>
+            <translation>They are kept for the next time, as in the EEPROM or the flash of the real chip. Save the project to take them along.</translation>
+        </message>
+        <message>
+            <source>Apagar dados</source>
+            <translation>Erase data</translation>
+        </message>
+        <message>
+            <source>Deixa essa memória como a de um chip novo. O programa continua.</source>
+            <translation>Leaves this memory like that of a new chip. The program stays.</translation>
+        </message>
+        <message>
+            <source>O programa acertou este relógio</source>
+            <translation>The program has set this clock</translation>
+        </message>
+        <message>
+            <source>Voltar à hora do computador</source>
+            <translation>Back to the time of the computer</translation>
+        </message>
+        <message>
+            <source>Escolher em 3D…</source>
+            <translation>Choose in 3D…</translation>
+        </message>
+        <message>
+            <source>Abre a placa e mostra, em 3D, os formatos em que esta peça é vendida.</source>
+            <translation>Opens the board and shows, in 3D, the formats this part is sold in.</translation>
+        </message>
+        <message>
+            <source>Mudar o texto…</source>
+            <translation>Change the text…</translation>
+        </message>
+        <message>
+            <source>Título</source>
+            <translation>Title</translation>
+        </message>
+        <message>
+            <source>Largura</source>
+            <translation>Width</translation>
+        </message>
+        <message>
+            <source>Altura</source>
+            <translation>Height</translation>
+        </message>
+        <message>
+            <source>Cor do texto</source>
+            <translation>Text colour</translation>
+        </message>
+        <message>
+            <source>Cinza</source>
+            <translation>Grey</translation>
+        </message>
+        <message>
+            <source>Azul</source>
+            <translation>Blue</translation>
+        </message>
+        <message>
+            <source>Verde</source>
+            <translation>Green</translation>
+        </message>
+        <message>
+            <source>Amarelo</source>
+            <translation>Yellow</translation>
+        </message>
+        <message>
+            <source>Laranja</source>
+            <translation>Orange</translation>
+        </message>
+        <message>
+            <source>Vermelho</source>
+            <translation>Red</translation>
+        </message>
+        <message>
+            <source>Roxo</source>
+            <translation>Purple</translation>
+        </message>
+        <message>
+            <source>Cor</source>
+            <translation>Colour</translation>
+        </message>
+        <message>
+            <source>Cheia</source>
+            <translation>Solid</translation>
+        </message>
+        <message>
+            <source>Tracejada</source>
+            <translation>Dashed</translation>
+        </message>
+        <message>
+            <source>Pontilhada</source>
+            <translation>Dotted</translation>
+        </message>
+        <message>
+            <source>Linha</source>
+            <translation>Line</translation>
+        </message>
+        <message>
+            <source>Espessura</source>
+            <translation>Thickness</translation>
+        </message>
+        <message>
+            <source>Fundo colorido</source>
+            <translation>Coloured background</translation>
+        </message>
+        <message>
+            <source>Tamanho da letra</source>
+            <translation>Letter size</translation>
+        </message>
+        <message>
+            <source>Negrito</source>
+            <translation>Bold</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>Text</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>Rectangle</translation>
+        </message>
+        <message>
+            <source>Só um desenho: não muda o circuito. Arraste para mover, dois cliques mudam o texto.</source>
+            <translation>Only a drawing: it does not change the circuit. Drag to move, double-click to change the text.</translation>
+        </message>
+        <message>
+            <source>Só um desenho: não muda o circuito. Arraste a borda para mover e os quadradinhos para mudar o tamanho.</source>
+            <translation>Only a drawing: it does not change the circuit. Drag the border to move it and the small squares to resize it.</translation>
+        </message>
+        <message>
+            <source>Oscilador interno: PLL de %1</source>
+            <translation>Internal oscillator: %1 PLL</translation>
+        </message>
+        <message>
+            <source>Oscilador interno: %1</source>
+            <translation>Internal oscillator: %1</translation>
+        </message>
+        <message>
+            <source>Cristal de %1 a %2</source>
+            <translation>Crystal, %1 to %2</translation>
+        </message>
+        <message>
+            <source>Cristal de %1 a %2, oscilador forte (full swing)</source>
+            <translation>Crystal, %1 to %2, full swing oscillator</translation>
+        </message>
+        <message>
+            <source>Cristal de relógio, 32,768 kHz</source>
+            <translation>Watch crystal, 32.768 kHz</translation>
+        </message>
+        <message>
+            <source>Sinal externo no pino XTAL1</source>
+            <translation>External signal at the XTAL1 pin</translation>
+        </message>
+        <message>
+            <source>Valor que o PiscaLab não simula</source>
+            <translation>A value that PiscaLab does not simulate</translation>
+        </message>
+        <message>
+            <source>Fonte do clock de %1</source>
+            <translation>Clock source of %1</translation>
+        </message>
+        <message>
+            <source>No chip real isto é gravado nos fuses CKSEL. O cristal é uma peça à parte, ligada em XTAL1 e XTAL2.</source>
+            <translation>In the real chip this is written in the CKSEL fuses. The crystal is a separate part, wired to XTAL1 and XTAL2.</translation>
+        </message>
+        <message>
+            <source>Ideal: o valor do campo Clock</source>
+            <translation>Ideal: the value of the Clock field</translation>
+        </message>
+        <message>
+            <source>Fonte do clock</source>
+            <translation>Clock source</translation>
+        </message>
+        <message>
+            <source>Dividir por 8 ao ligar (CKDIV8)</source>
+            <translation>Divide by 8 at start (CKDIV8)</translation>
+        </message>
+        <message>
+            <source>O chip sai da fábrica com isto ligado. O programa pode mudar o divisor depois, pelo registrador CLKPR.</source>
+            <translation>The chip leaves the factory with this on. The program can change the divider later, with the CLKPR register.</translation>
+        </message>
+        <message>
+            <source>O mesmo número que se grava no chip real, por exemplo com avrdude -U lfuse:w:%1:m. De fábrica: 0x%2.</source>
+            <translation>The same number that is written in the real chip, for example with avrdude -U lfuse:w:%1:m. From the factory: 0x%2.</translation>
+        </message>
+        <message>
+            <source>Fuse baixo (lfuse)</source>
+            <translation>Low fuse (lfuse)</translation>
+        </message>
+        <message>
+            <source>%1 e %2</source>
+            <translation>%1 and %2</translation>
+        </message>
+        <message>
+            <source>O chip roda em %1, sem nenhuma peça.</source>
+            <translation>The chip runs at %1, with no other part.</translation>
+        </message>
+        <message>
+            <source>%1 são pinos comuns.</source>
+            <translation>%1 are ordinary pins.</translation>
+        </message>
+        <message>
+            <source>O cristal já está nesta placa: a frequência é o campo Clock.</source>
+            <translation>The crystal is already on this board: its frequency is the Clock field.</translation>
+        </message>
+        <message>
+            <source>No chip real, acima de 8 MHz grave também o fuse CKOPT (no fuse alto).</source>
+            <translation>In the real chip, above 8 MHz also write the CKOPT fuse (in the high fuse).</translation>
+        </message>
+        <message>
+            <source>O sinal vem da própria placa: a frequência é o campo Clock.</source>
+            <translation>The signal comes from the board itself: its frequency is the Clock field.</translation>
+        </message>
+        <message>
+            <source>O chip não roda com este valor: escolha outra fonte.</source>
+            <translation>The chip does not run with this value: choose another source.</translation>
+        </message>
+        <message>
+            <source>O programa traz os fuses (FUSES no código), e valem os dele.</source>
+            <translation>The program brings its fuses (FUSES in the code), and those are the ones used.</translation>
+        </message>
+        <message>
+            <source>Para um teste rápido não precisa ligar nada: vale o campo Clock. Se você ligar a peça Cristal em XTAL1 e XTAL2, vale a frequência dela.</source>
+            <translation>For a quick test nothing has to be wired: the Clock field is used. If you wire the Crystal part to XTAL1 and XTAL2, its frequency is used.</translation>
+        </message>
+        <message>
+            <source>Sem nada ligado em XTAL1, vale o campo Clock. Com um gerador, vale a frequência dele.</source>
+            <translation>With nothing wired to XTAL1, the Clock field is used. With a generator, its frequency is used.</translation>
         </message>
     </context>
     <context>
@@ -7612,6 +12120,74 @@ Works in both modes (interactive and SPICE). Each run draws new values, within t
         <message>
             <source>nome</source>
             <translation>name</translation>
+        </message>
+        <message>
+            <source>Simulando: segure uma tecla do teclado com o mouse; nos sensores, arraste o valor ou use a roda; clique nas chaves para trocar · Parar libera a edição</source>
+            <translation>Simulating: hold a key of the keypad with the mouse; on the sensors, drag the value or use the wheel; click the switches to toggle them · Stop allows editing</translation>
+        </message>
+        <message>
+            <source>Simulando: arraste o valor no desenho do sensor, ou use a roda do mouse; clique nas chaves para trocar · Parar libera a edição</source>
+            <translation>Simulating: drag the value in the drawing of the sensor, or use the mouse wheel; click the switches to toggle them · Stop allows editing</translation>
+        </message>
+        <message>
+            <source>%1 de %2: %3</source>
+            <translation>%1 of %2: %3</translation>
+        </message>
+        <message>
+            <source>fios</source>
+            <translation>wires</translation>
+        </message>
+        <message>
+            <source>Fora da moldura da folha: %1. Mova para dentro ou escolha um papel maior.</source>
+            <translation>Outside the frame of the sheet: %1. Move it inside or choose a larger paper.</translation>
+        </message>
+        <message>
+            <source>Retângulo (Q)</source>
+            <translation>Rectangle (Q)</translation>
+        </message>
+        <message>
+            <source>Texto (T)</source>
+            <translation>Text (T)</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>Rectangle</translation>
+        </message>
+        <message>
+            <source>Mudar texto</source>
+            <translation>Change text</translation>
+        </message>
+        <message>
+            <source>Mudar retângulo</source>
+            <translation>Change rectangle</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>Text</translation>
+        </message>
+        <message>
+            <source>Escreva o texto (Enter faz outra linha):</source>
+            <translation>Write the text (Enter starts another line):</translation>
+        </message>
+        <message>
+            <source>Título do retângulo (pode ficar vazio):</source>
+            <translation>Title of the rectangle (may be empty):</translation>
+        </message>
+        <message>
+            <source>texto</source>
+            <translation>text</translation>
+        </message>
+        <message>
+            <source>retângulo</source>
+            <translation>rectangle</translation>
+        </message>
+        <message>
+            <source>Retângulo: arraste de um canto ao outro · Esc cancela</source>
+            <translation>Rectangle: drag from one corner to the other · Esc cancels</translation>
+        </message>
+        <message>
+            <source>Texto: clique no lugar onde ele começa · Esc termina</source>
+            <translation>Text: click where it starts · Esc ends</translation>
         </message>
     </context>
     <context>
@@ -8182,6 +12758,240 @@ It starts with the numbers of the current variant: then change what its datashee
         </message>
     </context>
     <context>
+        <name>simc::ui::SerialPanel</name>
+        <message>
+            <source>Monitor serial</source>
+            <translation>Serial monitor</translation>
+        </message>
+        <message>
+            <source>De qual chip é o texto</source>
+            <translation>Which chip the text comes from</translation>
+        </message>
+        <message>
+            <source>Últimos %1 s</source>
+            <translation>Last %1 s</translation>
+        </message>
+        <message>
+            <source>Tudo</source>
+            <translation>All</translation>
+        </message>
+        <message>
+            <source>Quanto tempo o gráfico mostra</source>
+            <translation>How much time the graph shows</translation>
+        </message>
+        <message>
+            <source>Pausar gráfico</source>
+            <translation>Pause graph</translation>
+        </message>
+        <message>
+            <source>Para o gráfico para você medir com o mouse. O programa e o texto continuam.</source>
+            <translation>Stops the graph so that you can measure with the mouse. The program and the text go on.</translation>
+        </message>
+        <message>
+            <source>Gráfico</source>
+            <translation>Graph</translation>
+        </message>
+        <message>
+            <source>Desenha os números que o programa escreve. Uma linha pode ter um valor (512), vários
+(512,300) ou valores com nome (pot:512,limite:300).</source>
+            <translation>Draws the numbers the program writes. A line can have one value (512), several
+(512,300) or named values (pot:512,limit:300).</translation>
+        </message>
+        <message>
+            <source>Limpar</source>
+            <translation>Clear</translation>
+        </message>
+        <message>
+            <source>Apaga o texto e o gráfico deste chip. O programa continua.</source>
+            <translation>Erases the text and the graph of this chip. The program goes on.</translation>
+        </message>
+        <message>
+            <source>O gráfico aparece quando o programa escreve linhas com números,
+como 512 ou pot:512,limite:300.</source>
+            <translation>The graph appears when the program writes lines with numbers,
+such as 512 or pot:512,limit:300.</translation>
+        </message>
+        <message>
+            <source>Nova linha (\n)</source>
+            <translation>New line (\n)</translation>
+        </message>
+        <message>
+            <source>Retorno (\r)</source>
+            <translation>Carriage return (\r)</translation>
+        </message>
+        <message>
+            <source>Os dois (\r\n)</source>
+            <translation>Both (\r\n)</translation>
+        </message>
+        <message>
+            <source>Sem fim de linha</source>
+            <translation>No line ending</translation>
+        </message>
+        <message>
+            <source>O que vai depois do texto. É assim que o programa sabe que a linha acabou.</source>
+            <translation>What goes after the text. This is how the program knows that the line is over.</translation>
+        </message>
+        <message>
+            <source>Enviar</source>
+            <translation>Send</translation>
+        </message>
+        <message>
+            <source>Valor %1</source>
+            <translation>Value %1</translation>
+        </message>
+        <message>
+            <source>Digite aqui e aperte Enter para mandar ao programa</source>
+            <translation>Type here and press Enter to send it to the program</translation>
+        </message>
+        <message>
+            <source>Para mandar texto ao programa, aperte Rodar no modo interativo</source>
+            <translation>To send text to the program, press Run in interactive mode</translation>
+        </message>
+        <message>
+            <source>O que o programa do chip escreve na serial aparece aqui.</source>
+            <translation>What the program of the chip writes to the serial port appears here.</translation>
+        </message>
+        <message>
+            <source>O programa ainda não escreveu nada na serial.</source>
+            <translation>The program has not written anything to the serial port yet.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::SheetDialog</name>
+        <message>
+            <source>Cancelar</source>
+            <translation>Cancel</translation>
+        </message>
+        <message>
+            <source>Não cabe na moldura: %1. Escolha um papel maior ou um desenho menor.</source>
+            <translation>Does not fit in the frame: %1. Choose a larger paper or a smaller drawing.</translation>
+        </message>
+        <message>
+            <source>Folha do esquema</source>
+            <translation>Schematic sheet</translation>
+        </message>
+        <message>
+            <source>Desenhar numa folha, com moldura e legenda</source>
+            <translation>Draw on a sheet, with a frame and title block</translation>
+        </message>
+        <message>
+            <source>Deitada (paisagem)</source>
+            <translation>Landscape</translation>
+        </message>
+        <message>
+            <source>Em pé (retrato)</source>
+            <translation>Portrait</translation>
+        </message>
+        <message>
+            <source>Pequeno (cabe mais)</source>
+            <translation>Small (fits more)</translation>
+        </message>
+        <message>
+            <source>Normal</source>
+            <translation>Normal</translation>
+        </message>
+        <message>
+            <source>Grande (fácil de ler)</source>
+            <translation>Large (easy to read)</translation>
+        </message>
+        <message>
+            <source>%1 mm por ponto da grade</source>
+            <translation>%1 mm per grid point</translation>
+        </message>
+        <message>
+            <source>Centralizar o desenho na folha</source>
+            <translation>Centre the drawing on the sheet</translation>
+        </message>
+        <message>
+            <source>Escolher…</source>
+            <translation>Choose…</translation>
+        </message>
+        <message>
+            <source>Tirar</source>
+            <translation>Remove</translation>
+        </message>
+        <message>
+            <source>Papel</source>
+            <translation>Paper</translation>
+        </message>
+        <message>
+            <source>Posição</source>
+            <translation>Orientation</translation>
+        </message>
+        <message>
+            <source>Desenho</source>
+            <translation>Drawing</translation>
+        </message>
+        <message>
+            <source>Título</source>
+            <translation>Title</translation>
+        </message>
+        <message>
+            <source>Empresa</source>
+            <translation>Company</translation>
+        </message>
+        <message>
+            <source>Logo</source>
+            <translation>Logo</translation>
+        </message>
+        <message>
+            <source>Desenhado por</source>
+            <translation>Drawn by</translation>
+        </message>
+        <message>
+            <source>Data</source>
+            <translation>Date</translation>
+        </message>
+        <message>
+            <source>Número</source>
+            <translation>Number</translation>
+        </message>
+        <message>
+            <source>Revisão</source>
+            <translation>Revision</translation>
+        </message>
+        <message>
+            <source>Usar esta folha</source>
+            <translation>Use this sheet</translation>
+        </message>
+        <message>
+            <source>Escolher o logo</source>
+            <translation>Choose the logo</translation>
+        </message>
+        <message>
+            <source>Imagem (*.png *.jpg *.jpeg *.bmp *.gif)</source>
+            <translation>Image (*.png *.jpg *.jpeg *.bmp *.gif)</translation>
+        </message>
+        <message>
+            <source>sem logo</source>
+            <translation>no logo</translation>
+        </message>
+        <message>
+            <source>O esquema fica sem folha. O circuito não muda.</source>
+            <translation>The schematic has no sheet. The circuit does not change.</translation>
+        </message>
+        <message>
+            <source>Para mudar a legenda depois, dê dois cliques nela.</source>
+            <translation>To change the title block later, double-click it.</translation>
+        </message>
+        <message>
+            <source>Folhas ligadas são um circuito só: rodam juntas, e os rótulos com o mesmo nome se conectam de uma para a outra.</source>
+            <translation>Linked sheets are a single circuit: they run together, and labels with the same name connect from one to the other.</translation>
+        </message>
+        <message>
+            <source>Nome da folha</source>
+            <translation>Sheet name</translation>
+        </message>
+        <message>
+            <source>Ligada com</source>
+            <translation>Linked with</translation>
+        </message>
+        <message>
+            <source>Propriedades da folha</source>
+            <translation>Sheet properties</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::StartPage</name>
         <message>
             <source>hoje, %1</source>
@@ -8276,6 +13086,184 @@ Create the first one or open one of the examples below.</translation>
         <message>
             <source>Tirar da lista (não apaga o arquivo)</source>
             <translation>Remove from the list (does not delete the file)</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::SymbolCanvas</name>
+        <message>
+            <source>Texto</source>
+            <translation>Text</translation>
+        </message>
+        <message>
+            <source>P%1</source>
+            <translation>P%1</translation>
+        </message>
+        <message>
+            <source>Aperte num canto, arraste até o outro e solte.</source>
+            <translation>Press at one corner, drag to the other and release.</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::SymbolEditor</name>
+        <message>
+            <source>Desenhar o símbolo</source>
+            <translation>Draw the symbol</translation>
+        </message>
+        <message>
+            <source>Mover</source>
+            <translation>Move</translation>
+        </message>
+        <message>
+            <source>Clique numa parte para escolher e arraste para mover. Os quadradinhos mudam o tamanho.</source>
+            <translation>Click a piece to choose it and drag to move. The small squares change the size.</translation>
+        </message>
+        <message>
+            <source>Linha</source>
+            <translation>Line</translation>
+        </message>
+        <message>
+            <source>Clique em cada canto. Dois cliques, Enter ou o botão direito terminam.</source>
+            <translation>Click at each corner. A double click, Enter or the right button ends it.</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>Rectangle</translation>
+        </message>
+        <message>
+            <source>Arraste de um canto ao outro. Com Shift, sai um quadrado.</source>
+            <translation>Drag from one corner to the other. With Shift it is a square.</translation>
+        </message>
+        <message>
+            <source>Círculo</source>
+            <translation>Circle</translation>
+        </message>
+        <message>
+            <source>Arraste de um canto ao outro. Com Shift, sai um círculo certinho.</source>
+            <translation>Drag from one corner to the other. With Shift it is a perfect circle.</translation>
+        </message>
+        <message>
+            <source>Arco</source>
+            <translation>Arc</translation>
+        </message>
+        <message>
+            <source>Arraste do começo ao fim. Depois puxe o ponto do meio para curvar mais ou menos.</source>
+            <translation>Drag from the start to the end. Then pull the middle point to bend it more or less.</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>Text</translation>
+        </message>
+        <message>
+            <source>Clique onde o texto fica e escreva ao lado.</source>
+            <translation>Click where the text goes and write at the side.</translation>
+        </message>
+        <message>
+            <source>Pino</source>
+            <translation>Pin</translation>
+        </message>
+        <message>
+            <source>Clique onde o fio vai encostar. O pino novo também aparece na tabela.</source>
+            <translation>Click where the wire will touch. The new pin also appears in the table.</translation>
+        </message>
+        <message>
+            <source>Desfazer</source>
+            <translation>Undo</translation>
+        </message>
+        <message>
+            <source>Refazer</source>
+            <translation>Redo</translation>
+        </message>
+        <message>
+            <source>Começar de um modelo…</source>
+            <translation>Start from a model…</translation>
+        </message>
+        <message>
+            <source>Caixa com o nome</source>
+            <translation>Box with the name</translation>
+        </message>
+        <message>
+            <source>Triângulo (amplificador)</source>
+            <translation>Triangle (amplifier)</translation>
+        </message>
+        <message>
+            <source>Círculo (motor, sensor)</source>
+            <translation>Circle (motor, sensor)</translation>
+        </message>
+        <message>
+            <source>Bobina e contato (relé)</source>
+            <translation>Coil and contact (relay)</translation>
+        </message>
+        <message>
+            <source>Folha em branco</source>
+            <translation>Blank sheet</translation>
+        </message>
+        <message>
+            <source>Troca o desenho e mantém os pinos. Dá para desfazer.</source>
+            <translation>Changes the drawing and keeps the pins. It can be undone.</translation>
+        </message>
+        <message>
+            <source>Tamanho</source>
+            <translation>Size</translation>
+        </message>
+        <message>
+            <source>Número da perna na peça de verdade. É também o número do pad na placa.</source>
+            <translation>Number of the leg on the real part. It is also the number of the pad on the board.</translation>
+        </message>
+        <message>
+            <source>Número</source>
+            <translation>Number</translation>
+        </message>
+        <message>
+            <source>para a esquerda</source>
+            <translation>to the left</translation>
+        </message>
+        <message>
+            <source>para a direita</source>
+            <translation>to the right</translation>
+        </message>
+        <message>
+            <source>para cima</source>
+            <translation>up</translation>
+        </message>
+        <message>
+            <source>para baixo</source>
+            <translation>down</translation>
+        </message>
+        <message>
+            <source>Aponta</source>
+            <translation>Points</translation>
+        </message>
+        <message>
+            <source>Preenchido</source>
+            <translation>Filled</translation>
+        </message>
+        <message>
+            <source>Apagar (Del)</source>
+            <translation>Delete (Del)</translation>
+        </message>
+        <message>
+            <source>Mostrar os nomes dos pinos</source>
+            <translation>Show the names of the pins</translation>
+        </message>
+        <message>
+            <source>Mostrar os números dos pinos</source>
+            <translation>Show the numbers of the pins</translation>
+        </message>
+        <message>
+            <source>Usar este símbolo</source>
+            <translation>Use this symbol</translation>
+        </message>
+        <message>
+            <source>Cancelar</source>
+            <translation>Cancel</translation>
+        </message>
+        <message>
+            <source>Nada escolhido</source>
+            <translation>Nothing chosen</translation>
+        </message>
+        <message>
+            <source>Nome</source>
+            <translation>Name</translation>
         </message>
     </context>
     <context>

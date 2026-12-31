@@ -22,6 +22,13 @@ QString volts(const QString& number) {
 }
 } // namespace
 
+namespace {
+// One of the numbers of a "<a>|<b>" detail, as "16 MHz".
+QString hertz(const QString& detail, int index) {
+    return QString::fromStdString(formatValue(detail.section(QLatin1Char('|'), index, index).toDouble(), "Hz", 6, Language::decimalPoint().toLatin1()));
+}
+} // namespace
+
 QString DiagnosticText::describe(const Diagnostic& d) {
     const QString s = QString::fromStdString(d.subject);
     const QString x = QString::fromStdString(d.detail).trimmed();
@@ -98,6 +105,31 @@ QString DiagnosticText::describe(const Diagnostic& d) {
         return tr("%1: o simulador do chip parou em %2 e os pinos viraram entradas. "
                   "Rode de novo; se repetir, confira o programa.")
             .arg(s, QString::fromStdString(formatValue(x.toDouble(), "s")).replace(QLatin1Char('.'), Language::decimalPoint()));
+    case DiagCode::McuCrystalWiring:
+        return tr("%1: o cristal não está ligado nos dois pinos, então o chip não roda. "
+                  "Ligue uma perna em XTAL1 e a outra em XTAL2, ou apague o cristal: sem ele, o chip usa o campo Clock.").arg(s);
+    case DiagCode::McuWrongCrystal:
+        return tr("%1: o cristal é de %2, e os fuses pedem um de %3 a %4. Com esse o oscilador não liga e o chip não roda. "
+                  "Troque o cristal ou a Fonte do clock.")
+            .arg(s, hertz(x, 0), hertz(x, 1), hertz(x, 2));
+    case DiagCode::McuCrystalRange:
+        return tr("%1: o cristal é de %2, e os fuses estão para um de %3 a %4. Aqui o chip roda, mas o de verdade pode não ligar. "
+                  "Ajuste a Fonte do clock nas propriedades.")
+            .arg(s, hertz(x, 0), hertz(x, 1), hertz(x, 2));
+    case DiagCode::McuCrystalCaps:
+        return tr("%1: o cristal %2 pede um capacitor de cada perna até o GND, de 12 a 22 pF (o comum é 22 pF). "
+                  "Aqui o chip roda sem eles, mas o de verdade pode não ligar.")
+            .arg(s, x);
+    case DiagCode::McuClockGuessed:
+        return tr("%1: não consigo saber a frequência do sinal que chega em XTAL1. O chip roda em %2, o valor do campo Clock.")
+            .arg(s, hertz(x, 0));
+    case DiagCode::McuBadFuse:
+        return tr("%1: o fuse baixo %2 escolhe um clock que este chip não tem ou que o PiscaLab não simula, então ele não roda. "
+                  "Escolha a Fonte do clock nas propriedades.")
+            .arg(s, QStringLiteral("0x%1").arg(x.toInt(), 2, 16, QLatin1Char('0')));
+    case DiagCode::McuTooFast:
+        return tr("%1: o clock é de %2, e o datasheet só garante este chip até %3. Aqui ele roda; o de verdade pode falhar.")
+            .arg(s, hertz(x, 0), hertz(x, 1));
     case DiagCode::McuNoRadio:
         return tr("%1: o programa liga o Wi-Fi ou o Bluetooth, que o %2 simulado ainda não tem, e para nesse ponto. "
                   "Tire essa parte do programa para testar o resto.")
@@ -123,7 +155,47 @@ QString DiagnosticText::describe(const Diagnostic& d) {
                   "Ligue o RW no GND, ou num pino do chip se o programa usa o RW.")
             .arg(s);
     case DiagCode::DisplayOldSimulator:
-        return tr("%1: o simulador do ESP32 instalado é de antes dos displays. "
+        return tr("%1: o simulador do ESP32 instalado é antigo demais para este display. "
+                  "Feche o PiscaLab, rode \"make esp32\" na pasta do código e abra de novo.")
+            .arg(s);
+    case DiagCode::DisplayTooHigh:
+        return tr("%1: chegam %2 nos pinos de sinal, e este display é feito para 3,3 V. Na bancada isso pode estragá-lo. "
+                  "Alimente o chip com 3,3 V, ou ponha em cada fio um resistor de 1 kΩ, com outro de 2 kΩ do display até o GND.")
+            .arg(s, volts(x));
+    case DiagCode::SensorUnpowered:
+        return tr("%1: está sem alimentação, ou com tensão baixa demais, e não responde. "
+                  "Ligue o VCC dele em %2 e o GND no terra.")
+            .arg(s, volts(x));
+    case DiagCode::BusSilent:
+        return tr("%1: nenhum programa falou com este módulo. "
+                  "Confira se SDA e SCL vão nos pinos de I²C do chip (no ATmega328P, PC4 e PC5; no ESP32, normalmente GPIO21 e GPIO22) e se o programa o inicia.")
+            .arg(s);
+    case DiagCode::BusWrongAddress:
+        return tr("%1: o programa chama o endereço %2, mas este módulo está no %3. "
+                  "Mude o endereço no programa ou nas propriedades do módulo.")
+            .arg(s, x.section('|', 0, 0), x.section('|', 1, 1));
+    case DiagCode::BusSwappedWires:
+        return tr("%1: os fios SDA e SCL estão trocados entre si. Inverta os dois.").arg(s);
+    case DiagCode::WiresOldSimulator:
+        return tr("%1: o simulador do ESP32 instalado é de antes das comunicações por fio (serial, I²C e SPI com resposta). "
+                  "Feche o PiscaLab, rode \"make esp32\" na pasta do código e abra de novo.")
+            .arg(s);
+    case DiagCode::CardSilent:
+        return tr("%1: nenhum programa iniciou este cartão. "
+                  "Confira se o CS vai no pino que o programa usa (no Arduino, SD.begin(10) é o PB2; no ESP32, SD.begin(5) é o GPIO5) e se o programa inicia o cartão.")
+            .arg(s);
+    case DiagCode::CardWrongPins:
+        return tr("%1: os fios não estão nos pinos de SPI do chip. "
+                  "Ligue MOSI com MOSI, MISO com MISO e SCK com SCK (no ATmega328P, PB3, PB4 e PB5; no ESP32, normalmente GPIO23, GPIO19 e GPIO18).")
+            .arg(s);
+    case DiagCode::CardOnlyAvr:
+        return tr("%1: por enquanto o cartão SD só responde ao ESP32 e aos AVR que têm SPI, como o ATmega328P.").arg(s);
+    case DiagCode::MemoryOldSimulator:
+        return tr("%1: o programa grava dados na flash, e o simulador do ESP32 instalado é antigo demais para ler de volta. "
+                  "Feche o PiscaLab, rode \"make esp32\" na pasta do código e abra de novo.")
+            .arg(s);
+    case DiagCode::KeypadOldSimulator:
+        return tr("%1: o simulador do ESP32 instalado é de antes do teclado, e o programa pode não ver as teclas. "
                   "Feche o PiscaLab, rode \"make esp32\" na pasta do código e abra de novo.")
             .arg(s);
     case DiagCode::ModelMissing:

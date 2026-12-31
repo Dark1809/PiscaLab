@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Relógio com bateria DS3231"
+categoria = "Sensores"
+descricao = "Data, hora, dois alarmes e termômetro, por I²C (endereço 0x68). Começa com a hora do computador, e o programa pode acertar."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "ds3231"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+ambient = 25.0
+address = 0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

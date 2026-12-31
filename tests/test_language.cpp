@@ -26,6 +26,7 @@
 #include "LibraryPicker.h"
 #include "MainWindow.h"
 #include "NewProjectDialog.h"
+#include "SheetDialog.h"
 #include "SchematicView.h"
 #include "SemiconductorEditor.h"
 #include "StartPage.h"
@@ -221,6 +222,12 @@ TEST_CASE("No screen keeps a Portuguese text in another language", "[language]")
     check(*window.findChild<LibraryPanel*>()->picker(), "picker");
     NewProjectDialog project(exampleCatalog(libs->paths().basicLibrary), &window);
     check(project, "new project");
+    SheetDialog sheet(window.document()->schematic(), QStringLiteral("RC"), &window);
+    check(sheet, "sheet");
+    Schematic onSheet = window.document()->schematic();
+    onSheet.setSheet(sheet.sheet());
+    PrintDialog print(onSheet, -1, &window);
+    check(print, "print");
     BugReportDialog report(&window.document()->schematic(), QStringLiteral("log"), QStringLiteral("net"), &window);
     check(report, "bug report");
     LibraryDialog library(libs, &window);

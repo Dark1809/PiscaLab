@@ -2,7 +2,7 @@
 formato = 1
 nome = "Placa ESP32 (30 pinos)"
 categoria = "Microcontroladores"
-descricao = "Placa muito comum com o ESP32 clássico, com duas fileiras de 15 pinos: regulador de 3,3 V alimentado pelo pino VIN (5 V) e LED no GPIO2. No programa use só o número: o pino D4 é o 4. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Os exemplos do ESP32-WROOM-32 servem nela."
+descricao = "Placa muito comum com o ESP32 clássico, com duas fileiras de 15 pinos: regulador de 3,3 V alimentado pelo pino VIN (5 V) e LED no GPIO2. No programa use só o número: o pino D4 é o 4. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Os exemplos do ESP32-WROOM-32 servem nela."
 autor = "Colaboradores do PiscaLab"
 licenca = "CC0-1.0"
 base = "mcu"

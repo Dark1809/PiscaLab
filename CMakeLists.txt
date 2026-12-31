@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # This file is part of PiscaLab. See LICENSE for details.
 cmake_minimum_required(VERSION 3.21)
-project(PiscaLab VERSION 0.1.0 LANGUAGES CXX)
+project(PiscaLab VERSION 0.2.1 LANGUAGES CXX)
 
 # Page of the project on GitHub, without "/" at the end, for example
 # "https://github.com/someone/PiscaLab". It is where "Relatar um defeito" opens
@@ -15,7 +15,6 @@ set(SIMC_APP_ID "simcircuito" CACHE STRING "Application id used in install and d
 
 option(SIMC_BUILD_UI "Build the Qt desktop application" ON)
 option(SIMC_BUILD_TESTS "Build the automated tests" ON)
-set(SIMC_WITH_SIMAVR "AUTO" CACHE STRING "Build the simavr MCU backend (ON, OFF, AUTO)")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -57,29 +56,19 @@ if(SIMC_BUILD_UI)
   endif()
 endif()
 
-set(SIMC_HAVE_SIMAVR OFF)
-if(NOT SIMC_WITH_SIMAVR STREQUAL "OFF")
-  find_path(SIMAVR_INCLUDE_DIR simavr/sim_avr.h)
-  find_library(SIMAVR_LIBRARY simavr)
-  find_library(ELF_LIBRARY elf)
-  if(SIMAVR_INCLUDE_DIR AND SIMAVR_LIBRARY AND ELF_LIBRARY)
-    set(SIMC_HAVE_SIMAVR ON)
-  elseif(SIMC_WITH_SIMAVR STREQUAL "ON")
-    message(FATAL_ERROR "simavr was requested but libsimavr-dev/libelf-dev were not found")
-  endif()
-endif()
-message(STATUS "simavr backend: ${SIMC_HAVE_SIMAVR}")
-
 # The ESP32 simulator is a separate program, built once by "make esp32".
 set(SIMC_QEMU_ESP32_DIR "${PROJECT_SOURCE_DIR}/build-esp32/dist" CACHE PATH "Where make esp32 leaves the ESP32 simulator")
 
 # --- Modules --------------------------------------------------------------
 add_subdirectory(src/core)
+add_subdirectory(src/avr)
+add_subdirectory(src/stm32)
 add_subdirectory(src/mcu)
 add_subdirectory(src/displays)
 add_subdirectory(src/sim-analog)
 add_subdirectory(src/sim-digital)
 add_subdirectory(src/instruments)
+add_subdirectory(src/pcb)
 add_subdirectory(src/library)
 add_subdirectory(src/modelgen)
 add_subdirectory(src/importer)

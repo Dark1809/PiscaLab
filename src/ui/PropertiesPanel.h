@@ -46,12 +46,17 @@ signals:
     void editModelRequested(int partId);
     // Box parts (telas/Imagem 8): open "Criar componente" with this part.
     void editPartRequested(int partId);
+    // "Escolher em 3D…": the packages in which it is sold.
+    void choose3DRequested(int partId);
     // Another datasheet variant was chosen.
     void variantRequested(int partId, const QString& variantId);
 
 private:
     void scheduleRebuild();
     void rebuild();
+    void addNote(int noteId);
+    void addEraseMemory(int partId);
+    void addClockSource(int partId);
 
     EditorDocument* doc_;
     SchematicView* view_;

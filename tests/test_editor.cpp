@@ -23,7 +23,11 @@
 #include "ScopePanel.h"
 #include "Knob.h"
 #include "ToolBox.h"
+#include "CardFilesBox.h"
 #include "ExampleCatalog.h"
+#include "simc/core/CardDisk.h"
+#include "simc/sim/BusModule.h"
+#include "SerialPanel.h"
 #include "NewProjectDialog.h"
 #include "Project.h"
 #include "ProjectCard.h"
@@ -74,9 +78,11 @@
 #include <QTimer>
 #include <QMenu>
 #include <QMenuBar>
+#include <QMessageBox>
 #include <QTreeWidget>
 #include <QInputDialog>
 #include <QPushButton>
+#include <QDialog>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QComboBox>
@@ -1732,6 +1738,82 @@ TEST_CASE("A 7-segment digit on a supply lights without any chip", "[editor][dis
     CHECK(levels[0] < 0.01);
 }
 
+TEST_CASE("The names of a 7-segment display are written inside its body", "[editor][displays]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    Schematic s;
+    int turn = 0;
+    for (const char* kind : {"seg7", "seg7x4"})
+        for (int rotation : {0, 1}) {
+            auto part = ComponentFactory::create(kind, "DS" + std::to_string(++turn));
+            if (rotation) part->setParameter("common", 1.0);
+            s.addPart(std::move(part), {{kind == std::string("seg7") ? 0 : 70, rotation ? 34 : 0}, rotation});
+        }
+    ui.doc->reset(s);
+    ui.view->fitToView();
+    const auto picture = [&](const char* name) {
+        const QImage image = ui.view->grab().toImage();
+        if (const QString to = qEnvironmentVariable("SIMC_SHOTS"); !to.isEmpty()) image.save(to + '/' + QLatin1String(name) + ".png");
+        return image;
+    };
+    const QImage before = picture("seg7-nomes");
+    // Renaming changes pixels inside the bodies and none at their right,
+    // where the names used to be. (The warnings go below.)
+    ui.doc->edit(QStringLiteral("nomes"), [](Schematic& sch) {
+        for (const auto& part : std::vector<int>{0, 1, 2, 3}) sch.parts()[size_t(part)].component->setReference("X" + std::to_string(part));
+        return true;
+    });
+    const QImage after = picture("seg7-nomes-2");
+    REQUIRE(before.size() == after.size());
+    std::vector<QRect> bodies;
+    for (const auto& part : ui.doc->schematic().parts()) {
+        const SymbolShape shape = symbolShape(part.component->kindId());
+        bodies.push_back(QRectF(ui.view->toScreen(part.placement.toWorld(shape.bodyMin)), ui.view->toScreen(part.placement.toWorld(shape.bodyMax)))
+                             .normalized().toAlignedRect());
+    }
+    std::vector<int> changed(bodies.size(), 0);
+    int outside = 0;
+    for (int y = 0; y < before.height(); ++y)
+        for (int x = 0; x < before.width(); ++x) {
+            if (before.pixel(x, y) == after.pixel(x, y)) continue;
+            for (size_t i = 0; i < bodies.size(); ++i) {
+                if (bodies[i].contains(x, y)) ++changed[i];
+                if (bodies[i].translated(bodies[i].width() + 2, 0).contains(x, y)) ++outside;
+            }
+        }
+    CHECK(outside == 0);
+    for (int count : changed) CHECK(count > 0);
+}
+
+TEST_CASE("Each segment of a 7-segment display shows its letter, lit or not", "[editor][displays]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    Schematic s;
+    s.addPart(ComponentFactory::create("seg7", "DS1"), {{0, 0}});
+    ui.doc->reset(s);
+    ui.view->fitToView();
+    const int id = ui.doc->schematic().partByReference("DS1")->id;
+    const auto grays = [&](double level) { // darkest and lightest at the middle of segment g
+        DisplayFrame frame;
+        frame.on = true;
+        frame.segments.assign(8, level);
+        ui.view->setDisplays({{id, frame}});
+        const QImage image = ui.view->grab().toImage();
+        const QPoint c = ui.view->toScreen({0, 0}).toPoint();
+        std::pair<int, int> found{255, 0};
+        for (int y = -5; y <= 5; ++y)
+            for (int x = -4; x <= 4; ++x) {
+                const int gray = qGray(image.pixel(c + QPoint(x, y)));
+                found = {std::min(found.first, gray), std::max(found.second, gray)};
+            }
+        return found;
+    };
+    const auto off = grays(0.0), lit = grays(1.0);
+    CHECK(off.second > off.first + 100); // light letter on the dark segment
+    CHECK(lit.second > lit.first + 70);  // dark letter on the lit one
+    CHECK(lit.first < 50);
+}
+
 TEST_CASE("Joystick example: dragging the stick turns the servos while the chip runs", "[editor][phase8][joystick]") {
     Ui ui;
     ui.window.resize(1366, 768);
@@ -1792,6 +1874,119 @@ TEST_CASE("Joystick example: dragging the stick turns the servos while the chip 
     (void)jsId;
 }
 
+TEST_CASE("Modules: the values follow the mouse while the chip runs", "[editor][modules]") {
+    struct Try { const char* name; Schematic (*make)(const std::string&); const char* program; const char* ref; GridPoint at; };
+    const auto basic = [](Ui& ui) { return ui.window.libraries()->paths().basicLibrary; };
+    const Try tries[] = {{"distancia", &Examples::distance, "atmega328p/exemplos/distancia.hex", "US1", {30, 14}},
+                         {"dht11-lcd", &Examples::climate, "atmega328p/exemplos/dht11-lcd.hex", "DHT1", {30, 14}},
+                         {"teclado", &Examples::keypad, "atmega328p/exemplos/teclado-senha.hex", "KP1", {34, -2}},
+                         {"esp32-sensores", &Examples::esp32Sensors, "placa-esp32/exemplos/sensores.bin", "US1", {34, -20}}};
+    for (const Try& one : tries) {
+        DYNAMIC_SECTION(one.name) {
+            const std::string name = one.name;
+            if (name == "esp32-sensores" && mcu::QemuBackend::installFolder().empty()) SKIP("simulador do ESP32 não compilado: rode make esp32");
+            Ui ui;
+            ui.window.resize(1366, 768);
+            ui.window.setSpiceMode(false);
+            ui.doc->reset(one.make((basic(ui) / one.program).string()));
+            CHECK(ui.doc->schematic().connectivity().unconnectedPins.empty());
+            ui.view->fitToView();
+            const auto value = [&](const char* key) { return ui.doc->schematic().partByReference(one.ref)->component->parameter(key).value(); };
+            const auto spot = [&](double x, double y) {
+                const QPointF o = ui.view->toScreen(one.at), step = ui.view->toScreen({one.at.x + 1, one.at.y + 1}) - o;
+                return QPointF(o.x() + x * step.x(), o.y() + y * step.y()).toPoint();
+            };
+            const auto light = [&] { return ui.view->litLeds().count(ui.doc->schematic().partByReference("D1")->id) > 0; };
+            QString serial;
+            const auto wait = [&](const std::function<bool()>& done, int ms) {
+                QElapsedTimer t;
+                t.start();
+                // A busy computer runs the chip slower than real time: what counts
+                // here is that it happens, so the limit is far away.
+                while (t.elapsed() < 5 * ms && !done()) QTest::qWait(20);
+                return done();
+            };
+            ui.window.runAction()->trigger();
+            QTest::qWait(300);
+            if (name == "distancia" || name == "esp32-sensores") {
+                const auto slider = symbolSliders("hcsr04").front();
+                QTest::mousePress(ui.view, Qt::LeftButton, Qt::NoModifier, spot(slider.x0, slider.y));
+                CHECK(value("distance") == Approx(2).margin(8));
+                CHECK(wait(light, 8000));
+                QTest::mouseMove(ui.view, spot(0, slider.y));
+                CHECK(value("distance") == Approx(206).margin(8));
+                CHECK(wait([&] { return !light(); }, 4000));
+                QTest::mouseRelease(ui.view, Qt::LeftButton, Qt::NoModifier, spot(0, slider.y));
+                QTest::mouseMove(ui.view, spot(4, slider.y));
+                CHECK(value("distance") == Approx(206).margin(8)); // let go
+            } else if (name == "dht11-lcd") {
+                const auto sliders = symbolSliders("dht11");
+                QTest::mouseClick(ui.view, Qt::LeftButton, Qt::NoModifier, spot(sliders[0].x1, sliders[0].y));
+                CHECK(value("celsius") == 50.0);
+                QTest::mouseClick(ui.view, Qt::LeftButton, Qt::NoModifier, spot(sliders[1].x0, sliders[1].y));
+                CHECK(value("humidity") == 20.0);
+                const auto text = [&] {
+                    const auto it = ui.view->displays().find(ui.doc->schematic().partByReference("LCD1")->id);
+                    return it == ui.view->displays().end() || it->second.text.size() < 2 ? std::string() : it->second.text[0] + it->second.text[1];
+                };
+                CHECK(wait([&] { return text().find("50") != std::string::npos && text().find("20 %") != std::string::npos; }, 8000));
+                INFO(text());
+            } else {
+                for (const int key : {0, 1, 2, 4, 14}) { // 1 2 3 4 #
+                    const QPoint at = spot(KeypadShape::x + KeypadShape::stepX * (key % 4), KeypadShape::y + KeypadShape::stepY * (key / 4));
+                    QTest::mousePress(ui.view, Qt::LeftButton, Qt::NoModifier, at);
+                    CHECK(value("keys") == double(1 << key));
+                    QTest::qWait(150);
+                    if (key == 4) shot(ui.window, "modulo-tecla.png");
+                    QTest::mouseRelease(ui.view, Qt::LeftButton, Qt::NoModifier, at);
+                    CHECK(value("keys") == 0.0);
+                    QTest::qWait(150);
+                }
+                CHECK(wait(light, 3000));
+            }
+            shot(ui.window, ("modulo-" + name + ".png").c_str());
+            ui.window.stopAction()->trigger();
+        }
+    }
+}
+
+TEST_CASE("SPI examples: the LED matrix and the colour screens draw while the chip runs", "[editor][spi]") {
+    struct Try { const char* name; Schematic (*make)(const std::string&); const char* program; const char* ref; };
+    const Try tries[] = {{"matriz", &Examples::ledMatrix, "atmega328p/exemplos/matriz-texto.hex", "MT1"},
+                         {"tft-atmega", &Examples::colourScreen, "atmega328p/exemplos/tft-bola.hex", "TFT1"},
+                         {"tft-esp32", &Examples::esp32Screen, "placa-esp32/exemplos/tft-medidor.bin", "TFT1"}};
+    for (const Try& one : tries) {
+        DYNAMIC_SECTION(one.name) {
+            const std::string name = one.name;
+            if (name == "tft-esp32" && mcu::QemuBackend::installFolder().empty()) SKIP("simulador do ESP32 não compilado: rode make esp32");
+            Ui ui;
+            ui.window.resize(1366, 768);
+            ui.window.setSpiceMode(false);
+            ui.window.document()->reset(one.make((ui.window.libraries()->paths().basicLibrary / one.program).string()));
+            CHECK(ui.window.document()->schematic().connectivity().unconnectedPins.empty());
+            ui.view->fitToView();
+            const int id = ui.window.document()->schematic().partByReference(one.ref)->id;
+            const auto drawn = [&] { // different values on the screen
+                std::set<std::uint32_t> values;
+                const auto it = ui.view->displays().find(id);
+                if (it == ui.view->displays().end()) return size_t(0);
+                if (it->second.colours) values.insert(it->second.colours->begin(), it->second.colours->end());
+                else values.insert(it->second.dots.begin(), it->second.dots.end());
+                return values.size();
+            };
+            ui.window.runAction()->trigger();
+            QElapsedTimer t;
+            t.start();
+            // Until it is set up: all white, or the noise of its memory.
+            const auto good = [&] { return name == "matriz" ? drawn() == 2 && t.elapsed() > 2500 : drawn() > 3 && drawn() < 300 && t.elapsed() > 2000; };
+            while (t.elapsed() < 12000 && !good()) QTest::qWait(20);
+            CHECK(good());
+            shot(ui.window, ("spi-" + name + ".png").c_str());
+            ui.window.stopAction()->trigger();
+        }
+    }
+}
+
 TEST_CASE("Joystick: springs back by default, follows the screen when turned or mirrored", "[editor][joystick]") {
     Ui ui;
     ui.window.setSpiceMode(false);
@@ -1802,9 +1997,9 @@ TEST_CASE("Joystick: springs back by default, follows the screen when turned or 
     s.addPart(ComponentFactory::create("joystick", "JS1"), {{0, 0}, rotation, mirrored});
     s.addPart(ComponentFactory::create("vterm", "VT1"), {{-20, 0}});
     s.addPart(ComponentFactory::create("ground", "GND"), {{-20, 5}});
-    ui.doc->reset(s);
+    ui.window.document()->reset(s);
     ui.view->fitToView();
-    const auto stick = [&](const char* key) { return ui.doc->schematic().partByReference("JS1")->component->parameter(key).value(); };
+    const auto stick = [&](const char* key) { return ui.window.document()->schematic().partByReference("JS1")->component->parameter(key).value(); };
     using J = JoystickShape;
     QTransform t;
     t.rotate(90.0 * rotation);
@@ -1823,6 +2018,491 @@ TEST_CASE("Joystick: springs back by default, follows the screen when turned or 
     CHECK(stick("x") == 50.0);
     CHECK(stick("y") == 50.0);
     ui.view->setSimulating(false);
+}
+
+// The conversation of the two monitor examples: the pot is in the middle.
+static void talk(Ui& ui, const char* example, int first, const char* name) {
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    SerialPanel* serial = ui.window.serialMonitor();
+    int led = 0;
+    ui.window.openExample(example);
+    ui.view->fitToView();
+    for (const auto& p : ui.window.document()->schematic().parts())
+        if (p.component->kindId() == "led") led = p.id;
+    CHECK_FALSE(serial->input()->isEnabled());
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(8000, [&] { return serial->text().contains(QStringLiteral("limite:%1\n").arg(first)); }));
+    CHECK_FALSE(serial->isVisible()); // it waits to be asked for
+    // Two clicks on the chip open it (Ctrl+6 too).
+    for (const auto& p : ui.window.document()->schematic().parts())
+        if (p.component->reference() == "U1")
+            QTest::mouseDClick(ui.view, Qt::LeftButton, Qt::NoModifier, ui.view->toScreen(p.placement.pos).toPoint());
+    CHECK(ui.window.serialAction()->isChecked());
+    serial->graphButton()->setChecked(true);
+    REQUIRE(serial->isVisible());
+    REQUIRE(serial->input()->isEnabled());
+    CHECK(ui.view->litLeds().count(led));
+    // Letters that are shortcuts of the drawing are only text here.
+    serial->input()->setFocus();
+    QTest::keyClicks(serial->input(), "w4000");
+    CHECK(serial->input()->text() == "w4000");
+    CHECK(ui.view->tool() == SchematicView::Tool::Select);
+    serial->input()->setText("4000");
+    QTest::keyClick(serial->input(), Qt::Key_Return);
+    CHECK(serial->input()->text().isEmpty());
+    const bool avr = first == 500;
+    CHECK(showsWithin(4000, [&] { return serial->text().contains(avr ? "limite:1023\n" : "limite:4000\n"); }));
+    CHECK(showsWithin(2000, [&] { return !ui.view->litLeds().count(led); }));
+    QTest::keyClick(serial->input(), Qt::Key_Up);
+    CHECK(serial->input()->text() == "4000");
+    serial->input()->setText("200");
+    QTest::keyClick(serial->input(), Qt::Key_Return);
+    CHECK(showsWithin(4000, [&] { return serial->text().contains("limite:200\n") && ui.view->litLeds().count(led); }));
+    QTest::qWait(1200);
+    REQUIRE(serial->graph()->traces().size() == 2);
+    CHECK(serial->graph()->traces()[1].name == "limite");
+    CHECK(serial->graph()->traces()[1].y.last() == 200);
+    shot(ui.window, name);
+    stopRun(ui);
+    CHECK(serial->text().contains("limite:200")); // still there to read
+    CHECK_FALSE(serial->input()->isEnabled());
+    serial->clearButton()->click();
+    CHECK(serial->text().isEmpty());
+}
+
+// The LED of the circuit in front, and a run of `ms`.
+static bool lit(Ui& ui) {
+    for (const auto& p : ui.window.document()->schematic().parts())
+        if (p.component->kindId() == "led" && ui.view->litLeds().count(p.id)) return true;
+    return false;
+}
+
+static int partNamed(Ui& ui, const char* reference) {
+    for (const auto& p : ui.window.document()->schematic().parts())
+        if (p.component->reference() == reference) return p.id;
+    return 0;
+}
+
+static void stopAndWait(Ui& ui) {
+    ui.window.stopAction()->trigger();
+    REQUIRE(showsWithin(5000, [&] { return !ui.window.runner().isRunning(); }));
+}
+
+TEST_CASE("EEPROM: kept between runs, saved in the file and erased by the user", "[editor][memory]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    ui.window.openExample("eeprom");
+    ui.view->fitToView();
+    EditorDocument* doc = ui.window.document();
+    const int chip = partNamed(ui, "U1"), button = partNamed(ui, "S1");
+    const auto click = [&] {
+        ui.view->operateInput(button, 0);
+        QTest::qWait(150);
+        ui.view->operateInput(button, 0);
+        QTest::qWait(150);
+    };
+    ui.window.runAction()->trigger();
+    QTest::qWait(400);
+    CHECK_FALSE(lit(ui));
+    stopAndWait(ui);
+    CHECK_FALSE(doc->memory(chip));
+    ui.window.runAction()->trigger();
+    QTest::qWait(400);
+    click();
+    CHECK(showsWithin(3000, [&] { return lit(ui); }));
+    stopAndWait(ui);
+    REQUIRE(doc->memory(chip));
+    CHECK_FALSE(doc->isModified()); // an example was only run
+    ui.window.runAction()->trigger();
+    CHECK(showsWithin(5000, [&] { return lit(ui); }));
+    stopAndWait(ui);
+
+    // Undoing the drawing does not touch it. A copy is a new chip.
+    const ChipMemory kept = *doc->memory(chip);
+    Schematic copy;
+    SchematicFile::Memories none, some;
+    REQUIRE(SchematicFile::fromJson(SchematicFile::toJson(doc->schematic()), copy, nullptr, nullptr, &none));
+    CHECK(none.empty());
+    QTemporaryDir folder;
+    const QString file = folder.filePath("lembra.simc");
+    REQUIRE(SchematicFile::save(doc->schematic(), file, nullptr, nullptr, &doc->memories()));
+    REQUIRE(ui.window.openFile(file));
+    doc = ui.window.document();
+    const int again = partNamed(ui, "U1");
+    REQUIRE(doc->memory(again));
+    CHECK(*doc->memory(again) == kept);
+    CHECK_FALSE(doc->isModified());
+    ui.window.runAction()->trigger();
+    CHECK(showsWithin(5000, [&] { return lit(ui); }));
+
+    // Erased by the user: the next run finds a new chip.
+    ui.view->setSelection({{ItemType::Part, again}});
+    stopAndWait(ui);
+    QTest::qWait(100);
+    auto* erase = ui.window.findChild<QPushButton*>("eraseMemory");
+    REQUIRE(erase);
+    REQUIRE(erase->isVisible());
+    shot(ui.window, "memoria-eeprom.png");
+    erase->click();
+    CHECK_FALSE(doc->memory(again));
+    CHECK(doc->isModified()); // the file still has the old data
+    CHECK(showsWithin(2000, [&] { return !ui.window.findChild<QPushButton*>("eraseMemory"); }));
+    ui.window.runAction()->trigger();
+    QTest::qWait(500);
+    CHECK_FALSE(lit(ui));
+    stopAndWait(ui);
+
+    // The memory of a chip that ran is part of the project: closing asks.
+    doc->markSaved();
+    ui.window.runAction()->trigger();
+    QTest::qWait(300);
+    for (int i = 0; i < 2; ++i) {
+        ui.view->operateInput(partNamed(ui, "S1"), 0);
+        QTest::qWait(150);
+    }
+    QString asked;
+    QTimer answer;
+    QObject::connect(&answer, &QTimer::timeout, [&] {
+        if (auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget())) {
+            asked = box->text();
+            box->button(QMessageBox::Save)->click();
+        }
+    });
+    answer.start(50);
+    ui.window.close();
+    CHECK(asked.contains("lembra"));
+    Schematic last;
+    REQUIRE(SchematicFile::load(last, file, nullptr, nullptr, &some));
+    REQUIRE(some.size() == 1);
+    CHECK(some.begin()->second.blocks.at(0)[0] == 1);
+}
+
+TEST_CASE("Parar right after Rodar is not lost", "[editor][memory]") {
+    Ui ui;
+    ui.window.setSpiceMode(false);
+    ui.window.openExample("eeprom");
+    for (int ms = 0; ms < 12; ++ms) {
+        INFO(ms);
+        ui.window.runAction()->trigger();
+        QTest::qWait(ms);
+        stopAndWait(ui);
+    }
+}
+
+TEST_CASE("A program compiled again starts by itself in the run", "[editor][memory]") {
+    Ui ui;
+    ui.window.setSpiceMode(false);
+    const auto examples = QString::fromStdString((ui.window.libraries()->paths().basicLibrary / "atmega328p" / "exemplos").string());
+    QTemporaryDir folder;
+    const QString program = folder.filePath("meu.hex");
+    REQUIRE(QFile::copy(examples + "/botao-led.hex", program));
+    ui.window.document()->reset(Examples::button(program.toStdString()));
+    ui.window.runAction()->trigger();
+    QTest::qWait(1200);
+    REQUIRE(ui.window.runner().isRunning());
+    CHECK_FALSE(lit(ui)); // the button is not pressed
+    QSignalSpy finished(&ui.window.runner(), &SimulationRunner::finished);
+
+    // As a compiler does: the file goes away, and comes back in pieces.
+    QFile::remove(program);
+    QTest::qWait(900);
+    CHECK(finished.isEmpty());
+    QFile from(examples + "/pisca-led.hex"), to(program);
+    REQUIRE(from.open(QIODevice::ReadOnly));
+    REQUIRE(to.open(QIODevice::WriteOnly));
+    const QByteArray text = from.readAll();
+    to.write(text.left(100));
+    to.flush();
+    QTest::qWait(100);
+    to.write(text.mid(100));
+    to.close();
+    CHECK(showsWithin(6000, [&] { return lit(ui); }));
+    CHECK(finished.count() == 1);
+    CHECK(ui.window.findChild<QLabel*>("statusText")->text().contains("compilado de novo"));
+    shot(ui.window, "programa-recompilado.png");
+
+    // Stopped: nothing runs by itself.
+    stopAndWait(ui);
+    QFile::remove(program);
+    REQUIRE(QFile::copy(examples + "/botao-led.hex", program));
+    QTest::qWait(1500);
+    CHECK_FALSE(ui.window.runner().isRunning());
+}
+
+TEST_CASE("ESP32: Preferences lasts between runs", "[editor][esp32][memory]") {
+    if (mcu::QemuBackend::installFolder().empty()) SKIP("simulador do ESP32 não compilado: rode make esp32");
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    ui.window.openExample("esp32-memory");
+    ui.view->fitToView();
+    ui.window.serialAction()->setChecked(true);
+    for (int i = 1; i <= 3; ++i) {
+        ui.window.runAction()->trigger();
+        CHECK(showsWithin(10000, [&] { return ui.window.serialMonitor()->text().contains(QStringLiteral("ligou: %1\n").arg(i)); }));
+        if (i == 3) {
+            CHECK(showsWithin(3000, [&] { return lit(ui); }));
+            shot(ui.window, "memoria-esp32.png");
+        }
+        stopAndWait(ui);
+    }
+    // Closed while the program runs: what it wrote is still asked about.
+    CHECK(ui.window.document()->memory(partNamed(ui, "U1")));
+}
+
+TEST_CASE("Serial monitor: read, type and plot while the ATmega328P runs", "[editor][serial]") {
+    Ui ui;
+    talk(ui, "serial", 500, "monitor-serial.png");
+}
+
+TEST_CASE("Serial monitor: read, type and plot while the ESP32 runs", "[editor][esp32][serial]") {
+    if (mcu::QemuBackend::installFolder().empty()) SKIP("simulador do ESP32 não compilado: rode make esp32");
+    Ui ui;
+    talk(ui, "esp32-serial", 1500, "monitor-serial-esp32.png");
+}
+
+TEST_CASE("Two chips on TX and RX: the potentiometer of one dims the LED of the other", "[editor][serial]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    ui.window.openExample("serial-chips");
+    ui.view->fitToView();
+    SerialPanel* serial = ui.window.serialMonitor();
+    const int answered = partNamed(ui, "D1"), dimmed = partNamed(ui, "D2");
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(8000, [&] { return ui.view->litLeds().count(answered) && ui.view->litLeds().count(dimmed); }));
+    ui.window.serialAction()->setChecked(true);
+    CHECK(serial->text().contains("pot:51"));
+    serial->showChip("U2");
+    CHECK(showsWithin(2000, [&] { return serial->text().contains("brilho:50%\n") || serial->text().contains("brilho:49%\n"); }));
+    QTest::qWait(300);
+    shot(ui.window, "conversa-serial.png");
+    stopAndWait(ui);
+    // Without the wire that brings the answer, D1 stays off.
+    const Schematic& s = ui.window.document()->schematic();
+    std::set<ItemRef> wire;
+    for (const auto& w : s.wires())
+        if (w.points.front() == GridPoint{9, -11}) wire.insert({ItemType::Wire, w.id});
+    REQUIRE(wire.size() == 1);
+    ui.view->setSelection(wire);
+    ui.view->deleteSelection();
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(8000, [&] { return ui.view->litLeds().count(dimmed) > 0; }));
+    CHECK_FALSE(showsWithin(800, [&] { return ui.view->litLeds().count(answered) > 0; }));
+    stopAndWait(ui);
+}
+
+TEST_CASE("I2C examples: a chip calls another, a clock with a barometer, and a bubble level", "[editor][i2c]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    const auto lights = [&](const char* led) { return ui.view->litLeds().count(partNamed(ui, led)) > 0; };
+    ui.window.openExample("i2c-chips");
+    ui.view->fitToView();
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(8000, [&] { return lights("D2"); }));
+    CHECK_FALSE(lights("D1"));
+    ui.view->operateInput(partNamed(ui, "S1"), 0);
+    CHECK(showsWithin(3000, [&] { return lights("D1"); }));
+    shot(ui.window, "i2c-dois-chips.png");
+    ui.view->operateInput(partNamed(ui, "S1"), 0);
+    CHECK(showsWithin(3000, [&] { return !lights("D1"); }));
+    ui.view->operateInput(partNamed(ui, "RV1"), -100.0);
+    CHECK(showsWithin(3000, [&] { return !lights("D2"); }));
+    stopAndWait(ui);
+
+    const auto wall = BusModule::wallClock;
+    BusModule::wallClock = [] { return 1861919998LL; }; // 2028-12-31 23:59:58
+    ui.window.openExample("weather");
+    ui.view->fitToView();
+    const auto line = [&](size_t i) {
+        const auto it = ui.view->displays().find(partNamed(ui, "LCD1"));
+        return it == ui.view->displays().end() || it->second.text.size() < 2 ? std::string() : it->second.text[i];
+    };
+    ui.window.runAction()->trigger();
+    CHECK(showsWithin(9000, [&] { return line(0).rfind("00:00:0", 0) == 0 && line(0).find("01/01") != std::string::npos; }));
+    CHECK(showsWithin(2000, [&] { return line(1).find("25.0") == 0 && line(1).find("1013hPa") != std::string::npos; }));
+    ui.view->setInputValue(partNamed(ui, "BMP1"), "ambient", -7.0);
+    ui.view->setInputValue(partNamed(ui, "BMP1"), "pressure", 890.0);
+    CHECK(showsWithin(3000, [&] { return line(1).find("-7.0") == 0 && line(1).find("890hPa") != std::string::npos; }));
+    shot(ui.window, "i2c-estacao.png");
+    stopAndWait(ui);
+    BusModule::wallClock = wall;
+
+    ui.window.openExample("level");
+    ui.view->fitToView();
+    ui.window.runAction()->trigger();
+    SerialPanel* serial = ui.window.serialMonitor();
+    REQUIRE(showsWithin(8000, [&] { return serial->text().contains("x:0,y:0\n"); }));
+    ui.view->setInputValue(partNamed(ui, "MPU1"), "roll", 30.0);
+    ui.view->setInputValue(partNamed(ui, "MPU1"), "pitch", -20.0);
+    CHECK(showsWithin(4000, [&] { return serial->text().contains("x:30,y:-20\n"); }));
+    QTest::qWait(300);
+    shot(ui.window, "i2c-nivel.png");
+    stopAndWait(ui);
+}
+
+TEST_CASE("SPI examples: two chips, and a file written to the SD card", "[editor][spi]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    const auto lights = [&](const char* led) { return ui.view->litLeds().count(partNamed(ui, led)) > 0; };
+    ui.window.openExample("spi-chips");
+    ui.view->fitToView();
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(8000, [&] { return lights("D2"); }));
+    CHECK_FALSE(lights("D1"));
+    ui.view->operateInput(partNamed(ui, "S1"), 0);
+    CHECK(showsWithin(3000, [&] { return lights("D1"); }));
+    shot(ui.window, "spi-dois-chips.png");
+    ui.view->operateInput(partNamed(ui, "RV1"), -100.0);
+    CHECK(showsWithin(3000, [&] { return !lights("D2"); }));
+    stopAndWait(ui);
+
+    ui.window.openExample("logger");
+    ui.view->fitToView();
+    const int card = partNamed(ui, "SD1");
+    ui.window.show();
+    ui.view->setSelection({{ItemType::Part, card}});
+    CHECK(showsWithin(2000, [&] { return ui.window.findChild<CardFilesBox*>() != nullptr; }));
+    CHECK_FALSE(ui.window.findChild<QPushButton*>("cardView")->isEnabled());
+    shot(ui.window, "sd-vazio.png");
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(8000, [&] { return lights("D1"); }));
+    QTest::qWait(1500);
+    stopAndWait(ui);
+    REQUIRE(showsWithin(3000, [&] { return ui.window.document()->memory(card) != nullptr; }));
+    ui.view->setSelection({});
+    ui.view->setSelection({{ItemType::Part, card}});
+    const auto files = [&] { return ui.window.findChild<QTreeWidget*>("cardFiles"); };
+    REQUIRE(showsWithin(2000, [&] { return files() && files()->topLevelItemCount() == 1; }));
+    CHECK(files()->topLevelItem(0)->text(0) == "DADOS.CSV");
+    shot(ui.window, "sd-arquivos.png");
+    // To the computer, and another file back.
+    QTemporaryDir folder;
+    QString error;
+    auto* box = ui.window.findChild<CardFilesBox*>();
+    const QString path = folder.filePath("dados.csv");
+    REQUIRE(box->save("DADOS.CSV", path, &error));
+    QFile f(path);
+    REQUIRE(f.open(QIODevice::ReadOnly));
+    CHECK(f.readAll().startsWith("segundos;volts\n0,0;2,5"));
+    f.close();
+    QFile other(folder.filePath("Configuração do robô.txt"));
+    REQUIRE(other.open(QIODevice::WriteOnly));
+    other.write("oi");
+    other.close();
+    REQUIRE(box->put(other.fileName(), &error));
+    REQUIRE(showsWithin(2000, [&] { return files() && files()->topLevelItemCount() == 2; }));
+    CHECK(files()->topLevelItem(1)->text(0) == "CONFIGUR.TXT");
+    ui.window.findChild<CardFilesBox*>()->view("DADOS.CSV");
+    auto* text = ui.window.findChild<QDialog*>("cardText");
+    REQUIRE(text);
+    CHECK(text->findChild<QPlainTextEdit*>()->toPlainText().startsWith("segundos;volts"));
+    text->close();
+    ui.window.findChild<CardFilesBox*>()->remove("DADOS.CSV");
+    REQUIRE(showsWithin(2000, [&] { return files() && files()->topLevelItemCount() == 1; }));
+    // With the project, and gone when the card is formatted.
+    const auto kept = *ui.window.document()->memory(card);
+    CHECK(CardDisk(kept).files().at(0).path == "CONFIGUR.TXT");
+    ui.window.findChild<QPushButton*>("cardFormat")->click();
+    CHECK_FALSE(ui.window.document()->memory(card));
+}
+
+TEST_CASE("ESP32 examples on the wires: two boards by serial, and a sensor with a card", "[editor][esp32][qemu]") {
+    if (mcu::QemuBackend::installFolder().empty()) SKIP("simulador do ESP32 não compilado: rode make esp32");
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    const auto lights = [&](const char* led) { return ui.view->litLeds().count(partNamed(ui, led)) > 0; };
+    ui.window.openExample("esp32-chips");
+    ui.view->fitToView();
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(15000, [&] { return ui.window.serialMonitor()->text().contains("chegou botao:0"); }));
+    CHECK_FALSE(lights("D1"));
+    CHECK_FALSE(lights("D2"));
+    ui.view->operateInput(partNamed(ui, "S1"), 0);
+    CHECK(showsWithin(8000, [&] { return lights("D2"); }));
+    CHECK_FALSE(lights("D1"));
+    shot(ui.window, "esp32-dois-chips.png");
+    ui.view->operateInput(partNamed(ui, "S1"), 0);
+    CHECK(showsWithin(8000, [&] { return !lights("D2"); }));
+    ui.view->operateInput(partNamed(ui, "S2"), 0);
+    CHECK(showsWithin(8000, [&] { return lights("D1"); }));
+    stopAndWait(ui);
+
+    ui.window.openExample("esp32-logger");
+    ui.view->fitToView();
+    ui.view->setInputValue(partNamed(ui, "BMP1"), "ambient", 31.0);
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(20000, [&] { return ui.window.serialMonitor()->text().count("temperatura:31.0") >= 2; }));
+    CHECK(ui.window.serialMonitor()->text().contains("Cartão pronto"));
+    shot(ui.window, "esp32-registrador.png");
+    QTest::qWait(500);
+    stopAndWait(ui);
+    const int card = partNamed(ui, "SD1");
+    REQUIRE(showsWithin(3000, [&] { return ui.window.document()->memory(card) != nullptr; }));
+    const CardDisk disk(*ui.window.document()->memory(card));
+    REQUIRE(disk.files().size() == 1);
+    const auto data = disk.content("DADOS.CSV");
+    REQUIRE(data);
+    CHECK(std::string(data->begin(), data->end()).find(";31.0") != std::string::npos);
+}
+
+TEST_CASE("I2C memory: kept with the project and erased in the properties", "[editor][i2c][memory]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    Schematic s;
+    const int id = s.addPart(ComponentFactory::create("eeprom24c32", "EE1"), {{0, 0}});
+    ui.doc->reset(std::move(s));
+    ui.window.show();
+    ui.view->setSelection({{ItemType::Part, id}});
+    QTest::qWait(100);
+    CHECK_FALSE(ui.window.findChild<QPushButton*>("eraseMemory"));
+    ui.doc->setMemory(id, {"24c32", {{0, std::vector<std::uint8_t>(4096, 7)}}});
+    CHECK(showsWithin(2000, [&] { return ui.window.findChild<QPushButton*>("eraseMemory") != nullptr; }));
+    ui.window.findChild<QPushButton*>("eraseMemory")->click();
+    CHECK_FALSE(ui.doc->memory(id));
+}
+
+TEST_CASE("Serial monitor: two chips, long text and a circuit that closes", "[editor][serial]") {
+    SerialPanel p;
+    p.resize(900, 260);
+    p.show();
+    p.begin({"U1", "U2"}, true);
+    p.receive("U1", 0.1, "um\r\n");
+    p.receive("U2", 0.1, "\x1b[0;32mdois");
+    p.receive("U9", 0.1, "ninguem");
+    CHECK(p.text() == "um\n");
+    p.showChip("U2");
+    CHECK(p.text() == "dois");
+    QSignalSpy typed(&p, &SerialPanel::typed);
+    p.input()->setText("oi");
+    p.lineEnding()->setCurrentIndex(2);
+    QTest::keyClick(p.input(), Qt::Key_Return);
+    REQUIRE(typed.count() == 1);
+    CHECK(typed[0][0].toString() == "U2");
+    CHECK(typed[0][1].toByteArray() == "oi\r\n");
+    // A program without a pause: the panel keeps up and keeps the end.
+    QElapsedTimer t;
+    t.start();
+    std::string block;
+    for (int i = 0; i < 100; ++i) block += "1023\n";
+    for (int i = 0; i < 1500; ++i) p.receive("U2", 0.2 + i * 0.04, block);
+    p.receive("U2", 61.0, "7\nfim");
+    CHECK(p.text().endsWith("7\nfim"));
+    p.graphButton()->setChecked(true);
+    CHECK(p.graph()->traces().size() == 1);
+    CHECK(t.elapsed() < 6000);
+    // Without line ends too.
+    for (int i = 0; i < 1500; ++i) p.receive("U1", 0.2 + i * 0.04, std::string(400, '.'));
+    CHECK(t.elapsed() < 12000);
+    p.reset();
+    CHECK_FALSE(p.hasText());
+    CHECK(p.text().isEmpty());
+    p.graphButton()->setChecked(false);
 }
 
 TEST_CASE("ESP32 examples: the LED blinks and the potentiometer dims it while running", "[editor][esp32]") {
@@ -1960,13 +2640,51 @@ TEST_CASE("ESP32-C3 and ESP32-S3 examples: the LED of the board shows its colour
     stop();
 }
 
+TEST_CASE("STM32 examples: the board blinks, the potentiometer dims and the OLED draws", "[editor][stm32]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.show();
+    ui.window.setSpiceMode(false);
+    const auto program = [&](const char* file) {
+        return (ui.window.libraries()->paths().basicLibrary / "placa-blue-pill" / "exemplos" / file).string();
+    };
+    const auto start = [&](Schematic s) {
+        ui.doc->reset(std::move(s));
+        CHECK(ui.doc->schematic().connectivity().unconnectedPins.empty());
+        ui.view->fitToView();
+        ui.window.runAction()->trigger();
+    };
+    const auto stop = [&] {
+        CHECK_FALSE(ui.view->noticeIsProblem());
+        ui.window.stopAction()->trigger();
+        QTest::qWait(200);
+    };
+    start(Examples::bluePill(program("pisca-led.bin")));
+    const int board = ui.doc->schematic().partByReference("U1")->id;
+    CHECK(countBlinks(ui, board, 2500) >= 3);
+    for (int i = 0; i < 100 && !ui.view->litLeds().count(board); ++i) QTest::qWait(10);
+    shot(ui.window, "stm32-pisca-led.png");
+    stop();
+
+    start(Examples::bluePillPot(program("pot-led.bin")));
+    const int led = ui.doc->schematic().partByReference("D1")->id;
+    CHECK(showsWithin(3000, [&] { return ui.view->litLeds().count(led) > 0; }));
+    shot(ui.window, "stm32-potenciometro.png");
+    stop();
+
+    start(Examples::bluePillOled(program("oled-i2c.bin")));
+    QTest::qWait(1500);
+    shot(ui.window, "stm32-oled.png");
+    stop();
+}
+
 TEST_CASE("Criar componente: the ESP32 boards are tested with their own programs", "[editor][esp32]") {
     if (mcu::QemuBackend::installFolder().empty()) SKIP("simulador do ESP32 não compilado: rode make esp32");
     Ui ui;
     ComponentCreator dlg(ui.window.libraries(), &ui.doc->schematic(), &ui.window);
     dlg.nameEdit()->setText(QStringLiteral("Minha placa ESP32"));
     for (const char* id : {"placa-esp32-c3-mini", "placa-esp32-s3"}) {
-        const BoxDefinition board = espBoardDefinition(id);
+        const BoxDefinition board = boardDefinition(id);
         dlg.setDefinition(board);
         CHECK(dlg.definition().boardLedKind == board.boardLedKind);
         CHECK(dlg.definition().boardLed == board.boardLed);
@@ -3228,4 +3946,119 @@ TEST_CASE("Corner of the menu bar: report a bug, the version and the update", "[
     });
     QTest::mouseClick(report, Qt::LeftButton);
     CHECK(opened);
+}
+
+// The serial example with a probe on its LED, stopped when the clock says so.
+static void probedRun(Ui& ui, const char* until) {
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    ui.window.openExample("serial");
+    ui.view->fitToView();
+    ui.window.document()->edit("P", [](Schematic& s) {
+        for (const auto& p : s.parts())
+            if (p.component->kindId() == "led") {
+                s.addProbe(Probe{0, ProbeKind::Voltage, s.pinPositions(p).front(), {}});
+                return true;
+            }
+        return false;
+    });
+    ui.window.runAction()->trigger();
+    const auto* time = ui.window.findChild<QLabel*>("timeLabel");
+    REQUIRE(showsWithin(90000, [&] { return time->text().contains(QLatin1String(until)); }));
+    CHECK(ui.window.runner().isRunning());
+    shot(ui.window, "longa-rodando.png");
+    stopAndWait(ui);
+    QTest::qWait(300);
+}
+
+TEST_CASE("After Parar the graph shows the probe, not other nets", "[editor]") {
+    Ui ui;
+    probedRun(ui, "t = 1,");
+    const auto* wave = ui.window.findChild<WaveformView*>();
+    REQUIRE(wave->traces().size() == 1);
+    CHECK(wave->traces().front().name.startsWith("CH1"));
+    CHECK(wave->xData().front() < 0.01);
+    CHECK(wave->xData().back() > 1.0);
+}
+
+// Takes 75 s of the clock on the wall, so only when asked for: "[long]".
+TEST_CASE("The live run goes past a minute and the graph shows its end", "[.][long]") {
+    Ui ui;
+    probedRun(ui, "1 min 15 s");
+    const auto* time = ui.window.findChild<QLabel*>("timeLabel");
+    INFO(time->text().toStdString());
+    CHECK(time->text().contains(QStringLiteral("gráfico: últimos 1 min 00 s")));
+    const auto* wave = ui.window.findChild<WaveformView*>();
+    const auto& x = wave->xData();
+    REQUIRE(x.size() > 2);
+    CHECK(x.back() > 75.0);
+    CHECK(std::fabs(x.back() - x.front() - 60.0) < 0.1);
+    REQUIRE(wave->traces().size() == 1);
+    CHECK(wave->traces().front().name.startsWith("CH1"));
+    shot(ui.window, "longa-parada.png");
+    shot(*ui.window.findChild<WaveformView*>()->window(), "longa-grafico.png");
+}
+
+TEST_CASE("Clock of an AVR: crystal, internal oscillator and divider, from the properties", "[editor][clock]") {
+    Ui ui;
+    ui.window.resize(1366, 768);
+    ui.window.setSpiceMode(false);
+    ui.window.openExample("crystal");
+    ui.view->fitToView();
+    const int chip = partNamed(ui, "U1"), led = partNamed(ui, "D1"), quartz = partNamed(ui, "Y1");
+    const auto lit = [&] { return ui.view->litLeds().count(led) > 0; };
+    const auto box = [&]() -> const BoxDefinition& { return *ui.window.document()->schematic().part(chip)->component->boxDefinition(); };
+    const auto panel = [&](const char* name) { return ui.window.findChild<QWidget*>(name); };
+    // It blinks twice a second.
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(6000, lit));
+    REQUIRE(showsWithin(1500, [&] { return !lit(); }));
+    CHECK(showsWithin(1500, lit));
+    stopAndWait(ui);
+
+    ui.view->setSelection({{ItemType::Part, chip}});
+    QTest::qWait(100);
+    auto* source = qobject_cast<QComboBox*>(panel("clockSource"));
+    REQUIRE(source);
+    CHECK(source->currentText().startsWith("Cristal de 8 MHz a 16 MHz"));
+    CHECK(qobject_cast<QLineEdit*>(panel("lowFuse"))->text() == "0xFF");
+    shot(ui.window, "clock-cristal.png");
+
+    // The new chip: internal oscillator, divided by 8. PB6 is a pin again.
+    auto* fuse = qobject_cast<QLineEdit*>(panel("lowFuse"));
+    fuse->setText("62");
+    emit fuse->editingFinished();
+    QTest::qWait(100);
+    CHECK(box().lowFuse == 0x62);
+    CHECK(box().pins[8].name == "PB6");
+    source = qobject_cast<QComboBox*>(panel("clockSource"));
+    CHECK(source->currentText() == "Oscilador interno: 8 MHz");
+    CHECK(qobject_cast<QCheckBox*>(panel("clockDivide"))->isChecked());
+    shot(ui.window, "clock-interno.png");
+    // Eight times slower than the program thinks... twice as slow without the divider.
+    qobject_cast<QCheckBox*>(panel("clockDivide"))->setChecked(false);
+    QTest::qWait(100);
+    CHECK(box().lowFuse == 0xE2);
+
+    // It is kept in the file, and can be undone.
+    const QByteArray saved = SchematicFile::toJson(ui.window.document()->schematic());
+    Schematic back;
+    QString error;
+    REQUIRE(SchematicFile::fromJson(saved, back, &error));
+    CHECK(back.part(chip)->component->boxDefinition()->lowFuse == 0xE2);
+    for (int i = 0; i < 2; ++i) ui.window.document()->undoStack()->undo();
+    CHECK(box().lowFuse == 0xFF);
+    CHECK(box().pins[8].name == "XTAL1");
+
+    // Without the crystal it runs too, at the Clock field.
+    ui.view->setSelection({{ItemType::Part, quartz}});
+    ui.view->deleteSelection();
+    ui.window.runAction()->trigger();
+    REQUIRE(showsWithin(6000, lit));
+    REQUIRE(showsWithin(1500, [&] { return !lit(); }));
+    CHECK_FALSE(ui.view->noticeIsProblem());
+    stopAndWait(ui);
+    ui.view->setSelection({{ItemType::Part, chip}});
+    QTest::qWait(100);
+    shot(ui.window, "clock-sem-cristal.png");
 }

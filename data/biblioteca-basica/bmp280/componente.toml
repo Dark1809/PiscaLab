@@ -1,0 +1,32 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Sensor de pressão e temperatura BMP280"
+categoria = "Sensores"
+descricao = "Mede de 300 a 1100 hPa e de -40 a 85 °C, por I²C (endereço 0x76 ou 0x77). Os resistores de pull-up já vêm no módulo. Arraste os valores no desenho."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "bmp280"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+ambient = 25.0
+pressure = 1013.0
+address = 0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

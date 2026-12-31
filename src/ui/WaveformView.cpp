@@ -986,9 +986,10 @@ void WaveformView::paintPlot(QPainter& p, const QRectF& r) {
         p.drawText(box, Qt::AlignCenter, pos);
     } else if (!cursorA_ && !cursorB_) {
         p.setPen(themed(0x6a7485));
-        p.drawText(r.adjusted(6, 4, -6, -4), Qt::AlignRight | Qt::AlignTop,
-                   tr("Clique no nome da curva: cursor 1 (direito: cursor 2) · arraste: zoom · roda: zoom · "
-                      "botão do meio: mover · direito: menu"));
+        const QString help = tr("Clique no nome da curva: cursor 1 (direito: cursor 2) · arraste: zoom · roda: zoom · "
+                                "botão do meio: mover · direito: menu");
+        if (fm.horizontalAdvance(help) < r.width() - 12) // half of it would explain nothing
+            p.drawText(r.adjusted(6, 4, -6, -4), Qt::AlignRight | Qt::AlignTop, help);
     }
 }
 

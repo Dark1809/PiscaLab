@@ -20,8 +20,10 @@
 #include <QMap>
 #include <QPointF>
 #include <QString>
+#include <QStringList>
 #include <QWidget>
 
+#include <algorithm>
 #include <functional>
 #include <map>
 
@@ -38,11 +40,12 @@ class EditorDocument;
 class SchematicView : public QWidget {
     Q_OBJECT
 public:
-    enum class Tool { Select, Wire, Place, Move, Label, VoltageProbe, CurrentProbe, DmmPlus, DmmMinus };
+    enum class Tool { Select, Wire, Place, Move, Label, VoltageProbe, CurrentProbe, DmmPlus, DmmMinus, Box, Text };
     // Editor commands with the shortcuts of telas/Imagem 9.
     enum class Command {
         Select, Wire, Move, Rotate, Mirror, Delete, Undo, Redo, Copy, Paste,
-        SelectAll, Fit, VoltageProbe, CurrentProbe, Label, AddComponent, GridSnap, DmmPlus, DmmMinus
+        SelectAll, Fit, VoltageProbe, CurrentProbe, Label, AddComponent, GridSnap, DmmPlus, DmmMinus,
+        Box, Text
     };
     QAction* action(Command c) const { return actions_.value(c); }
 
@@ -125,11 +128,17 @@ public:
     // changed (empty or same name, or a simulation is running).
     bool renameLabel(int id, const QString& name);
     void askLabelName(int id); // the same, asking the user
+    // Changes a rectangle or a text, as one undo step. False when nothing
+    // changed, or while a simulation runs.
+    bool changeNote(int id, const std::function<void(Note&)>& change);
+    void askNoteText(int id);
     // Operates an input: a switch flips; a potentiometer moves `step` percent.
     // A joystick presses or releases its button.
     void operateInput(int partId, double step);
     // Moves a joystick to x, y (0..100 %; right and up are 100 %).
     void moveJoystick(int partId, double x, double y);
+    // A value that a sensor measures, or the keys of a keypad that are down.
+    void setInputValue(int partId, const std::string& key, double value);
     // Places copies of `prototype` (a library component with its variant
     // parameters); `name` is shown in the status bar.
     void startPlacingComponent(std::unique_ptr<simc::Component> prototype, const QString& name);
@@ -137,6 +146,13 @@ public:
     static QColor channelColor(int index);
     // A picture of a whole circuit, for the project cards.
     static QPixmap picture(const Schematic& s, QSize size, double pixelRatio);
+    // The drawing alone, for paper: no grid, warnings, probes or results. The
+    // origin of the grid goes at the origin of `p`.
+    static void print(QPainter& p, const Schematic& s, double pixelsPerStep);
+    // The space taken by the drawing with its names, in grid units.
+    static QRectF drawingArea(const Schematic& s);
+    // What is out of the frame of the sheet, or over its title block.
+    static QStringList outOfSheet(const Schematic& s);
 
 public slots:
     void setTool(simc::ui::SchematicView::Tool t);
@@ -168,6 +184,8 @@ signals:
     // a click on a part for its current (like LTspice).
     void plotPointRequested(simc::GridPoint p);
     void plotPartRequested(int partId);
+    // Double click on the title block of the sheet.
+    void sheetRequested();
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -187,6 +205,7 @@ private:
         GridPoint pos;
     };
 
+    GridPoint gridUnder(QPointF screen) const; // without the magnet
     GridPoint snapped(QPointF screen, std::optional<PinHit>* pin = nullptr) const;
     std::optional<PinHit> pinNear(QPointF gridPos, double radius) const;
     std::optional<ItemRef> itemAt(QPointF gridPos) const;
@@ -214,8 +233,19 @@ private:
     void paintGrid(QPainter& p);
     void paintPart(QPainter& p, const Part& part, const QColor& color, bool ghost = false);
     void paintOverlay(QPainter& p);
+    void paintDrawing(QPainter& p);
+    void paintPage(QPainter& p);  // the paper, under the grid
+    void paintSheet(QPainter& p); // the frame and the title block, over it
+    // Texts have a smallest size on screen; far away (a large sheet as a
+    // whole) they shrink with the drawing, so they do not pile up.
+    double shrink() const { return std::min(1.0, zoom_ / 0.4); }
+    static constexpr double kMinZoom = 0.05;
+    bool printing_ = false;
+    QStringList outside_; // see outOfSheet()
 
     EditorDocument* doc_;
+    int page_ = 0;
+    std::map<int, Viewport> pageViews_; // where each sheet was left
     Tool tool_ = Tool::Select;
     std::set<ItemRef> selection_;
     bool snap_ = true;
@@ -238,6 +268,11 @@ private:
     bool simulating_ = false;
     int heldStick_ = 0;     // joystick whose stick follows the mouse during the simulation
     void pressJoystick(const Part& part);
+    int heldKeypad_ = 0;    // keypad with a key under the mouse
+    int heldSensor_ = 0;    // sensor whose value follows the mouse, and which
+    std::string heldValue_;
+    void dragValue();
+    QPointF inSymbol(const Part& part) const; // the mouse, in the coordinates of its symbol
     void dragStick();
     int heldButton_ = 0;    // push button held down during the simulation
     int pressedSwitch_ = 0; // logic switch under the press, flips on release without drag
@@ -251,6 +286,22 @@ private:
     void commitWireDrag();
     GridPoint dragStart_;
     GridPoint dragDelta_;
+
+    // A rectangle being drawn, and one being resized: which side of it follows
+    // the mouse on each axis (-1 left or top, 1 right or bottom, 0 none).
+    std::optional<GridPoint> boxStart_;
+    struct NoteResize {
+        int id = 0; // 0 = none
+        int x = 0, y = 0;
+    } noteResize_;
+    static Note resized(Note n, int x, int y, GridPoint delta);
+    static Note boxBetween(GridPoint a, GridPoint b);
+    void finishBox();
+    NoteResize handleAt(QPointF screen) const;
+    bool onlyNotes() const; // selected
+    const Note* resizable() const; // the rectangle selected on its own
+    QRectF noteOnScreen(const Note& n) const;
+    std::optional<ItemRef> noteAt(QPointF gridPos) const;
 
     // Wire tool.
     std::vector<GridPoint> wirePoints_;
@@ -267,6 +318,10 @@ private:
     // Copied circuits go through the clipboard of the system, so they can be
     // pasted in another open circuit or another window.
     void watchDocument();
+    // The sheet in front (EditorDocument::pageDrawing).
+    const Schematic& drawing() const;
+    void onSheetsRead();
+    void onPageChanged();
     void onDocumentChanged();
     QString lastPasted_; // the copy being pasted again and again...
     int pasteCount_ = 0; // ...and how many times

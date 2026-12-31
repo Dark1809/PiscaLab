@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Barra de pinos fêmea dupla"
+categoria = "Conectores"
+descricao = "Duas fileiras de encaixes (2,54 mm), de 2 a 20 em cada. Os ímpares ficam de um lado e os pares do outro."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "conn-socket2"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+pinsPerRow = 5.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

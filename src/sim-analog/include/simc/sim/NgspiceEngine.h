@@ -16,6 +16,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -47,6 +48,9 @@ public:
     // Largest step allowed from `time`; 0 or less means no limit.
     virtual double maxStep(double time) = 0;
     virtual void accepted(const double* values, int count) = 0;
+    // How many seconds of waveforms to keep: a run that only ends when the
+    // person stops it forgets what is older. 0 keeps everything.
+    virtual double window() const { return 0.0; }
     // After the run: notes and the serial output go into the result.
     virtual void finish(SimulationResult&) {}
 };
@@ -57,11 +61,20 @@ public:
 
     using ProgressFn = std::function<void(double percent)>;
 
+    // Most values a run with a CoSimulation::window() keeps, whatever the
+    // window: a fast clock makes many points.
+    static constexpr double kMaxValues = 36e6;
+
     // Loads the netlist, runs it and collects all vectors of the new plot.
     SimulationResult run(const Netlist& netlist, const ProgressFn& progress = {}, CoSimulation* cosim = nullptr);
 
     // Asks a running analysis to stop. Safe to call from any thread.
     void requestStop();
+
+    // A run with a window that has to end by itself: ngspice 36 does not
+    // forget the past of logic parts, and the memory would run out. To ask
+    // from any thread; whoever sees it calls requestStop().
+    bool full() const { return full_; }
 
     // False if ngspice could not be initialised or asked to quit; the
     // library must then be reloaded (restart the application).
@@ -75,6 +88,10 @@ private:
 
     bool command(const std::string& cmd);
     void collectVectors(SimulationResult& out);
+    void collectLogic(SimulationResult& out);
+    void collectNewLogic();
+    // Points kept here instead of in ngspice (see NgspiceEngine.cpp).
+    class Recorder;
 
     static int onOutput(char* text, int id, void* self);
     static int onStatus(char* text, int id, void* self);
@@ -95,8 +112,11 @@ private:
     ProgressFn progress_;
     std::atomic<bool> stopRequested_{false};
     std::atomic<bool> usable_{false};
+    std::atomic<bool> full_{false};
     CoSimulation* cosim_ = nullptr; // set only while run() holds runMutex_
     std::vector<double> values_;
+    std::unique_ptr<Recorder> recorder_; // null: ngspice keeps the points
+    bool ngspiceForgets_ = false;        // ".save none" was used in this process
     int ident_ = 0;
 };
 

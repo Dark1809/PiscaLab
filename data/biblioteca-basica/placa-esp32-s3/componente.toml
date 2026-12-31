@@ -2,7 +2,7 @@
 formato = 1
 nome = "Placa ESP32-S3 (44 pinos, LED RGB)"
 categoria = "Microcontroladores"
-descricao = "Placa de desenvolvimento com o ESP32-S3, na pinagem da DevKitC-1: duas fileiras de 22 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO48 (na versão 1.1 da placa ele fica no GPIO38). Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial, USB serial e LED RGB. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-rgb.bin muda a cor do LED com um potenciômetro no pino 4."
+descricao = "Placa de desenvolvimento com o ESP32-S3, na pinagem da DevKitC-1: duas fileiras de 22 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO48 (na versão 1.1 da placa ele fica no GPIO38). Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers, serial, USB serial e LED RGB. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch) e PSRAM. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-rgb.bin muda a cor do LED com um potenciômetro no pino 4."
 autor = "Colaboradores do PiscaLab"
 licenca = "CC0-1.0"
 base = "mcu"

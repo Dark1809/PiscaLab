@@ -72,6 +72,11 @@ std::optional<double> Variant::parameter(const std::string& key) const {
     return std::nullopt;
 }
 
+bool Variant::hasFootprintFile() const {
+    const fs::path p = footprint;
+    return p.extension() == ".kicad_mod" && p.filename() == p;
+}
+
 bool Variant::informed(const std::string& key) const {
     return std::find(notInformed.begin(), notInformed.end(), key) == notInformed.end();
 }
@@ -183,6 +188,14 @@ std::optional<ComponentDef> readComponent(const fs::path& folder, std::string* e
             v.datasheetRevision = str(*vt, "revisao_datasheet");
             v.datasheet = str(*vt, "datasheet");
             v.footprint = str(*vt, "footprint");
+            // Only a file of this folder, never a path to somewhere else.
+            if (v.hasFootprintFile()) {
+                std::ifstream in(folder / v.footprint, std::ios::binary);
+                v.footprintText.assign(std::istreambuf_iterator<char>(in), {});
+            }
+            if (const auto* pads = (*vt)["footprint_pinos"].as_table())
+                for (const auto& [k, val] : *pads)
+                    if (auto x = val.value<std::string>()) v.footprintPins[std::string(k.str())] = *x;
             if (const auto* params = (*vt)["parametros"].as_table())
                 for (const auto& [k, val] : *params)
                     if (auto x = val.value<double>()) v.parameters.emplace_back(std::string(k.str()), *x);
@@ -221,6 +234,7 @@ std::optional<ComponentDef> readComponent(const fs::path& folder, std::string* e
         b.behavior = d.base == "subckt" ? BoxDefinition::Behavior::Subcircuit : BoxDefinition::Behavior::Microcontroller;
         if (auto x = (*bx)["chip"].value<std::string>()) b.chip = *x;
         if (auto x = (*bx)["clock"].value<double>()) b.clock = *x;
+        if (auto x = (*bx)["fuse_baixo"].value<std::int64_t>()) b.lowFuse = *x < 0 ? -1 : int(*x & 0xFF);
         b.program = str(*bx, "programa");
         if (auto x = (*bx)["passo"].value<double>()) b.syncStep = *x;
         b.boardLed = str(*bx, "led_placa");
@@ -237,6 +251,24 @@ std::optional<ComponentDef> readComponent(const fs::path& folder, std::string* e
                 const std::string side = str(*pt, "lado");
                 b.pins.push_back({str(*pt, "nome"), str(*pt, "funcao"), str(*pt, "liga"), side.empty() ? 'L' : side[0],
                                   int((*pt)["numero"].value_or(int64_t{0})), (*pt)["pode_ficar_solto"].value_or(false)});
+                if (const auto* at = (*pt)["posicao"].as_array(); at && at->size() == 2)
+                    b.pins.back().at = GridPoint{int(at->get(0)->value_or(0.0)), int(at->get(1)->value_or(0.0))};
+            }
+        b.ownSymbol = (*bx)["simbolo_desenhado"].value_or(false);
+        b.showPinNames = (*bx)["mostra_nomes"].value_or(true);
+        b.showPinNumbers = (*bx)["mostra_numeros"].value_or(true);
+        if (const auto* drawing = (*bx)["desenho"].as_array())
+            for (const auto& node : *drawing) {
+                const auto* one = node.as_table();
+                if (!one) continue;
+                SymbolStroke s;
+                if (const auto* points = (*one)["pontos"].as_array())
+                    for (const auto& p : *points)
+                        if (const auto* xy = p.as_array(); xy && xy->size() == 2) s.points.push_back({xy->get(0)->value_or(0.0), xy->get(1)->value_or(0.0)});
+                s.filled = (*one)["preenchido"].value_or(false);
+                s.text = str(*one, "texto");
+                s.size = (*one)["tamanho"].value_or(1.0);
+                if (readStrokeKind(str(*one, "tipo"), s)) b.drawing.push_back(std::move(s));
             }
         b.modelName = d.modelName;
         b.modelText = d.modelText;
@@ -249,6 +281,39 @@ std::optional<ComponentDef> readComponent(const fs::path& folder, std::string* e
     }
     return d;
 }
+
+const char* strokeName(SymbolStroke::Kind kind) {
+    switch (kind) {
+    case SymbolStroke::Kind::Line: return "linha";
+    case SymbolStroke::Kind::Rect: return "retangulo";
+    case SymbolStroke::Kind::Ellipse: return "elipse";
+    case SymbolStroke::Kind::Arc: return "arco";
+    case SymbolStroke::Kind::Text: return "texto";
+    }
+    return "linha";
+}
+
+bool readStrokeKind(const std::string& name, SymbolStroke& s) {
+    using K = SymbolStroke::Kind;
+    bool known = false;
+    for (K k : {K::Line, K::Rect, K::Ellipse, K::Arc, K::Text})
+        if (name == strokeName(k)) s.kind = k, known = true;
+    // Written by hand, the file may hold anything.
+    for (const auto& p : s.points)
+        if (!std::isfinite(p.x) || !std::isfinite(p.y) || std::abs(p.x) > 500 || std::abs(p.y) > 500) return false;
+    if (!std::isfinite(s.size) || s.size < 0.2 || s.size > 50) s.size = 1.0;
+    const size_t n = s.points.size();
+    return known && (s.kind == K::Line ? n >= 2 && n <= 2000 : n == (s.kind == K::Text ? 1u : s.kind == K::Arc ? 3u : 2u));
+}
+
+void setFootprint(Variant& v, const std::string& footprint, const std::map<std::string, std::string>& pins) {
+    const bool drawing = !footprint.empty() && footprint[0] == '(';
+    v.footprint = drawing ? "footprint.kicad_mod" : footprint;
+    v.footprintText = drawing ? footprint : std::string();
+    v.footprintPins = pins;
+}
+
+std::string footprintOf(const Variant& v) { return v.hasFootprintFile() ? v.footprintText : v.footprint; }
 
 std::string toToml(const ComponentDef& d) {
     std::ostringstream o;
@@ -278,6 +343,7 @@ std::string toToml(const ComponentDef& d) {
         if (b.behavior == BoxDefinition::Behavior::Microcontroller) {
             o << "chip = " << quote(b.chip) << "\n";
             o << "clock = " << number(b.clock) << "\n";
+            if (b.lowFuse >= 0) o << "fuse_baixo = " << b.lowFuse << " # de onde vem o clock (CKSEL, CKDIV8)\n";
             o << "programa = " << quote(b.program) << " # .hex/.elf inicial; vazio = o usuário escolhe\n";
             o << "passo = " << number(b.syncStep) << " # passo de sincronização com o circuito (s)\n";
             o << "led_placa = " << quote(b.boardLed) << "\n";
@@ -285,6 +351,21 @@ std::string toToml(const ComponentDef& d) {
                 o << "led_tipo = " << quote(b.boardLedKind == BoxDefinition::LedKind::Rgb ? "rgb" : "vcc") << "\n";
             o << "regulador = " << (b.regulator ? "true" : "false") << "\n";
             o << "adc = " << (b.adc ? "true" : "false") << "\n";
+        }
+        if (b.ownSymbol) {
+            o << "simbolo_desenhado = true\n";
+            if (!b.showPinNames) o << "mostra_nomes = false\n";
+            if (!b.showPinNumbers) o << "mostra_numeros = false\n";
+            for (const auto& s : b.drawing) {
+                o << "\n[[caixa.desenho]]\n";
+                o << "tipo = " << quote(strokeName(s.kind)) << "\n";
+                o << "pontos = [";
+                for (size_t i = 0; i < s.points.size(); ++i)
+                    o << (i ? ", " : "") << "[" << number(s.points[i].x) << ", " << number(s.points[i].y) << "]";
+                o << "]\n";
+                if (s.filled) o << "preenchido = true\n";
+                if (s.kind == SymbolStroke::Kind::Text) o << "texto = " << quote(s.text) << "\ntamanho = " << number(s.size) << "\n";
+            }
         }
         for (const auto& p : b.pins) {
             o << "\n[[caixa.pinos]]\n";
@@ -294,6 +375,7 @@ std::string toToml(const ComponentDef& d) {
             o << "lado = " << quote(std::string(1, p.side)) << "\n";
             if (p.number > 0) o << "numero = " << p.number << "\n";
             if (p.mayFloat) o << "pode_ficar_solto = true\n";
+            if (p.at) o << "posicao = [" << p.at->x << ", " << p.at->y << "]\n";
         }
     }
     o << "\n[origem]\n";
@@ -320,6 +402,10 @@ std::string toToml(const ComponentDef& d) {
         for (const auto& [k, val] : v.parameters) o << k << " = " << number(val) << "\n";
         o << "\n[variantes.pinos] # pino do símbolo = pino do modelo\n";
         for (const auto& [k, val] : v.pinMap) o << quote(k) << " = " << quote(val) << "\n";
+        if (!v.footprintPins.empty()) {
+            o << "\n[variantes.footprint_pinos] # pino do símbolo = furo da placa\n";
+            for (const auto& [k, val] : v.footprintPins) o << quote(k) << " = " << quote(val) << "\n";
+        }
         if (!v.limits.empty()) {
             o << "\n[variantes.limites] # valores máximos do datasheet\n";
             for (const auto& [k, val] : v.limits) o << k << " = " << number(val) << "\n";
@@ -371,6 +457,16 @@ bool writeComponent(const ComponentDef& given, const fs::path& folder, std::stri
             return false;
         }
     }
+    for (const auto& v : def.variants) {
+        if (v.footprintText.empty() || !v.hasFootprintFile()) continue;
+        const fs::path file = folder / v.footprint;
+        std::ofstream drawing(file, std::ios::binary | std::ios::trunc);
+        drawing << v.footprintText;
+        if (!drawing) {
+            if (error) *error = file.string() + ": " + translate("Core", "não foi possível gravar.");
+            return false;
+        }
+    }
     return true;
 }
 
@@ -386,6 +482,10 @@ std::unique_ptr<Component> instantiate(const ComponentDef& def, const std::strin
         } else if (!b.program.empty() && fs::path(b.program).is_relative() && !def.folder.empty()) {
             // A program shipped inside the package folder.
             b.program = (def.folder / b.program).string();
+        }
+        if (const Variant* v = def.variant(variantId); v && !v->footprint.empty()) {
+            b.footprint = footprintOf(*v);
+            b.footprintPins = v->footprintPins;
         }
         box->setDefinition(std::move(b));
     }

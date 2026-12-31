@@ -10,8 +10,9 @@
 <p align="center"><b>A free simulator for electronic and embedded circuits, for Linux.</b></p>
 
 Draw the circuit with the mouse, press **F5** and watch it work: the LED lights up, the
-text shows on the LCD and the oscilloscope draws the waves. Your ATmega328P or ESP32
-program runs together with the resistors, transistors and logic gates around it.
+text shows on the LCD and the oscilloscope draws the waves. Your ATmega328P, STM32
+or ESP32 program runs together with the resistors, transistors and logic gates around it.
+Then turn the same circuit into a board.
 
 The **[user manual (PDF)](docs/manual/PiscaLab-manual-en.pdf)** shows everything step by step, with pictures.
 
@@ -23,18 +24,25 @@ The **[user manual (PDF)](docs/manual/PiscaLab-manual-en.pdf)** shows everything
   response (AC) and DC sweep.
 - **Digital circuits:** gates, flip-flops, counters, decoders and memories, with a logic
   analyzer. There is a fast mode and an accurate mode.
-- **Microcontrollers running your program** (`.hex` or `.elf` on AVR, `.bin` on ESP32)
-  inside the circuit.
+- **Microcontrollers running your program** (`.hex` or `.elf` on AVR, `.bin` on ESP32,
+  any of the three on STM32) inside the circuit. The **Serial monitor** shows what the chip
+  writes, plots it and sends what you type.
 - **Touch it while it runs:** click buttons and switches, turn potentiometers, drag a
-  joystick.
+  joystick, press the keys of a 4x4 keypad and change the distance and the temperature of
+  the sensors (HC-SR04 and DHT11).
 - **Instruments** that behave like real ones: 2-channel oscilloscope, multimeter,
   voltmeter and ammeter. Connect them the wrong way and they tell you.
-- **Displays:** 7 segments, 16x2 and 20x4 LCD (data wires or I²C) and 128x64 OLED.
+- **Displays:** 7 segments, 16x2 and 20x4 LCD (data wires or I²C), 128x64 OLED, TFT
+  color screens and LED matrix.
 - **Signal generator:** sine, square, PWM, triangle, sawtooth, pulse, AM, FM, noise and
   others.
 - **Make your own components** without writing SPICE: from datasheet numbers, by opening
   the datasheet PDF or by importing the manufacturer's model.
-- **163 ready-made components**, several projects in tabs, five themes and three languages.
+- **Printed circuit board (PCB)** from the circuit, with automatic tracks, a 3D view, Gerber
+  files for the factory and G-code to mill it at home on a CNC.
+- **Sheets to print**, with a frame, a title block and your logo, as PDF from A4 to A0. One
+  project can have several sheets.
+- **191 ready-made components**, several projects in tabs, five themes and three languages.
 
 | | |
 |---|---|
@@ -42,16 +50,20 @@ The **[user manual (PDF)](docs/manual/PiscaLab-manual-en.pdf)** shows everything
 | Start screen, with ready-made examples | Joystick moving two servos |
 | ![0 to 99 counter](docs/imagens/en/contador-0-99.png) | ![Oscilloscope](docs/imagens/en/osciloscopio-rc.png) |
 | Digital counter from 0 to 99 | A capacitor charging and discharging |
+| ![Board with its tracks](docs/imagens/en/placa.png) | ![Board in 3D](docs/imagens/en/placa-3d.png) |
+| The board of the circuit, with automatic tracks | The same board in 3D |
 
 ## Microcontrollers
 
 | Family | Chips and boards | Simulated by |
 |---|---|---|
-| AVR | ATmega328P, 328, 168P, 88P, 8, 16, 32, 644P, 1284P and 2560; ATtiny85, 84 and 2313 | [simavr](https://github.com/buserror/simavr) |
+| AVR | ATmega328P, 328, 168P, 88P, 8, 16, 32, 644P, 1284P and 2560; ATtiny85, 84 and 2313 | our own simulator, written from scratch |
+| STM32 | STM32F103C8: the chip and the Blue Pill board | our own simulator, written from scratch |
 | ESP32 | ESP32, ESP32-C3 and ESP32-S3 modules, and five boards | [QEMU](https://github.com/lcgamboa/qemu), as a separate program |
 
 You build the program outside PiscaLab, with the tool you already use (Arduino IDE,
-PlatformIO, avr-gcc, ESP-IDF). Then choose the file in the **Properties** panel of the chip.
+PlatformIO, avr-gcc, STM32CubeIDE, ESP-IDF). Then choose the file in the **Properties** panel
+of the chip. When you build it again, PiscaLab reloads the program.
 
 ## Install
 
@@ -101,6 +113,7 @@ only what changed.
 | `make test` | runs the tests |
 | `make ci` | builds from scratch in another folder and tests everything |
 | `make deb` | makes `PiscaLab.deb` (needs Docker) |
+| `make appimage` | makes `PiscaLab.AppImage` (needs Docker) |
 | `make install` | installs into `/usr/local` |
 | `make sem-atalho` | removes the icon from the menu and the desktop |
 | `make help` | lists them all |
@@ -128,11 +141,15 @@ To make your own, click **New project**. Circuits are saved as `.simc` files, wh
 
 ## What it does not do yet
 
-- It has no board (PCB) editor.
-- ESP32: no Bluetooth, no real Wi-Fi network, and SPI does not reach the pins. I²C works
-  only with the displays.
-- Serial output appears in the log. There is no serial monitor to type in yet.
-- Interactive mode with a microcontroller runs up to 60 s of simulation.
+- Boards: one or two sides, with no cutouts inside. No board made with PiscaLab has been
+  manufactured yet. Open the files in a Gerber viewer and check the sizes of the parts before
+  ordering.
+- STM32: only the F103 for now, without USB or CAN.
+- ESP32: no Bluetooth and no real Wi-Fi network. On I²C and SPI it is always the master.
+- The SD card and two chips talking to each other work on AVR and ESP32, not on STM32.
+- On ESP32-C3 and ESP32-S3 boards, a program built to use serial over USB writes to the Serial
+  monitor, but does not receive what you type.
+- The interactive simulation runs until you press Stop, but the graph keeps only the last minute.
 - Making a model from the datasheet chart works only for diodes.
 
 This is a new project: check the results before relying on them for anything important.
@@ -160,7 +177,10 @@ src/displays      7 segments, LCD and OLED
 src/library       component libraries
 src/modelgen      models from datasheets
 src/importer      importing manufacturer models
-src/mcu           microcontrollers: simavr and QEMU
+src/avr           AVR simulator, no dependencies
+src/stm32         STM32 simulator, no dependencies
+src/mcu           connects the microcontrollers (AVR, STM32 and QEMU) to the app
+src/pcb           board: footprints, automatic tracks, checks and Gerber
 src/ui            application
 data/             basic library, examples, translations, logo
 docs/             documentation and PDF manual
@@ -176,15 +196,13 @@ examples, teaching.
 
 Where the code needs the most help:
 
-- SPI displays and color TFT screens;
-- a serial monitor to type in while the chip runs;
 - transistor curves from the datasheet;
-- more chips, such as STM32 and other ESP32 models;
-- the board (PCB) editor, which is already being developed.
+- more chips, such as other STM32 and ESP32 models;
+- chips talking to each other on STM32, and the ESP32 as a slave on I²C and SPI;
+- trying a real board: have one made, or mill it, and tell us how it came out.
 
 Open an *issue* saying what you would like to do, so that two people do not do the same
 thing, and start with something small.
-
 
 - **Found a bug?** In PiscaLab, open **Help → Report a bug**. It puts the circuit, the
   chip program and the version in a `.zip`, and sends nothing by itself. Then attach the
@@ -198,5 +216,5 @@ thing, and start with something small.
 The code is under the **GPL-3.0 or later** ([LICENSE](LICENSE)). The libraries it uses and
 third-party data, with their licenses, are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
-LTspice, Proteus, Arduino, AVR, ESP32 and the other names mentioned are trademarks of their
+LTspice, Proteus, Arduino, AVR, ESP32, STM32 and the other names mentioned are trademarks of their
 owners. PiscaLab is not connected with them and does not use files from those programs.

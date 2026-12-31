@@ -9,6 +9,8 @@
 // file for details.
 
 #include "UiText.h"
+
+#include <QLocale>
 #include "Language.h"
 
 #include <map>
@@ -19,6 +21,7 @@
 
 #include "simc/core/SignalWave.h"
 #include "simc/core/Displays.h"
+#include "simc/core/Modules.h"
 #include "simc/core/Units.h"
 
 #include <tuple>
@@ -33,6 +36,16 @@ QString UiText::kindName(const std::string& k) {
     if (k == "inductor") return tr("Indutor");
     if (k == "potentiometer") return tr("Potenciômetro");
     if (k == "joystick") return tr("Joystick (2 eixos e botão)");
+    if (k == "conn-header") return tr("Barra de pinos macho");
+    if (k == "conn-header2") return tr("Barra de pinos macho dupla");
+    if (k == "conn-socket") return tr("Barra de pinos fêmea");
+    if (k == "conn-socket2") return tr("Barra de pinos fêmea dupla");
+    if (k == "conn-screw") return tr("Borne de parafuso");
+    if (k == "conn-jst") return tr("Conector JST");
+    if (k == "conn-icsp") return tr("Conector de gravação ICSP");
+    if (k == "conn-dc") return tr("Jack P4 (energia)");
+    if (k == "conn-usbc") return tr("USB-C (só energia)");
+    if (k == "conn-audio") return tr("Jack P2 (áudio)");
     if (k == "mux4") return tr("Mux 4:1");
     if (k == "demux2") return tr("Demux 1:2");
     if (k == "demux4") return tr("Demux 1:4");
@@ -59,6 +72,7 @@ QString UiText::kindName(const std::string& k) {
     if (k == "transformer") return tr("Transformador");
     if (k == "ecap") return tr("Capacitor eletrolítico");
     if (k == "lamp") return tr("Lâmpada");
+    if (k == "crystal") return tr("Cristal");
     if (k == "spdt") return tr("Chave comutadora");
     if (k == "funcgen") return tr("Gerador de funções");
     if (k == "battery") return tr("Bateria");
@@ -72,6 +86,21 @@ QString UiText::kindName(const std::string& k) {
     if (k == "lcd1602i2c") return tr("LCD de texto 16x2 com I²C");
     if (k == "lcd2004i2c") return tr("LCD de texto 20x4 com I²C");
     if (k == "oled12864") return tr("Display OLED 128x64 I²C");
+    if (k == "oled12864spi") return tr("Display OLED 128x64 SPI");
+    if (k == "tft240x320") return tr("Display colorido TFT 240x320 (ILI9341)");
+    if (k == "tft128x160") return tr("Display colorido TFT 128x160 (ST7735)");
+    if (k == "tft240x240") return tr("Display colorido IPS 240x240 (ST7789)");
+    if (k == "matrix8x8") return tr("Matriz de LED 8x8 (MAX7219)");
+    if (k == "matrix32x8") return tr("Matriz de LED 32x8 (4 × MAX7219)");
+    if (k == "keypad4x4") return tr("Teclado 4x4");
+    if (k == "hcsr04") return tr("Sensor de distância HC-SR04");
+    if (k == "dht11") return tr("Sensor de temperatura e umidade DHT11");
+    if (k == "bmp280") return tr("Sensor de pressão e temperatura BMP280");
+    if (k == "mpu6050") return tr("Acelerômetro e giroscópio MPU6050");
+    if (k == "bh1750") return tr("Sensor de luz BH1750");
+    if (k == "ds3231") return tr("Relógio com bateria DS3231");
+    if (k == "eeprom24c32") return tr("Memória EEPROM 24C32 (4 KB)");
+    if (k == "sdcard") return tr("Cartão SD (64 MB)");
     if (k == "stepper") return tr("Motor de passo bipolar");
     if (k == "stepper-uni") return tr("Motor de passo unipolar (5 fios)");
     if (k == "vcvs") return tr("Fonte de tensão controlada por tensão");
@@ -222,6 +251,17 @@ QString UiText::parameterName(const std::string& key) {
     if (key == "poles") return tr("Polos do rotor");
     if (key == "gear") return tr("Redução (engrenagem)");
     if (key == "pnom") return tr("Potência nominal");
+    if (key == "pins") return tr("Número de pinos");
+    if (key == "pinsPerRow") return tr("Pinos por fileira");
+    if (key == "plug") return tr("Fonte no conector");
+    if (key == "distance") return tr("Distância");
+    if (key == "celsius") return tr("Temperatura");
+    if (key == "humidity") return tr("Umidade");
+    if (key == "ambient") return tr("Temperatura");
+    if (key == "pressure") return tr("Pressão do ar");
+    if (key == "lux") return tr("Luz");
+    if (key == "roll") return tr("Inclinação em X (rolagem)");
+    if (key == "pitch") return tr("Inclinação em Y (arfagem)");
     if (key == "wave") return tr("Forma de onda");
     if (key == "voltage") return tr("Tensão");
     if (key == "phase") return tr("Fase");
@@ -303,7 +343,7 @@ QString UiText::parameterEffect(const std::string& key) {
 
 QString UiText::parameterHelp(const std::string& key) {
     if (key == "tolerance") return tr("Quanto o valor real pode variar do nominal. Usado no nível avançado.");
-    if (key == "clock") return tr("Frequência do cristal do microcontrolador. O programa (.hex) precisa ter sido compilado para ela.");
+    if (key == "clock") return tr("Velocidade em que o microcontrolador roda. O programa precisa ter sido compilado para ela (F_CPU).");
     if (key == "sync") return tr("De quanto em quanto tempo o chip e o circuito trocam informação. Menor = mais fiel, "
                                  "mais lento. 50 µs serve para LEDs, botões e PWM comuns.");
     if (key == "duty") return tr("Parte do período em que o pulso fica no nível alto.");
@@ -316,11 +356,21 @@ QString UiText::parameterHelp(const std::string& key) {
     if (key == "x") return tr("0% = todo à esquerda (0 V no VRx), 50% = centro, 100% = todo à direita (tensão do +5V).");
     if (key == "y") return tr("0% = todo para baixo (0 V no VRy), 50% = centro, 100% = todo para cima (tensão do +5V).");
     if (key == "release") return tr("Volta ao centro: como o joystick de verdade, que tem mola. Fica onde soltar: bom para deixar um servo parado numa posição.");
+    if (key == "distance") return tr("Do sensor até o obstáculo. Acima de 400 cm ele não ouve o eco: é como não ter nada na frente.");
+    if (key == "celsius") return tr("O DHT11 mede de 0 a 50 °C, em graus inteiros.");
+    if (key == "humidity") return tr("Umidade relativa do ar. O DHT11 mede de 20 a 90 %, em números inteiros.");
+    if (key == "ambient") return tr("O que o termômetro do módulo mede, de -40 a 85 °C.");
+    if (key == "pressure") return tr("Ao nível do mar são uns 1013 hPa, e caem perto de 12 hPa a cada 100 m de altura.");
+    if (key == "lux") return tr("Sala à noite: uns 150 lx. Dia nublado: 1000 lx. Sol direto: 50000 lx.");
+    if (key == "roll") return tr("Quanto a placa gira em volta do eixo X. Parada na mesa é 0°. O giroscópio sente enquanto você arrasta.");
+    if (key == "pitch") return tr("Quanto a placa gira em volta do eixo Y. Parada na mesa é 0°. O giroscópio sente enquanto você arrasta.");
     if (key == "common") return tr("Catodo comum: o pino comum vai no GND e o segmento acende com o pino dele em nível alto. Anodo comum: o contrário, com o comum no positivo.");
     if (key == "screen") return tr("Só muda a aparência.");
     if (key == "address") return tr("Tem de ser o mesmo endereço que está no programa.");
     if (key == "color") return tr("Cada cor tem uma tensão direta típica (vermelho ~2 V, azul e branco ~3 V).");
     if (key == "bv") return tr("Tensão em que o diodo conduz ao contrário. Num zener é a tensão de regulação. 0 = sem ruptura.");
+    if (key == "pins" || key == "pinsPerRow") return tr("O pino 1 fica no lugar e os outros entram ou saem embaixo, então os fios já feitos continuam certos.");
+    if (key == "plug") return tr("Ligada: o conector alimenta o circuito, como se a fonte estivesse encaixada. Desligada: ele está vazio.");
     if (key == "wave") return tr("O sinal que o gerador faz. Os campos abaixo mudam conforme a escolha.");
     if (key == "phase") return tr("Adianta a onda, em graus: 90° é um quarto do período.");
     if (key == "width") return tr("Tempo no nível alto. Tem de caber no período (1 / frequência); o que passar é cortado.");
@@ -375,6 +425,8 @@ QString UiText::choiceName(const std::string& key, const std::string& option) {
     (void)key;
     if (option == "center") return tr("volta ao centro (mola)");
     if (option == "stay") return tr("fica onde soltar");
+    if (option == "plugged") return tr("ligada");
+    if (option == "unplugged") return tr("desligada");
     if (option == "red") return tr("vermelho");
     if (option == "green") return tr("verde");
     if (option == "blue") return tr("azul");
@@ -417,6 +469,26 @@ QString UiText::datasheetName(const std::string& key, const std::string& base) {
     return QString::fromStdString(key);
 }
 
+QString UiText::duration(double seconds) {
+    if (seconds < 60.0) return format(seconds, "s", 3);
+    const auto total = qint64(seconds);
+    const auto two = [](qint64 n) { return QStringLiteral("%1").arg(n, 2, 10, QLatin1Char('0')); };
+    if (total < 3600) return QStringLiteral("%1 min %2 s").arg(total / 60).arg(two(total % 60));
+    return QStringLiteral("%1 h %2 min %3 s").arg(total / 3600).arg(two(total / 60 % 60), two(total % 60));
+}
+
+QString UiText::pageName(const Schematic& s, int index) {
+    const std::string& name = s.pages().at(index).name;
+    return name.empty() ? tr("Folha %1").arg(index + 1) : QString::fromStdString(name);
+}
+
+QString UiText::noteSize(int width, int height, const DrawingSheet& sheet) {
+    const QString steps = tr("%1 × %2 passos da grade").arg(width).arg(height);
+    if (!sheet.shown) return steps;
+    const auto mm = [&](int v) { return QLocale().toString(v * sheet.step, 'g', 5); };
+    return steps + QLatin1Char('\n') + tr("%1 × %2 mm no papel").arg(mm(width), mm(height));
+}
+
 QString UiText::format(double value, const std::string& unit, int digits) {
     return QString::fromStdString(formatValue(value, unit, digits, Language::decimalPoint().toLatin1()));
 }
@@ -437,6 +509,16 @@ QString UiText::generatorLabel(const Component& c) {
     return text;
 }
 
+QString UiText::sensorValue(const std::string& key, double value) {
+    if (key == "distance" && value > kUltrasonicReach) return tr("nada na frente");
+    const QString number = QString::number(value, 'f', 0);
+    if (key == "pressure") return number + QStringLiteral(" hPa");
+    if (key == "lux") return number + QStringLiteral(" lx");
+    if (key == "ambient") return number + QStringLiteral(" °C");
+    if (key == "roll" || key == "pitch") return (key == "roll" ? QStringLiteral("X ") : QStringLiteral("Y ")) + number + QStringLiteral("°");
+    return key == "distance" ? number + QStringLiteral(" cm") : key == "celsius" ? number + QStringLiteral(" °C") : number + QStringLiteral(" %");
+}
+
 QString UiText::valueText(const Component& c) {
     const std::string k = c.kindId();
     auto p = [&](const char* key) { return c.parameter(key).value_or(0.0); };
@@ -448,15 +530,20 @@ QString UiText::valueText(const Component& c) {
     if (k == "switch" || k == "button") return p("state") == 1.0 ? tr("fechada") : tr("aberta");
     if (k == "potentiometer") return QStringLiteral("%1 · %2%").arg(format(p("value"), "\xCE\xA9")).arg(p("position"));
     if (k == "joystick") return QStringLiteral("X %1% · Y %2%").arg(p("x")).arg(p("y"));
+    if (isKeypadKind(k) || isSensorKind(k)) return {}; // the drawing shows them
     if (k == "capacitor") return format(p("value"), "F");
     if (k == "inductor") return format(p("value"), "H");
     if (k == "ecap") return format(p("value"), "F");
+    if (k == "crystal") return format(p("frequency"), "Hz");
     if (k == "zener") return format(p("bv"), "V");
     if (k == "led") return choiceName("color", c.choices("color").at(std::size_t(p("color"))));
     if (k == "lamp") return QStringLiteral("%1 · %2").arg(format(p("vnom"), "V"), format(p("pnom"), "W"));
     if (k == "spdt") return p("state") == 1.0 ? tr("C–B") : tr("C–A");
     if (k == "regulator") return format(p("vout"), "V");
     if (k == "battery") return format(p("voltage"), "V");
+    if (k == "conn-dc" || k == "conn-usbc") return p("plug") == 0.0 ? format(p("voltage"), "V") : tr("sem fonte");
+    if (c.parameter("pins")) return p("pins") == 1.0 ? tr("1 pino") : tr("%1 pinos").arg(p("pins"));
+    if (c.parameter("pinsPerRow")) return tr("2 × %1 pinos").arg(p("pinsPerRow"));
     if (k == "vgen" || k == "funcgen") {
         const std::string wave = c.choices("wave").at(std::size_t(p("wave")));
         const QString label = generatorLabel(c);
@@ -467,9 +554,15 @@ QString UiText::valueText(const Component& c) {
     if (k == "motor-dc") return QStringLiteral("%1 · %2 rpm").arg(format(p("vnom"), "V")).arg(p("rpm"));
     if (k == "motor-dcp") return format(p("r"), "\xCE\xA9");
     if (isSegmentKind(k)) return choiceName("common", c.choices("common").at(std::size_t(p("common"))));
-    if (k == "oled12864" || k == "lcd1602i2c" || k == "lcd2004i2c")
+    if (isBusModuleKind(k) || k == "oled12864" || k == "lcd1602i2c" || k == "lcd2004i2c")
         return QString::fromStdString(c.choices("address").at(std::size_t(p("address"))));
+    if (k == "sdcard") return QStringLiteral("64 MB");
     if (k == "lcd1602" || k == "lcd2004") return kindName(k);
+    if (k == "oled12864spi") return QStringLiteral("SPI");
+    if (k == "tft240x320") return QStringLiteral("ILI9341");
+    if (k == "tft128x160") return QStringLiteral("ST7735");
+    if (k == "tft240x240") return QStringLiteral("ST7789");
+    if (isLedMatrixKind(k)) return QStringLiteral("MAX7219");
     if (k == "servo") return QStringLiteral("%1°").arg(p("anglemax"));
     if (k == "stepper" || k == "stepper-uni") {
         const double steps = 2.0 * c.parameter("poles").value_or(0) * c.parameter("gear").value_or(1);

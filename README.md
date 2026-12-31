@@ -10,8 +10,9 @@
 <p align="center"><b>Simulador de circuitos eletrônicos e embarcados, livre, para Linux.</b></p>
 
 Monte o circuito com o mouse, aperte **F5** e veja funcionando: o LED acende, o
-texto aparece no LCD e o osciloscópio mostra as ondas. O programa do seu ATmega328P
-ou ESP32 roda junto com os resistores, transistores e portas lógicas em volta.
+texto aparece no LCD e o osciloscópio mostra as ondas. O programa do seu ATmega328P,
+STM32 ou ESP32 roda junto com os resistores, transistores e portas lógicas em volta.
+Depois, transforme o mesmo circuito numa placa.
 
 O **[manual de uso em PDF](docs/manual/PiscaLab-manual-pt.pdf)** mostra tudo passo a passo, com imagens.
 
@@ -24,17 +25,24 @@ O **[manual de uso em PDF](docs/manual/PiscaLab-manual-pt.pdf)** mostra tudo pas
 - **Circuitos digitais:** portas, flip-flops, contadores, decodificadores e
   memórias, com analisador lógico. Há um modo rápido e um modo preciso.
 - **Microcontroladores com o seu programa** (`.hex` ou `.elf` nos AVR, `.bin` no
-  ESP32), rodando dentro do circuito.
+  ESP32, qualquer um dos três no STM32), rodando dentro do circuito. O **Monitor serial**
+  mostra o que o chip escreve, desenha o gráfico e envia o que você digita.
 - **Mexer com a simulação rodando:** clique em botões e chaves, gire
-  potenciômetros, arraste um joystick.
+  potenciômetros, arraste um joystick, aperte as teclas de um teclado 4x4 e mude a
+  distância e a temperatura dos sensores (HC-SR04 e DHT11).
 - **Instrumentos** que se comportam como os reais: osciloscópio de 2 canais,
   multímetro, voltímetro e amperímetro. Ligados errado, eles avisam.
-- **Displays:** 7 segmentos, LCD 16x2 e 20x4 (com fios ou I²C) e OLED 128x64.
+- **Displays:** 7 segmentos, LCD 16x2 e 20x4 (com fios ou I²C), OLED 128x64,
+  telas coloridas TFT e matriz de LED.
 - **Gerador de sinais:** seno, quadrada, PWM, triangular, serra, pulso, AM, FM,
   ruído e outros.
 - **Criar os seus componentes**, sem escrever SPICE: a partir dos números do
   datasheet, abrindo o PDF dele ou importando o modelo do fabricante.
-- **163 componentes prontos**, vários projetos em abas, cinco temas e três idiomas.
+- **Placa de circuito impresso (PCB)** a partir do circuito, com trilhas automáticas, vista
+  em 3D, arquivos Gerber para a fábrica e G-code para fresar em casa numa CNC.
+- **Folha para imprimir**, com moldura, legenda e o seu logo, em PDF de A4 a A0. O mesmo
+  projeto pode ter várias folhas.
+- **191 componentes prontos**, vários projetos em abas, cinco temas e três idiomas.
 
 | | |
 |---|---|
@@ -42,17 +50,20 @@ O **[manual de uso em PDF](docs/manual/PiscaLab-manual-pt.pdf)** mostra tudo pas
 | Tela inicial, com exemplos prontos | Joystick movendo dois servos |
 | ![Contador de 0 a 99](docs/imagens/contador-0-99.png) | ![Osciloscópio](docs/imagens/osciloscopio-rc.png) |
 | Contador digital de 0 a 99 | Carga e descarga de um capacitor |
+| ![Placa com as trilhas prontas](docs/imagens/placa.png) | ![Placa em 3D](docs/imagens/placa-3d.png) |
+| A placa do circuito, com trilhas automáticas | A mesma placa em 3D |
 
 ## Microcontroladores
 
 | Família | Chips e placas | Quem simula |
 |---|---|---|
-| AVR | ATmega328P, 328, 168P, 88P, 8, 16, 32, 644P, 1284P e 2560; ATtiny85, 84 e 2313 | [simavr](https://github.com/buserror/simavr) |
+| AVR | ATmega328P, 328, 168P, 88P, 8, 16, 32, 644P, 1284P e 2560; ATtiny85, 84 e 2313 | simulador próprio, escrito do zero ([docs/avr.md](docs/avr.md)) |
+| STM32 | STM32F103C8: o chip e a placa Blue Pill | simulador próprio, escrito do zero ([docs/stm32.md](docs/stm32.md)) |
 | ESP32 | módulos ESP32, ESP32-C3 e ESP32-S3, e cinco placas | [QEMU](https://github.com/lcgamboa/qemu), em um programa separado |
 
 O programa é compilado fora do PiscaLab, na ferramenta que você já usa (IDE do
-Arduino, PlatformIO, avr-gcc, ESP-IDF). Depois, escolha o arquivo no painel
-**Propriedades** do chip.
+Arduino, PlatformIO, avr-gcc, STM32CubeIDE, ESP-IDF). Depois, escolha o arquivo no painel
+**Propriedades** do chip. Quando você compila de novo, o PiscaLab recarrega o programa.
 
 ## Instalar
 
@@ -133,11 +144,15 @@ Para fazer o seu, clique em **Novo projeto**. Os circuitos são salvos em arquiv
 
 ## O que ainda não faz
 
-- Não tem editor de placa (PCB).
-- ESP32: sem Bluetooth, sem rede Wi-Fi de verdade, e o SPI não chega aos pinos. O
-  I²C funciona só com os displays.
-- A saída serial aparece no log. Ainda não há monitor serial para digitar.
-- O modo interativo com microcontrolador vai até 60 s de simulação.
+- Placa: uma ou duas faces, sem recortes no meio ([docs/pcb.md](docs/pcb.md)). Nenhuma placa
+  feita com o PiscaLab foi fabricada ainda. Abra os arquivos num visualizador de Gerber e
+  confira as medidas das peças antes de encomendar.
+- STM32: só o F103 por enquanto, sem USB nem CAN.
+- ESP32: sem Bluetooth e sem rede Wi-Fi de verdade. Por I²C e SPI ele é sempre o mestre.
+- O cartão SD e a conversa entre dois chips funcionam nos AVR e nos ESP32, não no STM32.
+- Nas placas ESP32-C3 e ESP32-S3, um programa compilado com a serial pela USB escreve no
+  Monitor serial, mas não recebe o que você digita.
+- A simulação interativa roda até você apertar Parar, mas o gráfico guarda só o último minuto.
 - O gerador de modelo a partir do datasheet é só para diodos.
 
 A lista completa está em [docs/estado-do-projeto.md](docs/estado-do-projeto.md).
@@ -154,6 +169,8 @@ O [manual de uso](docs/manual/PiscaLab-manual-pt.pdf) é o melhor começo. Ele t
 | [Montar um circuito](docs/editor.md) | [Arquitetura](docs/arquitetura.md) |
 | [Instrumentos](docs/instrumentos.md) | [Chip e circuito juntos](docs/co-simulacao.md) |
 | [Displays](docs/displays.md) | [ESP32 com o QEMU](docs/esp32-qemu.md) |
+| [Placa (PCB)](docs/pcb.md) | [Simulador de AVR](docs/avr.md) |
+| [O que cada chip simula: STM32](docs/stm32.md) | [Publicar no GitHub](docs/publicar-no-github.md) |
 | [Criar um componente](docs/criar-componente.md) | [Formato da biblioteca](docs/formato-biblioteca.md) |
 | [Componentes digitais](docs/componentes-digitais.md) | [Formato do arquivo `.simc`](docs/formato-esquema.md) |
 | [Como cada parte funciona](docs/guia-das-fases.md) | [Traduções e temas](docs/traducao.md) |
@@ -171,7 +188,10 @@ src/displays      7 segmentos, LCD e OLED
 src/library       bibliotecas de componentes
 src/modelgen      modelo a partir do datasheet
 src/importer      importar modelo do fabricante
-src/mcu           microcontroladores: simavr e QEMU
+src/avr           simulador de AVR, sem dependências
+src/stm32         simulador de STM32, sem dependências
+src/mcu           liga os microcontroladores (AVR, STM32 e QEMU) ao app
+src/pcb           placa: footprints, trilhas automáticas, conferência e Gerber
 src/ui            aplicativo
 data/             biblioteca básica, exemplos, traduções, logo
 docs/             documentação e manual em PDF
@@ -187,15 +207,13 @@ exemplos, ensinar.
 
 Onde mais falta ajuda no código:
 
-- displays SPI e telas TFT coloridas;
-- monitor serial para digitar com o chip rodando;
 - curva de transistores a partir do datasheet;
-- mais chips, como STM32 e outros ESP32;
-- editor de placa (PCB), que já está em desenvolvimento.
+- mais chips, como outros STM32 e ESP32;
+- conversa entre chips no STM32, e ESP32 como escravo no I²C e no SPI;
+- testar a placa de verdade: fabricar ou fresar uma e contar como ficou.
 
 Abra uma *issue* contando o que você quer fazer, para duas pessoas não fazerem a mesma
 coisa, e comece por algo pequeno.
-
 
 - **Achou um defeito?** No PiscaLab, abra **Ajuda → Relatar um defeito**. Ele junta o
   circuito, o programa do chip e a versão num `.zip`, sem enviar nada sozinho. Depois
@@ -210,5 +228,5 @@ O código é **GPL-3.0 ou posterior** ([LICENSE](LICENSE)). As bibliotecas usada
 os dados de terceiros, com as licenças de cada um, estão em
 [THIRD_PARTY.md](THIRD_PARTY.md).
 
-LTspice, Proteus, Arduino, AVR, ESP32 e os outros nomes citados são marcas de seus
+LTspice, Proteus, Arduino, AVR, ESP32, STM32 e os outros nomes citados são marcas de seus
 donos. O PiscaLab não tem ligação com eles e não usa arquivos desses programas.

@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Display colorido TFT 240x320 (ILI9341)"
+categoria = "Displays"
+descricao = "Tela colorida de 2,4 a 3,2 polegadas com SPI. Os sinais são de 3,3 V, e o pino LED liga a luz de fundo."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "tft240x320"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+
+
+[variantes.pinos] # pino do símbolo = pino do modelo

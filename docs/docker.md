@@ -4,7 +4,7 @@ No Linux Mint 22 e no Ubuntu 24.04 é mais fácil usar o `PiscaLab.deb`, que
 instala com dois cliques: veja [instalar.md](instalar.md).
 
 O `make docker` gera **um arquivo** com o simulador e tudo de que ele precisa:
-Qt, ngspice, simavr (AVR) e o simulador do ESP32. Quem recebe não baixa
+Qt, ngspice, o simulador de AVR e o do ESP32. Quem recebe não baixa
 código, não instala dependências e não compila nada.
 
 ## Para quem vai usar

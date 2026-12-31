@@ -107,7 +107,7 @@ part_number = "1N4148W"
 encapsulamento = "SOD-123"
 revisao_datasheet = "rev. 7"
 datasheet = "https://exemplo.com/1n4148w.pdf"   # link ou arquivo seu
-footprint = ""                 # para o PCB futuro; pode ficar vazio
+footprint = ""                 # encapsulamento na placa: nome de docs/pcb.md, ou "footprint.kicad_mod" nesta pasta; vazio = o mais comum
 
 nao_informados = ["cjo"]       # o datasheet não traz: usa o padrão do SPICE e avisa
 
@@ -115,6 +115,10 @@ nao_informados = ["cjo"]       # o datasheet não traz: usa o padrão do SPICE e
 is = 2.52e-9
 n = 1.752
 rs = 0.568
+
+[variantes.footprint_pinos]    # opcional: pino do símbolo = pad da placa; sem isto, em ordem
+"1" = "2"
+"2" = "1"
 
 [variantes.limites]            # limites absolutos do datasheet (todos opcionais)
 vmax = 100.0                   # V: tensão reversa (diodo), Vce (BJT), Vds (MOSFET/JFET)
@@ -206,13 +210,14 @@ base = "mcu"
 [caixa]
 titulo = "Minha Uno"          # texto grande na caixa
 subtitulo = "ATmega328P"      # texto pequeno
-chip = "atmega328p"           # "atmega328p", "attiny85"... (núcleo do simavr) ou "esp32", "esp32c3", "esp32s3"
+chip = "atmega328p"           # "atmega328p", "attiny85"... (os AVR de `docs/avr.md`) ou "esp32", "esp32c3", "esp32s3", "stm32f103c8"
 clock = 16000000.0            # Hz
+fuse_baixo = 255              # só nos AVR, opcional: de onde vem o clock (lfuse)
 programa = "pisca-led.hex"    # programa inicial, dentro da pasta; vazio = o usuário escolhe
 passo = 5e-05                 # passo de sincronização com o circuito (s)
 led_placa = "PB5"             # LED L com 1 kΩ neste pino do chip; vazio = sem LED
 led_tipo = "gnd"              # "gnd" acende em 1 (padrão), "vcc" acende em 0, "rgb" LED WS2812 (só esp32c3 e esp32s3)
-regulador = true              # VIN -> regulador de 5 V e saída de 3,3 V (ESP32: de 3,3 V)
+regulador = true              # VIN -> regulador de 5 V e saída de 3,3 V (ESP32 e STM32: de 3,3 V)
 adc = true                    # A0–A5 lidos pelo ADC
 
 [[caixa.pinos]]
@@ -223,6 +228,34 @@ lado = "R"                    # "L" esquerda, "R" direita, "T" em cima, "B" emba
 numero = 19                   # opcional: número do pino no encapsulamento
 pode_ficar_solto = true       # opcional: sem fio, o app não avisa (ex.: base de um optoacoplador)
 ```
+
+**Símbolo desenhado** (opcional, no lugar da caixa). As medidas são em quadrados da
+grade, a partir do meio, com x para a direita e y para baixo:
+
+```toml
+[caixa]
+simbolo_desenhado = true
+mostra_nomes = true           # nomes dos pinos (padrão: sim)
+mostra_numeros = false        # números dos pinos (padrão: sim)
+
+[[caixa.desenho]]
+tipo = "elipse"               # "linha", "retangulo", "elipse", "arco" ou "texto"
+pontos = [[-3.0, -3.0], [3.0, 3.0]]  # dois cantos; linha: todos os pontos; arco: começo, meio e fim
+preenchido = false            # opcional
+
+[[caixa.desenho]]
+tipo = "texto"
+pontos = [[0.0, 0.0]]         # o meio do texto
+texto = "M"
+tamanho = 1.6                 # altura da letra
+
+[[caixa.pinos]]
+nome = "+"
+lado = "L"                    # para onde o pino aponta
+posicao = [-5, 0]             # onde o fio encosta (números inteiros); sem isto, um lugar livre do lado
+```
+
+O `[caixa]` aparece uma vez só no arquivo: estes campos se juntam aos de cima.
 
 `pode_ficar_solto` serve para peças com modelo SPICE. Pino sem `liga` (NC, não
 conectado) já pode ficar solto. Num microcontrolador só a alimentação é
@@ -268,6 +301,20 @@ em outra ordem (a tela de importação da Fase 6 sempre pede para conferir).
 | `inductor` | indutor | 1, 2 | `value` (H) |
 | `potentiometer` | potenciômetro | 1, W, 3 | `value` (Ω), `position` (%) |
 | `joystick` | joystick de 2 eixos com botão | GND, +5V, VRx, VRy, SW | `value` (Ω de cada eixo), `x`, `y` (%), `release` (0 volta ao centro, 1 fica), `state` (1 apertado) |
+| `keypad4x4` | teclado de 16 teclas | R1 a R4, C1 a C4 | `keys` (um bit por tecla apertada; normalmente 0) |
+| `hcsr04` | sensor de distância | VCC, TRIG, ECHO, GND | `distance` (cm, 2 a 410; acima de 400, nada na frente) |
+| `dht11` | sensor de temperatura e umidade | VCC, DATA, GND | `celsius` (0 a 50), `humidity` (%, 20 a 90) |
+| `bmp280` | pressão e temperatura | VCC, GND, SCL, SDA | `address` (0 = 0x76, 1 = 0x77), `ambient` (°C, -40 a 85), `pressure` (hPa, 300 a 1100) |
+| `mpu6050` | acelerômetro e giroscópio | VCC, GND, SCL, SDA | `address` (0 = 0x68, 1 = 0x69), `roll` e `pitch` (graus, -90 a 90), `ambient` |
+| `bh1750` | sensor de luz | VCC, GND, SCL, SDA | `address` (0 = 0x23, 1 = 0x5C), `lux` (0 a 50000) |
+| `ds3231` | relógio | VCC, GND, SCL, SDA | `ambient` (°C) |
+| `eeprom24c32` | memória de 4 KB | VCC, GND, SCL, SDA | `address` (0 a 7 = 0x50 a 0x57) |
+| `sdcard` | cartão SD | GND, VCC, MISO, MOSI, SCK, CS | nenhum |
+| `oled12864spi` | OLED 128x64 em SPI | GND, VCC, D0, D1, RES, DC, CS | `screen` (cor) |
+| `tft240x320` | tela colorida (ILI9341) | VCC, GND, CS, RST, DC, MOSI, SCK, LED, MISO | nenhum |
+| `tft128x160` | tela colorida (ST7735) | LED, SCK, SDA, A0, RST, CS, GND, VCC | nenhum |
+| `tft240x240` | tela colorida IPS (ST7789) | GND, VCC, SCL, SDA, RES, DC, BLK | nenhum |
+| `matrix8x8` / `matrix32x8` | matriz de LED (MAX7219) | VCC, GND, DIN, CS, CLK | `color` (0 vermelho, 1 verde, 2 azul, 3 amarelo, 4 branco) |
 | `vdc` / `idc` | fonte DC de tensão / corrente | +, − | `dc` |
 | `vac` | fonte senoidal | +, − | `amplitude`, `frequency`, `offset` |
 | `vpulse` | fonte de pulso | +, − | `low`, `high`, `frequency`, `duty`, `delay` |
@@ -300,6 +347,7 @@ em outra ordem (a tela de importação da Fase 6 sempre pede para conferir).
 | `transformer` | transformador | P1, P2, S1, S2 | `lp` (H), `ratio` (prim./sec.), `k`, `rw` (Ω) |
 | `ecap` | capacitor eletrolítico | +, - | `value` (F) |
 | `lamp` | lâmpada | 1, 2 | `vnom` (V), `pnom` (W) |
+| `crystal` | cristal de quartzo (clock de um AVR) | 1, 2 | `frequency` (Hz) |
 | `spdt` | chave comutadora | C, A, B | `state` (0 = C–A, 1 = C–B) |
 | `motor-dc` | motor DC ideal | +, - | `vnom`, `rpm` |
 | `motor-dcp` | motor DC com parâmetros | +, - | `r`, `l`, `ke`, `j`, `b`, `tload` |
@@ -309,6 +357,13 @@ em outra ordem (a tela de importação da Fase 6 sempre pede para conferir).
 | `funcgen` | gerador de sinal de dois pinos | +, - | `wave` (0 seno, 1 quadrada, 2 triangular, 3 dente de serra, 4 cosseno, 5 PWM, 6 serra invertida, 7 pulso, 8 degrau, 9 exponencial, 10 AM, 11 FM, 12 ruído) e os parâmetros da onda (abaixo) |
 | `battery` | bateria | +, - | `voltage` (V), `rint` (Ω) |
 | `vgen` | gerador de sinal de um pino, em relação ao terra | + | `wave` (0 DC, 1 seno, 2 cosseno, 3 quadrada, 4 PWM, 5 triangular, 6 dente de serra, 7 serra invertida, 8 pulso, 9 degrau, 10 exponencial, 11 AM, 12 FM, 13 ruído), `voltage` (V, só no DC) e os parâmetros da onda (abaixo) |
+| `conn-header` / `conn-socket` | barra de pinos macho / fêmea | 1, 2, 3… | `pins` (1 a 40) |
+| `conn-header2` / `conn-socket2` | as mesmas, duplas (ímpares à esquerda, pares à direita) | 1, 2, 3… | `pinsPerRow` (2 a 20) |
+| `conn-screw` / `conn-jst` | borne de parafuso / conector JST | 1, 2… | `pins` (2 a 12) |
+| `conn-icsp` | conector de gravação do AVR | MISO, VCC, SCK, MOSI, RST, GND | nenhum |
+| `conn-dc` | jack P4; o SW encosta no − com `plug` = 1 | +, -, SW | `plug` (0 = fonte ligada, 1 = desligada), `voltage` (V) |
+| `conn-usbc` | USB-C só de energia, 5 V | VBUS, GND, CC1, CC2 | `plug` |
+| `conn-audio` | jack P2 (ponta, anel, corpo) | T, R, S | nenhum |
 | `iac` / `ipulse` | corrente AC / pulso de corrente | +, - | como `vac` / `vpulse` |
 | `vcvs` `vccs` | fontes controladas por tensão | +, -, C+, C- | `gain` |
 | `cccs` `ccvs` | fontes controladas por corrente | +, -, I+, I- | `gain` |

@@ -50,6 +50,26 @@ TEST_CASE("runner simulates on a worker thread and signals the Qt thread", "[run
     CHECK(resultThread == QThread::currentThreadId());
 }
 
+TEST_CASE("the next run can start as soon as the result arrives") {
+    SimulationRunner runner;
+    QEventLoop loop;
+    int done = 0;
+    bool refused = false;
+    const auto next = [&] { return runner.startJob([] { return SimulationResult(); }); };
+    QObject::connect(&runner, &SimulationRunner::finished, &loop, [&] {
+        if (++done == 500) loop.quit();
+        else if (!next()) {
+            refused = true;
+            loop.quit();
+        }
+    });
+    QTimer::singleShot(30000, &loop, &QEventLoop::quit);
+    REQUIRE(next());
+    loop.exec();
+    CHECK_FALSE(refused);
+    CHECK(done == 500);
+}
+
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
     return Catch::Session().run(argc, argv);

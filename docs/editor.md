@@ -55,6 +55,28 @@ Para mudar o circuito, clique em **Parar**: as entradas voltam ao estado de ante
 chave também troca 0/1, e o painel de propriedades tem um botão para a chave
 e uma barra deslizante para o potenciômetro (nada de digitar).
 
+## Folha para imprimir
+
+**Arquivo → Folha do esquema…** põe uma página em volta do desenho, com
+moldura e legenda (logo, empresa, título, data, autor, número e revisão).
+**Arquivo → Exportar esquema em PDF… (Ctrl+P)** grava a página no papel que
+você escolher, de A4 a A0. O passo a passo está em
+[guia-das-fases.md](guia-das-fases.md#folha-do-esquema-para-imprimir).
+
+## Várias folhas
+
+As abas embaixo do desenho são as folhas do projeto; **+** cria outra. Cada folha é
+um circuito separado, até você usar **Ligar folhas**: aí elas rodam juntas e os
+rótulos com o mesmo nome se conectam. O passo a passo está em
+[guia-das-fases.md](guia-das-fases.md#várias-folhas-no-mesmo-projeto).
+
+## Retângulos e textos
+
+**Retângulo (Q)** cerca uma parte do circuito e pode ter título; **Texto (T)**
+escreve em qualquer lugar. São só desenho: não ligam nada e não entram na
+simulação. O passo a passo está em
+[guia-das-fases.md](guia-das-fases.md#retângulos-e-textos-no-esquema).
+
 ## Caixa de componentes básicos
 
 Uma caixa solta sobre o desenho tem as peças que todo circuito usa: **Tensão**
@@ -132,6 +154,7 @@ botões à direita da barra do desenho ou pelo menu **Ver**:
 | Resultados (janela própria) | Ctrl+3 |
 | Multímetro (direita, em cima) | Ctrl+4 |
 | Componentes básicos (caixa solta) | Ctrl+5 |
+| Monitor serial | Ctrl+6 ou dois cliques no chip |
 
 O painel de resultados abre sozinho só quando você pediu um gráfico ou
 tabela: há uma ponta de prova (P ou I) no circuito, ou a análise é Ponto de
@@ -159,9 +182,11 @@ sozinho quando você seleciona um componente. A tabela de atalhos fica em
 | Zoom · ajustar à tela | roda do mouse · F |
 | Pontas de prova | P · I |
 | Rótulo de nó | L |
+| Retângulo · texto (só desenho) | Q · T |
 | Mudar o nome do rótulo | duplo clique nele |
 | Girar o rótulo | selecione e R; ou R antes de colocar |
 | Simular | F5 |
+| Exportar o esquema em PDF | Ctrl+P |
 
 O **Ímã da grade** liga e desliga o ímã de pinos e fios. Com ele ligado, o
 cursor gruda em pinos e fios próximos; desligado, segue só a grade.

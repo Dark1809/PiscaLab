@@ -2,7 +2,7 @@
 formato = 1
 nome = "ATmega1284P"
 categoria = "Microcontroladores"
-descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-40 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0."
+descricao = "Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-40 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0."
 autor = "Colaboradores do PiscaLab"
 licenca = "CC0-1.0"
 base = "mcu"
@@ -105,7 +105,7 @@ numero = 12
 
 [[caixa.pinos]]
 nome = "XTAL1"
-funcao = "cristal (o clock vem do parâmetro Clock)"
+funcao = "cristal (veja Fonte do clock)"
 liga = "XTAL1"
 lado = "L"
 numero = 13

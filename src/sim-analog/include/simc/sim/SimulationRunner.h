@@ -15,6 +15,7 @@
 
 #include <QObject>
 #include <QThread>
+#include <QTimer>
 #include <QPointer>
 #include <functional>
 #include <memory>
@@ -33,7 +34,9 @@ public:
     explicit SimulationRunner(QObject* parent = nullptr);
     ~SimulationRunner() override;
 
-    bool isRunning() const;
+    // Until the result reaches this object's thread. So whoever hears
+    // finished() there can start the next simulation at once.
+    bool isRunning() const { return running_; }
 
 public slots:
     // Ignored (returns false) if a simulation is already running.
@@ -48,7 +51,11 @@ signals:
     void finished(simc::ResultPtr result);
 
 private:
+    bool launch(QThread* thread);
+
     QPointer<QThread> thread_;
+    QTimer stopping_;
+    bool running_ = false; // only touched on this object's thread
 };
 
 } // namespace simc

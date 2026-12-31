@@ -66,6 +66,12 @@ const Palette kThemes[] = {
       0xffffff}},
 };
 
+// For paper; not in the list of themes.
+const Palette kPrint = {"impressao", "", true, 4.5,
+                        {0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xf0f0f0, 0xe4e4e4, 0xc8c8c8, 0x909090, 0x707070, 0x505050, 0x202020,
+                         0x000000}};
+const Palette kPrintBlack = {"impressao-pb", "", true, 21.0, kPrint.ramp};
+
 const Palette* g_theme = &kThemes[0];
 
 const Palette& find(const QString& id) {
@@ -114,9 +120,11 @@ QColor translate(const Palette& t, QRgb reference) {
     float h, s, l;
     c.getHslF(&h, &s, &l);
     // Dark tints are backgrounds of notices and pressed buttons.
+    if (&t == &kPrintBlack && l < 0.25) return Qt::white;
     if (l < 0.25 || reference == 0x1e3a66 || reference == 0x2b4a80)
         return t.light ? QColor::fromHslF(h, std::min(1.0f, s + 0.2f), 0.88f) : c;
     // Lines, symbols and coloured texts: readable over the drawing area.
+    if (&t == &kPrintBlack) return Qt::black;
     const QColor back = QColor::fromRgb(t.ramp[2]);
     QColor out = c;
     while (contrast(out, back) < t.contrast && l > 0.02 && l < 0.98) {
@@ -158,6 +166,25 @@ void Theme::applyPalette() {
     for (auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
         p.setColor(QPalette::Disabled, role, themed(0x5b6577));
     QApplication::setPalette(p);
+}
+
+PrintColours::PrintColours(bool colour) : before_(g_theme) { g_theme = colour ? &kPrint : &kPrintBlack; }
+
+PrintColours::~PrintColours() { g_theme = static_cast<const Palette*>(before_); }
+
+bool PrintColours::blackOnly() { return g_theme == &kPrintBlack; }
+
+QFont withoutLigatures(QFont font) {
+    // Qt only joins letters that have no spacing: this one is not seen.
+    font.setLetterSpacing(QFont::AbsoluteSpacing, 0.02);
+    return font;
+}
+
+QColor onPaper(const QColor& screen) {
+    if (g_theme != &kPrint && g_theme != &kPrintBlack) return screen;
+    float h, s, l;
+    screen.getHslF(&h, &s, &l);
+    return QColor::fromHslF(std::max(h, 0.0f), PrintColours::blackOnly() ? 0.0f : s, l < 0.5f ? 1 - 0.5f * l : 1 - l);
 }
 
 QColor themed(QRgb reference, int alpha) {

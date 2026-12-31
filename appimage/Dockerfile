@@ -24,7 +24,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     libxcb-keysyms1-dev libxcb-randr0-dev libxcb-render-util0-dev libxcb-shape0-dev libxcb-shm0-dev \
     libxcb-sync-dev libxcb-util-dev libxcb-xfixes0-dev libxcb-xinerama0-dev libxcb-xinput-dev libxcb-xkb-dev \
     libxkbcommon-dev libxkbcommon-x11-dev libxrender-dev libdbus-1-dev libatspi2.0-dev libssl-dev libpcre2-dev zlib1g-dev \
-    libharfbuzz-dev libdouble-conversion-dev libzstd-dev libb2-dev libzip-dev libsimavr-dev libelf-dev \
+    libharfbuzz-dev libdouble-conversion-dev libzstd-dev libb2-dev libzip-dev libpolyclipping-dev \
     libfreetype-dev libfontconfig-dev libjpeg-dev libopenjp2-7-dev libboost-dev liblcms2-dev libpng-dev \
     libglib2.0-dev libpixman-1-dev libslirp-dev libgcrypt20-dev \
     fonts-dejavu-core patchelf squashfs-tools libssl3 \
@@ -75,7 +75,7 @@ FROM libraries AS build
 COPY . /src
 COPY --from=esp32 /esp32/dist /src/build-esp32/dist
 WORKDIR /src
-RUN cmake -G Ninja -S . -B /build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSIMC_WITH_SIMAVR=ON \
+RUN cmake -G Ninja -S . -B /build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
  && cmake --build /build \
  && QT_QPA_PLATFORM=offscreen ctest --test-dir /build -j"$(nproc)" --output-on-failure \
  && DESTDIR=/AppDir cmake --install /build --strip
@@ -86,13 +86,8 @@ ADD --checksum=sha256:2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47
 RUN sh appimage/montar.sh /AppDir /runtime /out
 
 # Source code that goes along with the file (THIRD_PARTY.md).
-FROM ubuntu:22.04 AS simavr-source
-RUN sed -i 's/^# deb-src/deb-src/' /etc/apt/sources.list && apt-get update \
- && apt-get install -y --no-install-recommends dpkg-dev \
- && mkdir /sources && cd /sources && apt-get source --download-only simavr
 FROM scratch AS library-source
 COPY --from=sources /sources/*.dsc /sources/*.tar.* /
-COPY --from=simavr-source /sources/ /
 
 FROM scratch AS appimage
 COPY --from=build /out/ /

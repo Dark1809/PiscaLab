@@ -40,6 +40,14 @@ enum class DiagCode {
     McuUnpowered,            // subject = reference, detail = "<minimum>|<usual supply>|<pin>": VCC stayed too low
     McuOvervoltage,          // subject = reference, detail = "<pin>|<value>|<limit>"
     McuStopped,              // subject = reference, detail = time (s): the chip simulator stopped
+    // Clock of an AVR, chosen by its fuses (AvrClock.h). subject = reference.
+    McuCrystalWiring,        // a crystal on only one of the XTAL pins: does not run
+    McuWrongCrystal,         // detail = "<crystal>|<lowest>|<highest>" (Hz): does not run
+    McuCrystalRange,         // the same, and it runs
+    McuCrystalCaps,          // detail = reference of the crystal
+    McuClockGuessed,         // detail = Hz: XTAL1 has a signal of unknown frequency
+    McuBadFuse,              // detail = low fuse: reserved, or not simulated; does not run
+    McuTooFast,              // detail = "<clock>|<limit>" (Hz)
     McuNoRadio,              // subject = reference, detail = chip: the program needs Wi-Fi or Bluetooth
     DisplayUnpowered,        // subject = reference, detail = usual supply (V)
     DisplayNoContrast,       // subject = reference: the V0 pin of an LCD hides the text
@@ -48,6 +56,17 @@ enum class DiagCode {
     DisplaySwappedWires,     // subject = reference: SDA and SCL are swapped
     DisplayOldSimulator,     // subject = reference: the ESP32 simulator is older than the displays
     DisplayOnlyReads,        // subject = reference: RW is high, so the LCD takes nothing
+    SensorUnpowered,         // subject = reference, detail = usual supply (V)
+    MemoryOldSimulator,      // subject = reference: the ESP32 simulator cannot read back what the program writes in the flash
+    KeypadOldSimulator,      // subject = reference: the ESP32 simulator is older than the keypad
+    BusSilent,               // subject = reference: no program called this I2C module
+    BusWrongAddress,         // as DisplayWrongAddress
+    BusSwappedWires,         // subject = reference: SDA and SCL are swapped
+    WiresOldSimulator,       // subject = reference: the ESP32 simulator is older than what answers on its wires
+    CardSilent,              // subject = reference: no program starts this SD card
+    CardWrongPins,           // subject = reference: MOSI, MISO or SCK not on the pins of the SPI hardware
+    CardOnlyAvr,             // subject = reference: on a chip whose SPI does not read it
+    DisplayTooHigh,          // subject = reference, detail = volts on the signal pins of a 3.3 V display
     ModelMissing,            // subject = reference: a user part without its .subckt
 };
 

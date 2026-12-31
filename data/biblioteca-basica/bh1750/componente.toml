@@ -1,0 +1,31 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Sensor de luz BH1750"
+categoria = "Sensores"
+descricao = "Mede a luz em lux, por I²C (endereço 0x23 ou 0x5C). Os resistores de pull-up já vêm no módulo. Arraste a luz no desenho."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "bh1750"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+lux = 200.0
+address = 0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

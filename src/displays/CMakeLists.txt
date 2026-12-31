@@ -5,6 +5,8 @@ add_library(simc_displays
   src/Font5x8.cpp
   src/CharLcd.cpp
   src/OledPanel.cpp
+  src/ColourPanel.cpp
+  src/LedMatrix.cpp
   src/Display.cpp)
 add_library(simc::displays ALIAS simc_displays)
 target_include_directories(simc_displays PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

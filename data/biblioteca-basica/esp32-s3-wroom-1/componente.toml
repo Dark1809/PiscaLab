@@ -2,7 +2,7 @@
 formato = 1
 nome = "ESP32-S3-WROOM-1"
 categoria = "Microcontroladores"
-descricao = "Módulo ESP32-S3 da Espressif: dois núcleos de 240 MHz e muitos pinos, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial e USB serial. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2."
+descricao = "Módulo ESP32-S3 da Espressif: dois núcleos de 240 MHz e muitos pinos, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers, serial e USB serial. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch) e PSRAM. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2."
 autor = "Colaboradores do PiscaLab"
 licenca = "CC0-1.0"
 base = "mcu"

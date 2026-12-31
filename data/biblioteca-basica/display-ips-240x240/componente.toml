@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Display colorido IPS 240x240 (ST7789)"
+categoria = "Displays"
+descricao = "Tela colorida quadrada de 1,3 polegada com SPI, sem o pino CS. O programa tem de usar o modo 3 do SPI. Sinais de 3,3 V."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "tft240x240"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+
+
+[variantes.pinos] # pino do símbolo = pino do modelo

@@ -8,11 +8,12 @@ aconselhamento jurídico**.
 |---|---|---|---|---|
 | Qt 6 (Core, Network, Widgets) | Interface gráfica | LGPLv3 (ou comercial) | Ligação dinâmica com o Qt do sistema | Em uso desde a Fase 0 |
 | ngspice (libngspice) | Simulação analógica | BSD modificado (3 cláusulas); XSPICE em domínio público; partes com outras licenças livres, ver `COPYING` do ngspice | Ligação dinâmica com `libngspice0` do sistema | Em uso desde a Fase 1 |
-| simavr | Simulação dos microcontroladores AVR | GPLv3 | Ligação dinâmica com `libsimavr` do sistema (opcional no build) | Backend portado da `fase1/`; co-simulação com o circuito (Fase 8). Núcleos usados: `atmega328p`, `atmega328`, `atmega168p`, `atmega88p`, `atmega8`, `atmega16`, `atmega32`, `atmega644p`, `atmega1284p`, `atmega2560`, `attiny85`, `attiny84`, `attiny2313` |
-| libelf (elfutils) | Leitura de `.elf` no backend do simavr | LGPLv3 / GPLv2+ (dupla) | Ligação dinâmica | Junto com o simavr |
+| avr-libc (cabeçalhos dos chips) | Endereços dos registradores, bits e interrupções dos AVR | BSD (3 cláusulas) | Só os nomes e os números, extraídos por `tools/avr/gerar-registradores.py` para `src/avr/src/ChipRegisters.inc`; nenhum código é copiado nem ligado | Em uso desde o simulador próprio de AVR |
+| QEMU (`qemu-system-arm` do sistema) | Comparar o nosso processador de STM32 com outro (`tools/stm32/comparar-qemu.sh`) | GPLv2 | Só para quem desenvolve, como programa separado. **O app não usa e o pacote não leva** | Desde o simulador de STM32 |
 | toml++ (tomlplusplus) | Leitura dos arquivos `.toml` das bibliotecas | MIT | Ligação dinâmica com `libtomlplusplus` do sistema (pacote `libtomlplusplus-dev`) | Em uso desde a Fase 4 |
 | libzip | Exportar e importar bibliotecas em `.zip` | BSD (3 cláusulas) | Ligação dinâmica com `libzip` do sistema (pacote `libzip-dev`) | Em uso desde a Fase 4 |
 | Poppler (libpoppler-qt6) | Abrir o datasheet em PDF: mostrar a página e ler as palavras das tabelas | GPLv2 ou GPLv3 | Ligação dinâmica com `libpoppler-qt6` do sistema (pacote `libpoppler-qt6-dev`) | Em uso desde a leitura de PDF |
+| Clipper 6 (polyclipping, de Angus Johnson) | Contas com polígonos do plano de terra da placa | BSL-1.0 | Ligação dinâmica com `libpolyclipping` do sistema (pacote `libpolyclipping-dev`) | Em uso desde o editor de PCB |
 | Qt Linguist (lupdate, lrelease) | Juntar e compilar as traduções | GPLv3 com exceção do Qt | Só na compilação (pacotes `qt6-tools-dev`, `qt6-l10n-tools`) | Em uso desde os idiomas |
 | QEMU, fork do PICSimLab (`github.com/lcgamboa/qemu`, commit `1d913c12`) | Simulação do ESP32, ESP32-C3 e ESP32-S3 | GPLv2 (com arquivos GPLv2+, LGPL, BSD e MIT) | **Programa separado**, nunca ligado ao app: `make esp32` baixa o código no computador do usuário, aplica o nosso patch (GPL-2.0 ou posterior, `tools/qemu-esp32/simcircuito.patch`) e compila | Opcional. O app conversa com ele por um socket, em texto |
 | Bibliotecas do QEMU: GLib (LGPLv2.1+), pixman (MIT), libslirp (BSD-3), libgcrypt (LGPLv2.1+) | Usadas só pelo QEMU | ver ao lado | libgcrypt por ligação dinâmica; as outras vão dentro do executável do QEMU, tiradas dos pacotes do Ubuntu | Com `make esp32` e nos pacotes prontos |
@@ -21,8 +22,8 @@ aconselhamento jurídico**.
 
 ## Consequência da GPLv3
 
-O código do PiscaLab é GPLv3 ou posterior. O simavr é GPLv3 e o Poppler é
-GPL (versão 2 ou 3; aqui vale a 3), então um binário que os inclua precisa ser distribuído sob GPLv3. Qt (LGPLv3) e ngspice
+O código do PiscaLab é GPLv3 ou posterior. O Poppler é GPL (versão 2 ou 3; aqui
+vale a 3), então um binário que o inclua precisa ser distribuído sob GPLv3. Qt (LGPLv3) e ngspice
 (BSD) são compatíveis com isso.
 
 ## QEMU (GPLv2) e PiscaLab (GPLv3)
@@ -35,7 +36,7 @@ compilado.
 ## Pacotes prontos (`make deb`, `make appimage` e `make docker`)
 
 O `PiscaLab.AppImage` leva tudo dentro: o PiscaLab, o QEMU, o Qt, o ngspice, o
-Poppler, o simavr e as bibliotecas que eles usam. O Qt, o ngspice e o Poppler são
+Poppler, o Clipper e as bibliotecas que eles usam. O Qt, o ngspice e o Poppler são
 compilados sem alteração a partir dos pacotes-fonte do Ubuntu 24.04; as outras vêm
 prontas do Ubuntu 22.04. A licença de cada uma e a lista com as versões ficam em
 `usr/share/doc/simcircuito/bibliotecas/`, dentro do arquivo. O começo do arquivo é o
@@ -84,6 +85,13 @@ pede que o aviso de copyright acompanhe a distribuição: ele está ao lado,
 em `exemplos/LICENCA-avr-libc.txt` (copiado do pacote `avr-libc`). Essas ferramentas
 não fazem parte do app: só servem para recompilar os exemplos.
 
+`data/biblioteca-basica/placa-blue-pill/exemplos/` e `tests/stm32/`: código nosso (CC0
+nos exemplos, GPL nos testes). Os `.bin` levam partes da **HAL do STM32F1** (BSD de 3
+cláusulas), dos arquivos de partida da ST e do **CMSIS** (Apache-2.0) e da **newlib**
+(BSD e parecidas); `tests/stm32/tarefas.bin` leva também o **FreeRTOS** V11.1.0 (MIT).
+Os textos estão ao lado, em `LICENCAS-stm32.txt` e `LICENCA-FreeRTOS.txt`. Nada disso
+é ligado ao app nem baixado por ele.
+
 As pastas `exemplos/` dos módulos e placas ESP32, ESP32-C3 e ESP32-S3 em
 `data/biblioteca-basica/`: código nosso em CC0. Cada `.bin` leva partes do **Arduino core para ESP32** 3.3.13 (LGPL-2.1 ou
 posterior), do **ESP-IDF** 5.5 (Apache-2.0) e do que vem com ele (FreeRTOS MIT,
@@ -92,6 +100,14 @@ newlib BSD). O aviso, os endereços do código e as licenças estão em
 datasheets e foi conferido com os símbolos do KiCad; o das placas C3 e S3, das
 tabelas J1 e J3 dos guias da Espressif (DevKitM-1 e DevKitC-1). "ESP32" é marca da
 Espressif, usada só para identificar o chip.
+
+`tests/data/conta-ligadas-c3.bin` e `conta-ligadas-s3.bin`: o exemplo
+`conta-ligadas.ino` (CC0) compilado para o ESP32-C3 e o ESP32-S3. Levam dentro as
+mesmas partes do Arduino core e do ESP-IDF, com as licenças de
+`data/biblioteca-basica/placa-esp32/exemplos/LICENCAS-esp32.txt`.
+
+`tests/data/fala-esp32.bin`, `fala-esp32c3.bin` e `fala-esp32s3.bin`: o programa de teste
+`fala.ino` compilado para cada chip, com as mesmas partes e as mesmas licenças.
 
 `tests/data/esp-idf-blink/`: programa de teste nosso (CC0) compilado com o **ESP-IDF** 5.5
 (Apache-2.0; leva também FreeRTOS MIT e newlib BSD). Só os testes usam; não vai no pacote.
@@ -103,3 +119,9 @@ Configurations" dos datasheets da Microchip, conferidos número a número com
 a biblioteca de símbolos do KiCad. Nenhum arquivo do KiCad foi copiado: o
 desenho dos símbolos é gerado pelo próprio app. Os `pisca-led.hex` de cada
 chip foram compilados com avr-gcc a partir do `pisca-led.c` ao lado (CC0).
+
+Os encapsulamentos da placa (`src/pcb/src/Footprint.cpp`) são calculados pelo
+próprio app a partir de medidas publicadas (distância entre pinos, largura da
+peça, diâmetro do terminal). As medidas foram comparadas com as da biblioteca
+de footprints do KiCad; nenhum arquivo dela foi copiado. O autorouter, o
+formato Gerber/Excellon e a letra das peças também são código nosso.

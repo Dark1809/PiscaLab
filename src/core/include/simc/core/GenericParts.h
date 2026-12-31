@@ -54,6 +54,8 @@ public:
         // Pins joined inside the part: pin name -> name of the joint
         // (see Component::tiedPins).
         std::map<std::string, std::string> ties = {};
+        // Parameters the user changes while the simulation runs.
+        std::vector<std::string> live = {};
     };
 
     static const Spec* spec(const std::string& kind);
@@ -71,9 +73,10 @@ public:
     std::string option(const std::string& key) const;
     bool turnOffSources() override;
     std::string tiedPins(int pin) const override;
-    // The changeover switch can be operated while the simulation runs.
-    bool supportsLiveControl() const override { return spec_->kind == "spdt"; }
-    double liveValue() const override { return supportsLiveControl() ? values_[0] : 0.0; }
+    bool supportsLiveControl() const override { return !spec_->live.empty(); }
+    double liveValue() const override { return supportsLiveControl() ? liveValues().front() : 0.0; }
+    // One value for each live parameter; a keypad has one for each key.
+    std::vector<double> liveValues() const override;
     std::string spiceLine(const std::vector<std::string>& nodes) const override;
     std::vector<std::string> spiceModelLines() const override;
 

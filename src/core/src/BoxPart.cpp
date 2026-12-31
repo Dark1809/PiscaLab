@@ -9,6 +9,7 @@
 // file for details.
 
 #include "simc/core/BoxPart.h"
+#include "simc/core/AvrClock.h"
 #include "simc/core/Netlist.h"
 
 #include <algorithm>
@@ -42,7 +43,7 @@ struct PinRow {
 std::vector<std::string> ports(const std::string& letters, int bits = 8) {
     std::vector<std::string> v;
     for (char c : letters)
-        for (int b = 0; b < bits; ++b) v.push_back(std::string("P") + c + char('0' + b));
+        for (int b = 0; b < bits; ++b) v.push_back(std::string("P") + c + std::to_string(b));
     return v;
 }
 
@@ -85,7 +86,7 @@ std::vector<PinRow> mega28(bool mega8) {
             {6, "PD4", "T0 · XCK", nullptr},
             {7, "VCC", "alimentação", nullptr},
             {8, "GND", "terra", nullptr},
-            {9, "XTAL1", "PB6 · cristal (o clock vem do parâmetro Clock)", nullptr},
+            {9, "XTAL1", "PB6 · cristal (veja Fonte do clock)", nullptr},
             {10, "XTAL2", "PB7 · cristal", nullptr},
             {11, "PD5", mega8 ? "T1" : "T1 · OC0B (PWM)", nullptr},
             {12, "PD6", mega8 ? "AIN0" : "AIN0 · OC0A (PWM)", nullptr},
@@ -115,7 +116,7 @@ std::vector<PinRow> mega40() {
             {7, "PB6", "MISO", nullptr},        {8, "PB7", "SCK", nullptr},
             {9, "RESET", "reset (ativo em 0)", nullptr}, {10, "VCC", "alimentação", nullptr},
             {11, "GND", "terra", nullptr},      {12, "XTAL2", "cristal", nullptr},
-            {13, "XTAL1", "cristal (o clock vem do parâmetro Clock)", nullptr},
+            {13, "XTAL1", "cristal (veja Fonte do clock)", nullptr},
             {14, "PD0", "RXD0 (serial)", nullptr}, {15, "PD1", "TXD0 (serial)", nullptr},
             {16, "PD2", "INT0", nullptr},       {17, "PD3", "INT1", nullptr},
             {18, "PD4", "OC1B (PWM)", nullptr}, {19, "PD5", "OC1A (PWM)", nullptr},
@@ -202,7 +203,7 @@ std::vector<PinRow> mega2560() {
                           {29, "PG4", "TOSC1", nullptr},        {30, "RESET", "reset (ativo em 0)", nullptr},
                           {31, "VCC", "alimentação", nullptr},  {32, "GND", "terra", nullptr},
                           {33, "XTAL2", "cristal", nullptr},
-                          {34, "XTAL1", "cristal (o clock vem do parâmetro Clock)", nullptr},
+                          {34, "XTAL1", "cristal (veja Fonte do clock)", nullptr},
                           {43, "PD0", "SCL · INT0", nullptr},   {44, "PD1", "SDA · INT1", nullptr},
                           {45, "PD2", "RXD1 · INT2", nullptr},  {46, "PD3", "TXD1 · INT3", nullptr},
                           {47, "PD4", "ICP1", nullptr},         {48, "PD5", "XCK1", nullptr},
@@ -429,6 +430,90 @@ ChipInfo esp32s3() {
     return c;
 }
 
+// STM32F103x8 datasheet, LQFP48.
+std::vector<PinRow> stm32f103() {
+    return {{1, "VBAT", "bateria do relógio (RTC): não simulada", ""},
+            {2, "PC13", "", nullptr},
+            {3, "PC14", "OSC32_IN", nullptr},
+            {4, "PC15", "OSC32_OUT", nullptr},
+            {5, "OSC_IN", "cristal de 8 MHz (já simulado)", "XTAL1"},
+            {6, "OSC_OUT", "cristal de 8 MHz (já simulado)", "XTAL2"},
+            {7, "NRST", "reset", "RESET"},
+            {8, "VSSA", "terra do ADC", "GND"},
+            {9, "VDDA", "alimentação e referência do ADC", "AVCC"},
+            {10, "PA0", "ADC0 · TIM2_CH1", nullptr},
+            {11, "PA1", "ADC1 · TIM2_CH2", nullptr},
+            {12, "PA2", "ADC2 · TIM2_CH3 · USART2_TX", nullptr},
+            {13, "PA3", "ADC3 · TIM2_CH4 · USART2_RX", nullptr},
+            {14, "PA4", "ADC4 · SPI1_NSS", nullptr},
+            {15, "PA5", "ADC5 · SPI1_SCK", nullptr},
+            {16, "PA6", "ADC6 · TIM3_CH1 · SPI1_MISO", nullptr},
+            {17, "PA7", "ADC7 · TIM3_CH2 · SPI1_MOSI", nullptr},
+            {18, "PB0", "ADC8 · TIM3_CH3", nullptr},
+            {19, "PB1", "ADC9 · TIM3_CH4", nullptr},
+            {20, "PB2", "BOOT1", nullptr},
+            {21, "PB10", "I2C2_SCL · USART3_TX", nullptr},
+            {22, "PB11", "I2C2_SDA · USART3_RX", nullptr},
+            {23, "VSS", "terra", "GND"},
+            {24, "VDD", "alimentação", "VCC"},
+            {25, "PB12", "SPI2_NSS", nullptr},
+            {26, "PB13", "SPI2_SCK · TIM1_CH1N", nullptr},
+            {27, "PB14", "SPI2_MISO · TIM1_CH2N", nullptr},
+            {28, "PB15", "SPI2_MOSI · TIM1_CH3N", nullptr},
+            {29, "PA8", "TIM1_CH1", nullptr},
+            {30, "PA9", "USART1_TX · TIM1_CH2", nullptr},
+            {31, "PA10", "USART1_RX · TIM1_CH3", nullptr},
+            {32, "PA11", "USB D− · TIM1_CH4", nullptr},
+            {33, "PA12", "USB D+", nullptr},
+            {34, "PA13", "SWDIO", nullptr},
+            {35, "VSS", "terra", "GND"},
+            {36, "VDD", "alimentação", "VCC"},
+            {37, "PA14", "SWCLK", nullptr},
+            {38, "PA15", "JTDI", nullptr},
+            {39, "PB3", "JTDO", nullptr},
+            {40, "PB4", "NJTRST", nullptr},
+            {41, "PB5", "", nullptr},
+            {42, "PB6", "I2C1_SCL · TIM4_CH1", nullptr},
+            {43, "PB7", "I2C1_SDA · TIM4_CH2", nullptr},
+            {44, "BOOT0", "simulado em 0: roda o programa da flash", ""},
+            {45, "PB8", "TIM4_CH3", nullptr},
+            {46, "PB9", "TIM4_CH4", nullptr},
+            {47, "VSS", "terra", "GND"},
+            {48, "VDD", "alimentação", "VCC"}};
+}
+
+ChipInfo stm32f103c8() {
+    ChipInfo c;
+    c.id = "stm32f103c8";
+    c.label = "STM32F103C8";
+    c.package = "LQFP-48";
+    c.clock = 72e6;
+    c.io = ports("AB", 16);
+    for (const char* p : {"PC13", "PC14", "PC15"}) c.io.push_back(p);
+    for (int n = 0; n < 8; ++n) c.adc["PA" + std::to_string(n)] = n;
+    c.adc["PB0"] = 8;
+    c.adc["PB1"] = 9;
+    c.pins = qfp(stm32f103());
+    c.examplePin = "PC13";
+    c.example = "placa-blue-pill/exemplos/pisca-led.bin";
+    c.vcc = 3.3;
+    c.minSupply = 2.0;
+    c.maxSupply = 3.6;
+    c.maxAbovePin = 0.3;
+    // Marked FT in the pin table of the datasheet.
+    c.tolerantPins = {"PB2"};
+    for (int n = 8; n < 16; ++n) c.tolerantPins.insert("PA" + std::to_string(n));
+    for (int n : {3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}) c.tolerantPins.insert("PB" + std::to_string(n));
+    c.tolerantVolts = 5.5;
+    c.inputLow = 0.35;
+    c.inputHigh = 0.56;
+    c.pullOhms = 40e3;
+    c.supplyOhms = 110.0; // about 30 mA at 72 MHz
+    c.ownClock = true;
+    c.programFiles = "*.bin *.hex *.elf";
+    return c;
+}
+
 std::map<std::string, int> adcOn(char port, int count, int first = 0) {
     std::map<std::string, int> m;
     for (int i = 0; i < count; ++i) m[std::string("P") + port + char('0' + i)] = first + i;
@@ -439,7 +524,7 @@ std::vector<ChipInfo> makeChips() {
     std::vector<ChipInfo> v;
     const auto io28 = [] {
         std::vector<std::string> io;
-        for (const auto& p : ports("B", 6)) io.push_back(p);
+        for (const auto& p : ports("B")) io.push_back(p); // PB6 and PB7 without a crystal
         for (const auto& p : ports("C", 6)) io.push_back(p);
         for (const auto& p : ports("D")) io.push_back(p);
         return io;
@@ -480,11 +565,12 @@ std::vector<ChipInfo> makeChips() {
         for (const auto& p : ports("D", 7)) io.push_back(p);
         v.push_back({"attiny2313", "ATtiny2313", "PDIP-20", 8e6, io, {}, dip(tiny2313()), "PB0"});
     }
-    // The ATmega328 runs the ATmega328P example: same core in simavr.
+    // The ATmega328 runs the ATmega328P example: the same chip with another signature.
     for (auto& c : v) c.example = (c.id == "atmega328" ? "atmega328p" : c.id) + "/exemplos/pisca-led.hex";
     v.push_back(esp32());
     v.push_back(esp32c3());
     v.push_back(esp32s3());
+    v.push_back(stm32f103c8());
     return v;
 }
 
@@ -516,6 +602,11 @@ const std::vector<std::string>& mcuTargets(const std::string& chip) {
                 m[c.id] = v;
                 continue;
             }
+            if (c.vcc < 4.0) { // no reference pin, and a 3.3 V regulator makes VCC
+                for (const char* x : {"VCC", "GND", "AVCC", "RESET", "XTAL1", "XTAL2", "VIN"}) v.push_back(x);
+                m[c.id] = v;
+                continue;
+            }
             for (const char* x : {"VCC", "GND", "AVCC", "AREF", "RESET", "XTAL1", "XTAL2", "VIN", "3V3"}) v.push_back(x);
             m[c.id] = v;
         }
@@ -539,9 +630,9 @@ BoxDefinition chipDefinition(const std::string& chip) {
 
 namespace {
 // Name on the board and where it goes, top to bottom with the USB connector
-// at the bottom.
+// at the bottom, or on top where the comment says so.
 using BoardRow = std::vector<std::pair<const char*, const char*>>;
-struct EspBoard {
+struct ReadyBoard {
     const char* id;
     const char* chip;
     const char* title;
@@ -551,9 +642,9 @@ struct EspBoard {
     BoardRow left, right;
 };
 
-const std::vector<EspBoard>& boards() {
+const std::vector<ReadyBoard>& boards() {
     using Led = BoxDefinition::LedKind;
-    static const std::vector<EspBoard> all{
+    static const std::vector<ReadyBoard> all{
         {"placa-esp32", "esp32", "ESP32", "placa de 38 pinos", "GPIO2", Led::ToGnd,
          {{"3V3", "VCC"}, {"EN", "RESET"}, {"VP", "GPIO36"}, {"VN", "GPIO39"}, {"34", "GPIO34"}, {"35", "GPIO35"},
           {"32", "GPIO32"}, {"33", "GPIO33"}, {"25", "GPIO25"}, {"26", "GPIO26"}, {"27", "GPIO27"}, {"14", "GPIO14"},
@@ -593,12 +684,20 @@ const std::vector<EspBoard>& boards() {
           {"41", "GPIO41"}, {"40", "GPIO40"}, {"39", "GPIO39"}, {"38", "GPIO38"}, {"37", "GPIO37"}, {"36", "GPIO36"},
           {"35", "GPIO35"}, {"0", "GPIO0"}, {"45", "GPIO45"}, {"48", "GPIO48"}, {"47", "GPIO47"}, {"21", "GPIO21"},
           {"20", "GPIO20"}, {"19", "GPIO19"}, {"GND", "GND"}, {"GND", "GND"}}},
+        // The Blue Pill, with the USB on top.
+        {"placa-blue-pill", "stm32f103c8", "STM32F103C8", "placa Blue Pill", "PC13", Led::ToVcc,
+         {{"B12", "PB12"}, {"B13", "PB13"}, {"B14", "PB14"}, {"B15", "PB15"}, {"A8", "PA8"}, {"A9", "PA9"}, {"A10", "PA10"},
+          {"A11", "PA11"}, {"A12", "PA12"}, {"A15", "PA15"}, {"B3", "PB3"}, {"B4", "PB4"}, {"B5", "PB5"}, {"B6", "PB6"},
+          {"B7", "PB7"}, {"B8", "PB8"}, {"B9", "PB9"}, {"5V", "VIN"}, {"GND", "GND"}, {"3V3", "VCC"}},
+         {{"GND", "GND"}, {"GND", "GND"}, {"3V3", "VCC"}, {"R", "RESET"}, {"B11", "PB11"}, {"B10", "PB10"}, {"B1", "PB1"},
+          {"B0", "PB0"}, {"A7", "PA7"}, {"A6", "PA6"}, {"A5", "PA5"}, {"A4", "PA4"}, {"A3", "PA3"}, {"A2", "PA2"},
+          {"A1", "PA1"}, {"A0", "PA0"}, {"C15", "PC15"}, {"C14", "PC14"}, {"C13", "PC13"}, {"VB", ""}}},
     };
     return all;
 }
 } // namespace
 
-const std::vector<std::string>& espBoards() {
+const std::vector<std::string>& readyBoards() {
     static const std::vector<std::string> ids = [] {
         std::vector<std::string> v;
         for (const auto& b : boards()) v.push_back(b.id);
@@ -607,15 +706,15 @@ const std::vector<std::string>& espBoards() {
     return ids;
 }
 
-std::string espBoardOf(const std::string& chip) {
+std::string boardOf(const std::string& chip) {
     for (const auto& b : boards())
         if (chip == b.chip) return b.id;
     return {};
 }
 
-BoxDefinition espBoardDefinition(const std::string& board) {
-    const auto it = std::find_if(boards().begin(), boards().end(), [&](const EspBoard& b) { return board == b.id; });
-    const EspBoard& b = it == boards().end() ? boards().front() : *it;
+BoxDefinition boardDefinition(const std::string& board) {
+    const auto it = std::find_if(boards().begin(), boards().end(), [&](const ReadyBoard& b) { return board == b.id; });
+    const ReadyBoard& b = it == boards().end() ? boards().front() : *it;
     BoxDefinition d = chipDefinition(b.chip);
     d.title = b.title;
     d.subtitle = b.subtitle;
@@ -632,7 +731,8 @@ BoxDefinition espBoardDefinition(const std::string& board) {
                 pin.function = m.function;
                 break;
             }
-        if (pin.target.empty()) pin.function = "memória flash do módulo: não use";
+        if (pin.target.empty())
+            pin.function = pin.name == "VB" ? "bateria do relógio (RTC): não simulada" : "memória flash do módulo: não use";
         if (pin.target == "VCC") pin.function = "3,3 V: saída do regulador, ou entrada de 3,3 V";
         if (pin.target == "VIN") pin.function = "entrada de 5 V (a mesma do USB)";
         d.pins.push_back(pin);
@@ -642,7 +742,7 @@ BoxDefinition espBoardDefinition(const std::string& board) {
     return d;
 }
 
-BoxDefinition esp32BoardDefinition() { return espBoardDefinition("placa-esp32"); }
+BoxDefinition esp32BoardDefinition() { return boardDefinition("placa-esp32"); }
 
 BoxDefinition atmega328pDefinition() { return chipDefinition("atmega328p"); }
 
@@ -660,7 +760,76 @@ bool isDipLayout(const BoxDefinition& def) {
     return true;
 }
 
+void strokeBounds(const SymbolStroke& s, SymbolStroke::Point& min, SymbolStroke::Point& max) {
+    if (s.points.empty()) return void(min = max = {});
+    min = max = s.points.front();
+    auto add = [&](double x, double y) {
+        min = {std::min(min.x, x), std::min(min.y, y)};
+        max = {std::max(max.x, x), std::max(max.y, y)};
+    };
+    for (const auto& p : s.points) add(p.x, p.y);
+    if (s.kind == SymbolStroke::Kind::Text) {
+        const double w = 0.3 * s.size * double(std::max<size_t>(1, s.text.size())), h = 0.6 * s.size;
+        const auto c = s.points.front();
+        add(c.x - w, c.y - h);
+        add(c.x + w, c.y + h);
+    }
+}
+
+namespace {
+// Pins without a place go around the middle of their side.
+SymbolShape ownShape(const BoxDefinition& def) {
+    SymbolStroke::Point lo{-2, -2}, hi{2, 2};
+    bool any = false;
+    for (const auto& d : def.drawing) {
+        SymbolStroke::Point a, b;
+        strokeBounds(d, a, b);
+        lo = any ? SymbolStroke::Point{std::min(lo.x, a.x), std::min(lo.y, a.y)} : a;
+        hi = any ? SymbolStroke::Point{std::max(hi.x, b.x), std::max(hi.y, b.y)} : b;
+        any = true;
+    }
+    SymbolShape s;
+    s.bodyMin = {int(std::floor(lo.x)), int(std::floor(lo.y))};
+    s.bodyMax = {int(std::ceil(hi.x)), int(std::ceil(hi.y))};
+    std::set<std::pair<int, int>> used;
+    for (const auto& p : def.pins)
+        if (p.at) used.insert({p.at->x, p.at->y});
+    for (const auto& p : def.pins) {
+        GridPoint at;
+        if (p.at) at = *p.at;
+        else {
+            const bool upright = p.side == 'T' || p.side == 'B';
+            const int many = int(std::count_if(def.pins.begin(), def.pins.end(), [&](const BoxPinDef& o) { return !o.at && o.side == p.side; }));
+            const double middle = upright ? (s.bodyMin.x + s.bodyMax.x) / 2.0 : (s.bodyMin.y + s.bodyMax.y) / 2.0;
+            for (int i = 0;; ++i) {
+                const int along = int(std::floor(middle)) - (many - 1) + 2 * i;
+                at = p.side == 'R'   ? GridPoint{s.bodyMax.x + kOwnPinLength, along}
+                     : p.side == 'T' ? GridPoint{along, s.bodyMin.y - kOwnPinLength}
+                     : p.side == 'B' ? GridPoint{along, s.bodyMax.y + kOwnPinLength}
+                                     : GridPoint{s.bodyMin.x - kOwnPinLength, along};
+                if (used.insert({at.x, at.y}).second) break;
+            }
+        }
+        s.pins.push_back(at);
+    }
+    return s;
+}
+} // namespace
+
+void drawOwnSymbol(BoxDefinition& def) {
+    if (def.ownSymbol) return;
+    using K = SymbolStroke::Kind;
+    const SymbolShape s = boxShape(def);
+    const double x0 = s.bodyMin.x, y0 = s.bodyMin.y, x1 = s.bodyMax.x, y1 = s.bodyMax.y;
+    def.drawing = {{K::Rect, {{x0, y0}, {x1, y1}}}};
+    if (!def.title.empty()) def.drawing.push_back({K::Text, {{0, -0.5}}, false, def.title, 1.0});
+    if (!def.subtitle.empty()) def.drawing.push_back({K::Text, {{0, 1}}, false, def.subtitle, 0.7});
+    for (size_t i = 0; i < def.pins.size(); ++i) def.pins[i].at = s.pins[i];
+    def.ownSymbol = true;
+}
+
 SymbolShape boxShape(const BoxDefinition& def) {
+    if (def.ownSymbol) return ownShape(def);
     int n[4] = {0, 0, 0, 0}; // L R T B
     auto sideIndex = [](char s) { return s == 'R' ? 1 : s == 'T' ? 2 : s == 'B' ? 3 : 0; };
     for (const auto& p : def.pins) ++n[sideIndex(p.side)];
@@ -795,7 +964,14 @@ std::vector<BoxCheckItem> checkBox(const BoxDefinition& def) {
             if (ok) out.push_back({true, BoxCheck::ModelOk, {}});
         }
     }
-    out.push_back({false, BoxCheck::FootprintMissing, {}});
+    if (def.ownSymbol) {
+        std::map<std::pair<int, int>, std::string> places;
+        for (const auto& p : def.pins)
+            if (p.at)
+                if (const auto [it, fresh] = places.emplace(std::pair{p.at->x, p.at->y}, p.name); !fresh)
+                    out.push_back({false, BoxCheck::PinsTogether, it->second + "|" + p.name});
+    }
+    if (def.footprint.empty()) out.push_back({false, BoxCheck::FootprintMissing, {}});
     return out;
 }
 
@@ -874,6 +1050,9 @@ void BoxPart::rebuildPins() {
 std::vector<ParamInfo> BoxPart::parameters() const {
     if (!isMicrocontroller()) return {};
     if (const ChipInfo* c = chipInfo(def_.chip); c && c->ownClock) return {{"sync", "s"}};
+    // The internal oscillator has its own frequency.
+    if (def_.lowFuse >= 0 && avrClockChip(def_.chip) && avrClockOption(def_.chip, def_.lowFuse).source == AvrClockSource::Internal)
+        return {{"sync", "s"}};
     return {{"clock", "Hz"}, {"sync", "s"}};
 }
 
@@ -977,7 +1156,7 @@ std::string BoxPart::spiceLine(const std::vector<std::string>& nodes) const {
     // Each wired I/O pin: two switches made of behavioural current sources,
     // one towards VCC and one towards GND. The co-simulation sets the level
     // f (1 = VCC, 0 = GND) and the conductance g through external sources:
-    // output 25 Ω, input with pull-up 35 kΩ (45 kΩ on the ESP32), plain input 1 nS.
+    // output 25 Ω, input with pull-up 35 kΩ (45 kΩ on the ESP32, 40 kΩ on the STM32), plain input 1 nS.
     for (const auto& io : drivenPins()) {
         const std::string n = nets.at(io), p = base + "_" + lower(io);
         const std::string P = upper(io);

@@ -14,6 +14,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -25,6 +26,9 @@ struct DisplayFrame {
     // LCD and OLED: one byte per dot, 0 (off) to 255.
     int width = 0, height = 0;
     std::vector<std::uint8_t> dots;
+    // Colour screens: 0xRRGGBB of each dot instead, as they look with all the
+    // light behind them.
+    std::shared_ptr<const std::vector<std::uint32_t>> colours;
     // LCD: how dark the dots get (0 = nothing to see) and how much the dots
     // that are off show too (contrast turned up too far); light behind them.
     double contrast = 1.0, ghost = 0.0, backlight = 0.0;
@@ -39,9 +43,14 @@ struct DisplayFrame {
 //   seg7, seg7x4        one digit, and four digits that share the segments
 //   lcd1602, lcd2004    text LCD, 16-pin header
 //   lcd1602i2c, lcd2004i2c   the same with an I2C adapter
-//   oled12864           128x64 dots, I2C
+//   oled12864, oled12864spi   128x64 dots, I2C or SPI
+//   tft240x320, tft128x160, tft240x240   colour screens, SPI
+//   matrix8x8, matrix32x8   LEDs with 1 or 4 MAX7219 drivers
 bool isDisplayKind(const std::string& kind);
 bool isSegmentKind(const std::string& kind);
+bool isLedMatrixKind(const std::string& kind);
+// Dots of a colour screen kind; {0, 0} for the others.
+std::pair<int, int> colourSize(const std::string& kind);
 // Displays that a program talks to (all but the 7 segments).
 bool isSmartDisplayKind(const std::string& kind);
 // Columns and lines of a text LCD kind; {0, 0} for the others.

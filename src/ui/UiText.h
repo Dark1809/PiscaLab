@@ -12,6 +12,7 @@
 
 #include "simc/core/Component.h"
 #include "simc/core/Meters.h"
+#include "simc/core/Schematic.h"
 
 #include <QCoreApplication>
 #include <QString>
@@ -38,10 +39,18 @@ public:
     // Label of one option of a choice parameter ("red" -> "vermelho").
     static QString choiceName(const std::string& key, const std::string& option);
     // Short value shown next to the symbol: "1 kΩ", "0–5 V · 20 Hz".
+    // What a sensor measures now: "25 cm", "60 %".
+    static QString sensorValue(const std::string& key, double value);
     static QString valueText(const Component& c);
     // Short text of a generator: "12V", "5V 1kHz", "5V 1kHz 50%".
     static QString generatorLabel(const Component& c);
     static QString format(double value, const std::string& unit, int digits = 4);
+    // Simulated time that may be long: "12,5 s", "2 min 05 s", "1 h 02 min 05 s".
+    static QString duration(double seconds);
+    // Of a sheet, by its place; "Folha 2" when it has none.
+    static QString pageName(const Schematic& s, int index);
+    // A size in points of the grid, and on paper when there is a sheet.
+    static QString noteSize(int width, int height, const DrawingSheet& sheet);
 
     // Multimeter display: "3,00 mA", "-6,00 V", "OL", "—" before running.
     static QString meterDisplay(const MeterReading& r);

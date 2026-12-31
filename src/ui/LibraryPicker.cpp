@@ -81,16 +81,14 @@ protected:
             return;
         }
         const SymbolShape s = symbolShape(*part);
-        double w = 2, h = 2;
-        auto grow = [&](double x, double y) {
-            w = std::max(w, 2 * std::abs(x) + 2);
-            h = std::max(h, 2 * std::abs(y) + 2);
-        };
-        grow(s.bodyMin.x, s.bodyMin.y);
-        grow(s.bodyMax.x, s.bodyMax.y);
-        for (const auto& pin : s.pins) grow(pin.x, pin.y);
+        QRectF all(s.bodyMin.x, s.bodyMin.y, s.bodyMax.x - s.bodyMin.x, s.bodyMax.y - s.bodyMin.y);
+        for (const auto& pin : s.pins) {
+            all.setLeft(std::min(all.left(), double(pin.x))), all.setRight(std::max(all.right(), double(pin.x)));
+            all.setTop(std::min(all.top(), double(pin.y))), all.setBottom(std::max(all.bottom(), double(pin.y)));
+        }
+        const double w = all.width() + 2, h = all.height() + 2;
         const double u = std::min(22.0, std::min(width() / w, height() / h));
-        p.translate(rect().center());
+        p.translate(QRectF(rect()).center() - all.center() * u);
         p.setPen(QPen(themed(0x7fa8f5), std::max(1.5, u / 9)));
         SymbolPainter::draw(p, part->kindId(), u, part.get(), false);
         // Pin ends.

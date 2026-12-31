@@ -50,7 +50,11 @@ struct Variant {
     std::string package;
     std::string datasheetRevision;
     std::string datasheet; // link or file of the user
-    std::string footprint; // for the future PCB editor; may be empty
+    // For the board: a name of docs/pcb.md or the .kicad_mod file, in the
+    // folder of the component, that footprintText holds. May be empty.
+    std::string footprint;
+    std::string footprintText;
+    std::map<std::string, std::string> footprintPins; // symbol pin -> pads; empty = in order
     std::vector<std::pair<std::string, double>> parameters; // in order
     std::map<std::string, std::string> pinMap;               // symbol pin -> model pin
     std::map<std::string, ParamDetail> details;              // per parameter, optional
@@ -63,6 +67,7 @@ struct Variant {
 
     std::optional<double> parameter(const std::string& key) const;
     bool informed(const std::string& key) const;
+    bool hasFootprintFile() const; // footprint names a file, not one of the app
 };
 
 // A library component: one folder with componente.toml (see
@@ -125,6 +130,17 @@ struct VariantDiff {
     bool differs = false;
 };
 std::vector<VariantDiff> compareVariants(const Variant& a, const Variant& b);
+
+// Names of the pieces of a drawn symbol in the files: "linha", "retangulo",
+// "elipse", "arco", "texto".
+const char* strokeName(SymbolStroke::Kind kind);
+// False when the name is unknown or the points do not fit the kind.
+bool readStrokeKind(const std::string& name, SymbolStroke& stroke);
+
+// The footprint as BoxDefinition holds it (a name or the text of a drawing)
+// into the variant, and back.
+void setFootprint(Variant& v, const std::string& footprint, const std::map<std::string, std::string>& pins);
+std::string footprintOf(const Variant& v);
 
 // "basico" / "intermediario" / "avancado" -> 0 / 1 / 2 (nullopt if unknown).
 std::optional<int> levelIndex(const std::string& name);
@@ -199,7 +215,8 @@ public:
     bool importZip(const fs::path& zip, std::string* error = nullptr, std::string* imported = nullptr);
 
     // Zips a library folder or a component folder (read only for the source).
-    static bool exportZip(const fs::path& folder, const fs::path& zip, std::string* error = nullptr);
+    // Without `keepFolder` the files go straight to the root of the .zip.
+    static bool exportZip(const fs::path& folder, const fs::path& zip, std::string* error = nullptr, bool keepFolder = true);
 
 private:
     void ensureUserLibraryListed();

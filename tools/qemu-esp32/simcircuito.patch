@@ -106,12 +106,269 @@ index 46dbe7c..e15f0db 100644
      { INFO("w25q64",      0xef4017,      0,  64 << 10, 128, ER_4K) },
      { INFO("w25q80",      0xef5014,      0,  64 << 10,  16, ER_4K) },
      { INFO("w25q80bl",    0xef4014,      0,  64 << 10,  16, ER_4K),
+diff --git a/hw/char/esp32_uart.c b/hw/char/esp32_uart.c
+index c34b496..2abd9ba 100644
+--- a/hw/char/esp32_uart.c
++++ b/hw/char/esp32_uart.c
+@@ -24,6 +24,7 @@
+ #include "hw/qdev-properties-system.h"
+ #include "hw/char/esp32_uart.h"
+ #include "trace.h"
++#include "hw/misc/simcircuito_link.h"
+ 
+ 
+ static gboolean uart_transmit(void *do_not_use, GIOCondition cond, void *opaque);
+@@ -37,7 +38,7 @@ void esp32_uart_update_irq(ESP32UARTState *s)
+ 
+     uint32_t tx_empty_raw = (fifo8_num_used(&s->tx_fifo) <= s->tx_empty_threshold);
+     uint32_t rx_full_raw = (fifo8_num_used(&s->rx_fifo) >= s->rx_full_threshold);
+-    uint32_t tx_done_raw = (fifo8_num_used(&s->tx_fifo) != 0);
++    uint32_t tx_done_raw = s->tx_done;
+     uint32_t rxfifo_tout_raw = (s->rxfifo_tout) ? 1 : 0;
+ 
+     uint32_t int_raw = s->reg[R_UART_INT_RAW];
+@@ -74,15 +75,6 @@ void esp32_uart_set_rx_timeout(ESP32UARTState *s)
+ }
+ 
+ 
+-static uint8_t fifo8_peek_(Fifo8 *fifo)
+-{
+-    if (fifo->num == 0) {
+-        abort();
+-    }
+-    return fifo->data[fifo->head];
+-}
+-
+-
+ static uint64_t uart_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+     ESP32UARTState *s = ESP32_UART(opaque);
+@@ -103,6 +95,7 @@ static uint64_t uart_read(void *opaque, hwaddr addr, unsigned int size)
+     case A_UART_STATUS:
+         r = FIELD_DP32(r, UART_STATUS, RXFIFO_CNT, fifo8_num_used(&s->rx_fifo));
+         r = FIELD_DP32(r, UART_STATUS, TXFIFO_CNT, fifo8_num_used(&s->tx_fifo));
++        r = FIELD_DP32(r, UART_STATUS, ST_UTX_OUT, s->tx_busy);
+         break;
+ 
+     case A_UART_LOWPULSE:
+@@ -191,6 +184,9 @@ static void uart_write(void *opaque, hwaddr addr,
+         if (value & R_UART_INT_CLR_RXFIFO_TOUT_MASK) {
+             s->rxfifo_tout = false;
+         }
++        if (value & R_UART_INT_CLR_TX_DONE_MASK) {
++            s->tx_done = false;
++        }
+         break;
+ 
+     case A_UART_INT_ENA:
+@@ -201,6 +197,9 @@ static void uart_write(void *opaque, hwaddr addr,
+     case A_UART_CLKDIV: 
+         s->reg[addr / 4] = value;
+         s->baud_rate = uart_calc_baud(s);
++        if (addr == A_UART_CONF0) {
++            esp32_uart_reset_fifos(s, value);
++        }
+         break;
+ 
+     case A_UART_AUTOBAUD:
+@@ -246,43 +245,58 @@ static void uart_write(void *opaque, hwaddr addr,
+ 
+ extern void (*picsimlab_uart_tx_event)(const uint8_t id, const uint8_t val);
+ 
+-static gboolean uart_transmit(void *do_not_use, GIOCondition cond, void *opaque)
++int esp32_uart_frame_bits(uint32_t conf0)
+ {
+-    ESP32UARTState *s = ESP32_UART(opaque);
+-
+-    s->tx_watch_handle = 0;
++    return 1 + 5 + FIELD_EX32(conf0, UART_CONF0, BIT_NUM) + FIELD_EX32(conf0, UART_CONF0, PARITY_EN);
++}
+ 
+-    /* drain the fifo instantly, if the char device backend is not connected */
+-    /*
+-    if (!qemu_chr_fe_backend_open(&s->chr)) {
++void esp32_uart_reset_fifos(ESP32UARTState *s, uint32_t conf0)
++{
++    if (FIELD_EX32(conf0, UART_CONF0, TXFIFO_RST)) {
+         fifo8_reset(&s->tx_fifo);
+-        return FALSE;
+     }
+-    */
+-
+-    while (fifo8_num_used(&s->tx_fifo) > 0) {
+-        uint8_t b = fifo8_peek_(&s->tx_fifo);
+-        if (qemu_chr_fe_backend_open(&s->chr)){ 
+-          /*int r = */qemu_chr_fe_write(&s->chr, &b, 1);
+-        }
+-        picsimlab_uart_tx_event(s->id, b);
+-        fifo8_pop(&s->tx_fifo); //don´t wait for uart read when port closed, serial data will be lost 
+-/*
+-        if (r == 1) {
+-            fifo8_pop(&s->tx_fifo);
+-        } else {
+-            s->tx_watch_handle = qemu_chr_fe_add_watch(&s->chr, G_IO_OUT | G_IO_HUP,
+-                                                       uart_transmit, s);
+-            break;
+-        }
+-*/
++    if (FIELD_EX32(conf0, UART_CONF0, RXFIFO_RST)) {
++        fifo8_reset(&s->rx_fifo);
++        s->rxfifo_tout = false;
++        timer_del(&s->rx_timeout_timer);
+     }
++}
+ 
++/* The next byte of the queue starts on its way. */
++static gboolean uart_transmit(void *do_not_use, GIOCondition cond, void *opaque)
++{
++    ESP32UARTState *s = ESP32_UART(opaque);
++    uint32_t conf0 = s->reg[R_UART_CONF0];
++    int stop = MAX(2, FIELD_EX32(conf0, UART_CONF0, STOP_BIT_NUM) + 1); /* in halves */
++    double bits = esp32_uart_frame_bits(conf0) + stop / 2.0;
++
++    if (!s->tx_busy && fifo8_num_used(&s->tx_fifo) > 0) {
++        s->tx_byte = fifo8_pop(&s->tx_fifo);
++        s->tx_busy = true;
++        s->tx_done = false;
++        simcircuito_link_uart(s->id, s->tx_byte, conf0, MAX(1, s->baud_rate));
++        timer_mod_ns(&s->tx_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
++                                   (int64_t)(bits * NANOSECONDS_PER_SECOND / MAX(1, s->baud_rate)));
++    }
+     esp32_uart_update_irq(s);
+-
+     return FALSE;
+ }
+ 
++static void uart_tx_timer_cb(void *opaque)
++{
++    ESP32UARTState *s = ESP32_UART(opaque);
++
++    if (qemu_chr_fe_backend_open(&s->chr)) {
++        qemu_chr_fe_write(&s->chr, &s->tx_byte, 1);
++    }
++    picsimlab_uart_tx_event(s->id, s->tx_byte);
++    s->tx_busy = false;
++    if (fifo8_num_used(&s->tx_fifo) == 0) {
++        s->tx_done = true;
++    }
++    uart_transmit(NULL, G_IO_OUT, s);
++}
++
+ void uart_receive(void *opaque, const uint8_t *buf, int size)
+ {
+     ESP32UARTState *s = ESP32_UART(opaque);
+@@ -377,6 +391,8 @@ static void esp32_uart_reset_hold(Object *obj, ResetType type)
+         s->tx_watch_handle = 0;
+     }
+     timer_del(&s->throttle_timer);
++    timer_del(&s->tx_timer);
++    s->tx_busy = s->tx_done = false;
+     s->throttle_rx = false;
+     s->rx_tout_ena = false;
+     s->tx_empty_threshold = 0;
+@@ -416,6 +432,7 @@ static void esp32_uart_init(Object *obj)
+     fifo8_create(&s->tx_fifo, UART_FIFO_LENGTH);
+     fifo8_create(&s->rx_fifo, UART_FIFO_LENGTH);
+     timer_init_ns(&s->throttle_timer, QEMU_CLOCK_VIRTUAL, uart_throttle_timer_cb, s);
++    timer_init_ns(&s->tx_timer, QEMU_CLOCK_VIRTUAL, uart_tx_timer_cb, s);
+     timer_init_ns(&s->rx_timeout_timer, QEMU_CLOCK_VIRTUAL, uart_rx_timeout_timer_cb, s);
+ }
+ 
+diff --git a/hw/char/esp32c3_uart.c b/hw/char/esp32c3_uart.c
+index d7bd32d..2529b21 100644
+--- a/hw/char/esp32c3_uart.c
++++ b/hw/char/esp32c3_uart.c
+@@ -21,6 +21,7 @@
+ 
+ #define ESP32_UART_AUTOBAUD A_UART_AUTOBAUD
+ #define ESP32_UART_CONF1    A_UART_CONF1
++#define UART_FSM_STATUS 0x6c
+ 
+ static uint64_t esp32c3_uart_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+@@ -37,6 +38,12 @@ static uint64_t esp32c3_uart_read(void *opaque, hwaddr addr, unsigned int size)
+     case A_ESP32C3_UART_CLK_CONF:
+         r = s->parent.reg[R_ESP32C3_UART_CLK_CONF];
+         break;    
++    case A_UART_STATUS: /* the state of the sender is in another register here */
++        r = class->parent_uart_read(opaque, addr, size) & ~(0xfu << 24);
++        break;
++    case UART_FSM_STATUS:
++        r = s->parent.tx_busy << 4;
++        break;
+     default:
+         r = class->parent_uart_read(opaque, addr, size);
+         break;
+@@ -86,6 +93,7 @@ static void esp32c3_uart_write(void *opaque, hwaddr addr,
+             autobaud = FIELD_EX32(value, ESP32C3_UART_CONF0, AUTOBAUD_EN) ? 1 : 0;
+             class->parent_uart_write(opaque, ESP32_UART_AUTOBAUD, autobaud, sizeof(uint32_t));
+             s->parent.reg[addr / 4] = value;
++            esp32_uart_reset_fifos(&s->parent, value);
+             break;
+ 
+         case A_ESP32C3_UART_MEM_CONF:
+diff --git a/hw/char/esp32s3_uart.c b/hw/char/esp32s3_uart.c
+index c231f2c..168fe4e 100644
+--- a/hw/char/esp32s3_uart.c
++++ b/hw/char/esp32s3_uart.c
+@@ -21,6 +21,18 @@
+ 
+ #define ESP32_UART_AUTOBAUD A_UART_AUTOBAUD
+ #define ESP32_UART_CONF1    A_UART_CONF1
++#define UART_FSM_STATUS 0x6c
++#define UART_CLK_CONF 0x78
++
++/* SimCircuito: the clock of the port, as in the ESP32-C3. */
++static void esp32s3_uart_set_baud(ESP32UARTState *p)
++{
++    static const double clocks[4] = { 80e6, 80e6, 17.5e6, 40e6 };
++    uint32_t div = p->reg[A_UART_CLKDIV / 4], conf = p->reg[UART_CLK_CONF / 4];
++    double by = ((div & 0xfff) + ((div >> 20) & 15) / 16.0) * (((conf >> 12) & 0xff) + 1);
++
++    p->baud_rate = by > 0 ? clocks[(conf >> 20) & 3] / by : 115200;
++}
+ 
+ static uint64_t esp32s3_uart_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+@@ -35,6 +47,15 @@ static uint64_t esp32s3_uart_read(void *opaque, hwaddr addr, unsigned int size)
+         r = s->conf1;
+         break;
+ 
++    case A_UART_STATUS: /* the state of the sender is in another register here */
++        r = class->parent_uart_read(opaque, addr, size) & ~(0xfu << 24);
++        break;
++    case UART_FSM_STATUS:
++        r = s->parent.tx_busy << 4;
++        break;
++    case UART_CLK_CONF:
++        r = s->parent.reg[UART_CLK_CONF / 4];
++        break;
+     default:
+         r = class->parent_uart_read(opaque, addr, size);
+         break;
+@@ -60,6 +81,13 @@ static void esp32s3_uart_write(void *opaque, hwaddr addr,
+             autobaud = FIELD_EX32(value, ESP32S3_UART_CONF0, AUTOBAUD_EN) ? 1 : 0;
+             class->parent_uart_write(opaque, ESP32_UART_AUTOBAUD, autobaud, sizeof(uint32_t));
+             class->parent_uart_write(opaque, addr, value, size);
++            esp32s3_uart_set_baud(&s->parent);
++            break;
++
++        case A_UART_CLKDIV:
++        case UART_CLK_CONF:
++            s->parent.reg[addr / 4] = value;
++            esp32s3_uart_set_baud(&s->parent);
+             break;
+ 
+         case A_ESP32S3_UART_MEM_CONF:
 diff --git a/hw/gpio/esp32_gpio.c b/hw/gpio/esp32_gpio.c
-index 803f793..e4b3da2 100644
+index 803f793..18ceeee 100644
 --- a/hw/gpio/esp32_gpio.c
 +++ b/hw/gpio/esp32_gpio.c
-@@ -24,7 +24,7 @@
+@@ -22,9 +22,10 @@
+ #include "hw/qdev-properties.h"
+ #include "hw/gpio/esp32_gpio.h"
  #include "sysemu/runstate.h"
++#include "hw/misc/simcircuito_link.h"
  
  
 -static uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size)
@@ -119,7 +376,21 @@ index 803f793..e4b3da2 100644
  {
      Esp32GpioState *s = ESP32_GPIO(opaque);
      uint64_t r = 0;
-@@ -166,7 +166,7 @@ static void esp32_gpio_set_pin(Object *obj, Visitor *v, const char *name,
+@@ -46,11 +47,11 @@ static uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size)
+             break;
+         case 0x3C: //GPIO_IN_REG
+             qemu_set_irq(s->gpios_sync[0], -1); //request sync
+-            r = s->gpio_in;
++            r = simcircuito_link_inputs(s->gpio_in, 0);
+             break;
+         case 0x40: //GPIO_IN1_REG 
+             qemu_set_irq(s->gpios_sync[0], -1); //request sync
+-            r = s->gpio_in1;
++            r = simcircuito_link_inputs(s->gpio_in1, 32);
+             break;
+         case 0x44: //GPIO_STATUS_REG
+             r = s->gpio_status;
+@@ -166,7 +167,7 @@ static void esp32_gpio_set_pin(Object *obj, Visitor *v, const char *name,
      }
  }
  
@@ -128,7 +399,7 @@ index 803f793..e4b3da2 100644
                               unsigned int size) {
      Esp32GpioState *s = ESP32_GPIO(opaque);
      int clearirq;
-@@ -249,7 +249,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
+@@ -249,7 +250,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
              break;
          case 0x58: //GPIO_STATUS1_W1TC_REG 
              clearirq = 1;
@@ -137,7 +408,7 @@ index 803f793..e4b3da2 100644
                  if ((1 << i) & value) {
                      int int_type = (s->gpio_pin[i + 32] >> 7) & 7;
                      if ((int_type == 4 && !(s->gpio_in1 & (1 << i))) ||
-@@ -306,7 +306,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
+@@ -306,7 +307,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
  
      if ((s->gpio_out1 != oldvalue1)||(s->gpio_enable1 != oldenable1)) {
          uint32_t diff = (s->gpio_out1 ^ oldvalue1) | (s->gpio_enable1 ^ oldenable1);
@@ -146,7 +417,7 @@ index 803f793..e4b3da2 100644
              if (((1 << i) & diff)&&((1 << i) & s->gpio_enable1)){
                  qemu_set_irq(s->gpios[i + 32], (s->gpio_out1 & (1 << i)) ? 1 : 0);
                  if(s->gpio_out1 & (1 << i)){
-@@ -319,7 +319,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
+@@ -319,7 +320,7 @@ static void esp32_gpio_write(void *opaque, hwaddr addr, uint64_t value,
      }
      if (s->gpio_enable1 != oldenable1) {
          uint32_t diff = (s->gpio_enable1 ^ oldenable1);
@@ -155,7 +426,7 @@ index 803f793..e4b3da2 100644
              if ((1 << i) & diff){
                  qemu_set_irq(s->gpios_dir[i + 32], (s->gpio_enable1 & (1 << i)) ? 1 : 0);
              }
-@@ -354,10 +354,10 @@ static void esp32_gpio_init(Object *obj)
+@@ -354,10 +355,10 @@ static void esp32_gpio_init(Object *obj)
      sysbus_init_mmio(sbd, &s->iomem);
      sysbus_init_irq(sbd, &s->irq);
      qdev_init_gpio_out_named(DEVICE(s), &s->irq, SYSBUS_DEVICE_GPIO_IRQ, 1);
@@ -169,6 +440,27 @@ index 803f793..e4b3da2 100644
      s->gpio_in = 0x1;
      s->gpio_in1 = 0x8;
      for (intptr_t n = 0; n < 40; n++) {
+diff --git a/hw/gpio/esp32c3_gpio.c b/hw/gpio/esp32c3_gpio.c
+index b9cf603..3d71cb9 100644
+--- a/hw/gpio/esp32c3_gpio.c
++++ b/hw/gpio/esp32c3_gpio.c
+@@ -18,6 +18,7 @@
+ #include "hw/irq.h"
+ #include "hw/qdev-properties.h"
+ #include "hw/gpio/esp32c3_gpio.h"
++#include "hw/misc/simcircuito_link.h"
+ 
+ 
+ static uint64_t esp32c3_gpio_read(void *opaque, hwaddr addr, unsigned int size)
+@@ -36,7 +37,7 @@ static uint64_t esp32c3_gpio_read(void *opaque, hwaddr addr, unsigned int size)
+             break;
+         case 0x3C: //GPIO_IN_REG
+             qemu_set_irq(s->gpios_sync[0], -1); //request sync
+-            r = s->gpio_in;
++            r = simcircuito_link_inputs(s->gpio_in, 0);
+             break;
+         case 0x44: //GPIO_STATUS_REG
+             r = s->gpio_status;
 diff --git a/hw/gpio/esp32s3_gpio.c b/hw/gpio/esp32s3_gpio.c
 index 0a0e477..b1708eb 100644
 --- a/hw/gpio/esp32s3_gpio.c
@@ -245,20 +537,33 @@ index 0a0e477..b1708eb 100644
      object_property_set_int(obj, "strap_mode", ESP32S3_STRAP_MODE_FLASH_BOOT, &error_fatal);
  }
 diff --git a/hw/i2c/esp32_i2c.c b/hw/i2c/esp32_i2c.c
-index 7cfaec5..a9e67e2 100644
+index 7cfaec5..ec38097 100644
 --- a/hw/i2c/esp32_i2c.c
 +++ b/hw/i2c/esp32_i2c.c
-@@ -28,6 +28,9 @@ static void esp32_i2c_reset_hold(Object *obj, ResetType type)
+@@ -4,9 +4,9 @@
+ #include "qemu/error-report.h"
+ #include "hw/i2c/esp32_i2c.h"
+ #include "hw/irq.h"
++#include "hw/misc/simcircuito_link.h"
+ 
+-static void esp32_i2c_do_transaction(Esp32I2CState * s);
+-static void esp32c3_i2c_do_transaction(Esp32I2CState * s);
++static void esp32_i2c_run(Esp32I2CState *s);
+ static void esp32_i2c_update_irq(Esp32I2CState * s);
+ 
+ static void esp32_i2c_reset_hold(Object *obj, ResetType type)
+@@ -28,6 +28,10 @@ static void esp32_i2c_reset_hold(Object *obj, ResetType type)
      s->rstart_setup_reg = 0;
      s->stop_hold_reg = 0;
      s->stop_setup_reg = 0;
 +    s->clk_conf_reg = 0;
 +    s->pending_raw = 0;
 +    timer_del(s->done);
++    timer_del(s->step);
      memset(s->cmd_reg, 0, sizeof(s->cmd_reg));
  
      fifo8_reset(&s->tx_fifo);
-@@ -49,6 +52,55 @@ static void esp32_i2c_update_irq(Esp32I2CState * s)
+@@ -49,6 +53,48 @@ static void esp32_i2c_update_irq(Esp32I2CState * s)
      qemu_set_irq(s->irq, irq_state);
  }
  
@@ -286,22 +591,15 @@ index 7cfaec5..a9e67e2 100644
 +
 +static void esp32_i2c_start(Esp32I2CState *s)
 +{
-+    uint32_t before;
-+
 +    if (s->pending_raw) {
 +        timer_del(s->done);
 +        esp32_i2c_done(s);
 +    }
-+    before = s->int_raw_reg;
++    timer_del(s->step);
 +    s->bytes = 0;
-+    if (s->model == I2C_MODEL_ESP32) {
-+        esp32_i2c_do_transaction(s);
-+    } else {
-+        esp32c3_i2c_do_transaction(s);
-+    }
-+    s->pending_raw = s->int_raw_reg & ~before;
-+    s->int_raw_reg &= before;
-+    timer_mod_ns(s->done, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + (s->bytes * 9 + 2) * esp32_i2c_bit_ns(s));
++    s->cmd = s->moved = 0;
++    s->pace = false;
++    esp32_i2c_run(s);
 +}
 +
 +/* A program may ask to send more bytes than it left in the queue. */
@@ -314,7 +612,7 @@ index 7cfaec5..a9e67e2 100644
  static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
  {
      Esp32I2CState * s = Esp32_I2C(opaque);
-@@ -92,6 +144,8 @@ static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
+@@ -92,6 +138,8 @@ static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
          return s->stop_hold_reg;
      case A_I2C_STOP_SETUP:
          return s->stop_setup_reg;
@@ -323,7 +621,7 @@ index 7cfaec5..a9e67e2 100644
      default:
          return 0;
      }
-@@ -107,12 +161,7 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
+@@ -107,12 +155,7 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
              error_report("esp32_i2c: slave mode not implemented");
          }
          if (FIELD_EX32(value, I2C_CTR, TRANS_START)) {
@@ -337,7 +635,7 @@ index 7cfaec5..a9e67e2 100644
              value &= ~ R_I2C_CTR_TRANS_START_MASK;
          }
          s->ctr_reg = value;
-@@ -173,6 +222,9 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
+@@ -173,145 +216,124 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
      case A_I2C_STOP_SETUP:
          s->stop_setup_reg = value;
          break;
@@ -347,79 +645,249 @@ index 7cfaec5..a9e67e2 100644
      default:
          break;
      }
-@@ -193,7 +245,7 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
-                 size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
-                 if (!s->trans_ongoing) {
-                     s->trans_ongoing = true;
--                    uint8_t data = fifo8_pop(&s->tx_fifo);
-+                    uint8_t data = esp32_i2c_next(s);
-                     uint8_t addr = data >> 1;
-                     uint8_t is_read = data & 0x1;
-                     if (i2c_start_transfer(s->bus, addr, is_read) != 0) {
-@@ -210,7 +262,7 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
-                     length -= 1;
-                 }
-                 for (size_t nbytes = 0; nbytes < length; ++nbytes) {
--                    uint8_t data = fifo8_pop(&s->tx_fifo);
-+                    uint8_t data = esp32_i2c_next(s);
-                     i2c_send(s->bus, data);
-                 }
-                 break;
-@@ -222,6 +274,7 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
-                         error_report("esp32_i2c: RX FIFO overflow");
-                     } else {
-                         uint8_t data = i2c_recv(s->bus);
-+                        s->bytes++;
-                         fifo8_push(&s->rx_fifo, data);
-                     }
-                 }
-@@ -243,7 +296,6 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
-         }
-         s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
-     }
--    esp32_i2c_update_irq(s);
  }
  
- static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
-@@ -261,7 +313,7 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
-                 size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
-                 if (!s->trans_ongoing) {
-                     s->trans_ongoing = true;
+-static void esp32_i2c_do_transaction(Esp32I2CState * s)
++static int esp32_i2c_opcode(Esp32I2CState *s, uint32_t cmd)
+ {
+-    bool stop_or_end = false;
+-    for (int i_cmd = 0; i_cmd < ESP32_I2C_CMD_COUNT && !stop_or_end; ++i_cmd) {
+-        uint32_t cmd = s->cmd_reg[i_cmd];
+-        char opcode = FIELD_EX32(cmd, I2C_CMD, OPCODE);
+-        switch (opcode) {
+-            case I2C_OPCODE_RSTART:
+-                i2c_end_transfer(s->bus);
+-                s->trans_ongoing = false;
+-                break;
+-            case I2C_OPCODE_WRITE: {
+-                size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
+-                if (!s->trans_ongoing) {
+-                    s->trans_ongoing = true;
 -                    uint8_t data = fifo8_pop(&s->tx_fifo);
-+                    uint8_t data = esp32_i2c_next(s);
-                     uint8_t addr = data >> 1;
-                     uint8_t is_read = data & 0x1;
-                     if (i2c_start_transfer(s->bus, addr, is_read) != 0) {
-@@ -278,7 +330,7 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
-                     length -= 1;
-                 }
-                 for (size_t nbytes = 0; nbytes < length; ++nbytes) {
+-                    uint8_t addr = data >> 1;
+-                    uint8_t is_read = data & 0x1;
+-                    if (i2c_start_transfer(s->bus, addr, is_read) != 0) {
+-                        /* NACK */
+-                        if (FIELD_EX32(cmd, I2C_CMD, ACK_CHECK_EN)
+-                            && FIELD_EX32(cmd, I2C_CMD, ACK_EXP) == 0) {
+-                            s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, ACK_ERR, 1);
+-                            stop_or_end = true;
+-                        }
+-                        s->trans_ongoing = false;
+-                        break;
+-                    }
+-                    s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, ACK_ERR, 0);
+-                    length -= 1;
+-                }
+-                for (size_t nbytes = 0; nbytes < length; ++nbytes) {
 -                    uint8_t data = fifo8_pop(&s->tx_fifo);
-+                    uint8_t data = esp32_i2c_next(s);
-                     i2c_send(s->bus, data);
-                 }
-                 break;
-@@ -290,6 +342,7 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
-                         error_report("esp32_i2c: RX FIFO overflow");
-                     } else {
-                         uint8_t data = i2c_recv(s->bus);
-+                        s->bytes++;
-                         fifo8_push(&s->rx_fifo, data);
-                     }
-                 }
-@@ -311,7 +364,6 @@ static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
-         }
-         s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
+-                    i2c_send(s->bus, data);
+-                }
+-                break;
+-            }
+-            case I2C_OPCODE_READ: {
+-                size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
+-                for (size_t nbytes = 0; nbytes < length; ++nbytes) {
+-                    if (fifo8_num_free(&s->rx_fifo) == 0) {
+-                        error_report("esp32_i2c: RX FIFO overflow");
+-                    } else {
+-                        uint8_t data = i2c_recv(s->bus);
+-                        fifo8_push(&s->rx_fifo, data);
+-                    }
+-                }
+-                break;
+-            }
+-            case I2C_OPCODE_STOP:
+-                i2c_end_transfer(s->bus);
+-                s->trans_ongoing = false;
+-                s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, TRANS_COMPLETE, 1);
+-                stop_or_end = true;
+-                break;
+-            case I2C_OPCODE_END:
+-                s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, END_DETECT, 1);
+-                stop_or_end = true;
+-                break;
+-            default:
+-                error_report("esp32_i2c: Invalid command %d opcode %d", i_cmd, opcode);
+-                break;
+-        }
+-        s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
++    static const int8_t c3[8] = {
++        -1, I2C_OPCODE_WRITE, I2C_OPCODE_STOP, I2C_OPCODE_READ, I2C_OPCODE_END, -1, I2C_OPCODE_RSTART, -1
++    };
++    int code = FIELD_EX32(cmd, I2C_CMD, OPCODE);
++
++    return s->model == I2C_MODEL_ESP32 ? code : c3[code & 7];
++}
++
++/* Whether the next thing on the wires has to wait: for the last byte to end,
++ * or for a chip that holds the clock. */
++static bool esp32_i2c_waits(Esp32I2CState *s)
++{
++    int64_t bits = 0;
++
++    if (s->pace) {
++        s->pace = false;
++        s->bytes = 0;
++        bits = 9;
++    } else if (simcircuito_link_i2c_holds(s->bus)) {
++        bits = 1;
      }
 -    esp32_i2c_update_irq(s);
++    if (bits) {
++        timer_mod_ns(s->step, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + bits * esp32_i2c_bit_ns(s));
++    }
++    return bits;
+ }
+ 
+-static void esp32c3_i2c_do_transaction(Esp32I2CState * s)
++/* Runs the commands, up to the end or to where one has to wait. */
++static void esp32_i2c_run(Esp32I2CState *s)
+ {
+-    bool stop_or_end = false;
+-    for (int i_cmd = 0; i_cmd < ESP32_I2C_CMD_COUNT && !stop_or_end; ++i_cmd) {
+-        uint32_t cmd = s->cmd_reg[i_cmd];
+-        char opcode = FIELD_EX32(cmd, I2C_CMD, OPCODE);
+-        switch (opcode) {
+-            case I2C_C3_OPCODE_RSTART:
+-                i2c_end_transfer(s->bus);
+-                s->trans_ongoing = false;
+-                break;
+-            case I2C_C3_OPCODE_WRITE: {
+-                size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
+-                if (!s->trans_ongoing) {
+-                    s->trans_ongoing = true;
+-                    uint8_t data = fifo8_pop(&s->tx_fifo);
+-                    uint8_t addr = data >> 1;
+-                    uint8_t is_read = data & 0x1;
+-                    if (i2c_start_transfer(s->bus, addr, is_read) != 0) {
+-                        /* NACK */
+-                        if (FIELD_EX32(cmd, I2C_CMD, ACK_CHECK_EN)
+-                            && FIELD_EX32(cmd, I2C_CMD, ACK_EXP) == 0) {
+-                            s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, ACK_ERR, 1);
+-                            stop_or_end = true;
+-                        }
+-                        s->trans_ongoing = false;
+-                        break;
+-                    }
+-                    s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, ACK_ERR, 0);
+-                    length -= 1;
++    bool end = false;
++
++    for (; s->cmd < ESP32_I2C_CMD_COUNT && !end; s->cmd++, s->moved = 0) {
++        uint32_t cmd = s->cmd_reg[s->cmd];
++        int length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
++
++        switch (esp32_i2c_opcode(s, cmd)) {
++        case I2C_OPCODE_RSTART:
++            if (esp32_i2c_waits(s)) {
++                return;
++            }
++            i2c_end_transfer(s->bus);
++            s->trans_ongoing = false;
++            break;
++        case I2C_OPCODE_WRITE:
++            while (s->moved < length && !end) {
++                if (esp32_i2c_waits(s)) {
++                    return;
+                 }
+-                for (size_t nbytes = 0; nbytes < length; ++nbytes) {
+-                    uint8_t data = fifo8_pop(&s->tx_fifo);
+-                    i2c_send(s->bus, data);
++                bool first = !s->trans_ongoing;
++                uint8_t data = esp32_i2c_next(s);
++                int nack = first ? i2c_start_transfer(s->bus, data >> 1, data & 1) : i2c_send(s->bus, data);
++
++                s->trans_ongoing = !first || !nack;
++                s->pace = simcircuito_link_i2c_paced(s->bus);
++                s->moved = first && nack ? length : s->moved + 1;
++                if (nack && FIELD_EX32(cmd, I2C_CMD, ACK_CHECK_EN) && !FIELD_EX32(cmd, I2C_CMD, ACK_EXP)) {
++                    s->pending_raw |= R_I2C_INT_RAW_ACK_ERR_MASK;
++                    end = true;
++                } else if (first && !nack) {
++                    s->int_raw_reg &= ~R_I2C_INT_RAW_ACK_ERR_MASK;
+                 }
+-                break;
+             }
+-            case I2C_C3_OPCODE_READ: {
+-                size_t length = FIELD_EX32(cmd, I2C_CMD, BYTE_NUM);
+-                for (size_t nbytes = 0; nbytes < length; ++nbytes) {
+-                    if (fifo8_num_free(&s->rx_fifo) == 0) {
+-                        error_report("esp32_i2c: RX FIFO overflow");
+-                    } else {
+-                        uint8_t data = i2c_recv(s->bus);
+-                        fifo8_push(&s->rx_fifo, data);
+-                    }
++            break;
++        case I2C_OPCODE_READ:
++            while (s->moved < length) {
++                if (esp32_i2c_waits(s)) {
++                    return;
++                }
++                if (fifo8_num_free(&s->rx_fifo) == 0) {
++                    error_report("esp32_i2c: RX FIFO overflow");
++                } else {
++                    simcircuito_link_i2c_ack(!FIELD_EX32(cmd, I2C_CMD, ACK_VAL));
++                    fifo8_push(&s->rx_fifo, i2c_recv(s->bus));
++                    s->bytes++;
++                    s->pace = simcircuito_link_i2c_paced(s->bus);
+                 }
+-                break;
++                s->moved++;
++            }
++            break;
++        case I2C_OPCODE_STOP:
++            if (esp32_i2c_waits(s)) {
++                return;
+             }
+-            case I2C_C3_OPCODE_STOP:
+-                i2c_end_transfer(s->bus);
+-                s->trans_ongoing = false;
+-                s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, TRANS_COMPLETE, 1);
+-                stop_or_end = true;
+-                break;
+-            case I2C_C3_OPCODE_END:
+-                s->int_raw_reg = FIELD_DP32(s->int_raw_reg, I2C_INT_RAW, END_DETECT, 1);
+-                stop_or_end = true;
+-                break;
+-            default:
+-                error_report("esp32c3_i2c: Invalid command %d opcode %d", i_cmd, opcode);
+-                break;
++            i2c_end_transfer(s->bus);
++            s->trans_ongoing = false;
++            s->pending_raw |= R_I2C_INT_RAW_TRANS_COMPLETE_MASK;
++            end = true;
++            break;
++        case I2C_OPCODE_END:
++            if (esp32_i2c_waits(s)) {
++                return;
++            }
++            s->pending_raw |= R_I2C_INT_RAW_END_DETECT_MASK;
++            end = true;
++            break;
++        default:
++            error_report("esp32_i2c: Invalid command %d in %d", FIELD_EX32(cmd, I2C_CMD, OPCODE), s->cmd);
++            break;
+         }
+-        s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
++        s->cmd_reg[s->cmd] = FIELD_DP32(s->cmd_reg[s->cmd], I2C_CMD, DONE, 1);
+     }
+-    esp32_i2c_update_irq(s);
++    timer_mod_ns(s->done, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + (s->bytes * 9 + 2) * esp32_i2c_bit_ns(s));
++}
++
++static void esp32_i2c_step(void *opaque)
++{
++    esp32_i2c_run(opaque);
  }
  
  static const MemoryRegionOps esp32_i2c_ops = {
-@@ -335,6 +387,7 @@ static void esp32_i2c_init(Object * obj)
+@@ -335,6 +357,8 @@ static void esp32_i2c_init(Object * obj)
      fifo8_create(&s->rx_fifo, ESP32_I2C_FIFO_LENGTH);
  
      s->model = I2C_MODEL_ESP32;
 +    s->done = timer_new_ns(QEMU_CLOCK_VIRTUAL, esp32_i2c_done, s);
++    s->step = timer_new_ns(QEMU_CLOCK_VIRTUAL, esp32_i2c_step, s);
  }
  
  static void esp32_i2c_class_init(ObjectClass * klass, void * data)
@@ -608,10 +1076,10 @@ index 6046a59..9786777 100644
 +system_ss.add(when: 'CONFIG_RISCV_ESP32C3', if_true: files('simcircuito_link.c', 'simcircuito_c3s3.c'))
 diff --git a/hw/misc/simcircuito_c3s3.c b/hw/misc/simcircuito_c3s3.c
 new file mode 100644
-index 0000000..e70581d
+index 0000000..9f964bb
 --- /dev/null
 +++ b/hw/misc/simcircuito_c3s3.c
-@@ -0,0 +1,345 @@
+@@ -0,0 +1,483 @@
 +/*
 + * SimCircuito link: peripherals that the ESP32-C3 and the ESP32-S3 share.
 + *
@@ -627,6 +1095,7 @@ index 0000000..e70581d
 +#include "qemu/timer.h"
 +#include "hw/irq.h"
 +#include "exec/address-spaces.h"
++#include "hw/dma/esp_gdma.h"
 +#include "hw/misc/simcircuito_link.h"
 +
 +/* ---- LEDC (PWM) ---- */
@@ -941,6 +1410,143 @@ index 0000000..e70581d
 +    memory_region_add_subregion_overlap(get_system_memory(), base, &s->iomem, 1);
 +}
 +
++/* ---- SPI ---- */
++
++#define SPI_CMD 0x00
++#define SPI_ADDR 0x04
++#define SPI_CTRL 0x08
++#define SPI_CLOCK 0x0c
++#define SPI_USER 0x10
++#define SPI_USER1 0x14
++#define SPI_USER2 0x18
++#define SPI_LENGTH 0x1c
++#define SPI_MISC 0x20
++#define SPI_DMA 0x30
++#define SPI_INT_ENA 0x34
++#define SPI_INT_CLR 0x38
++#define SPI_INT_RAW 0x3c
++#define SPI_INT_ST 0x40
++#define SPI_INT_SET 0x44
++#define SPI_W0 0x98
++
++#define SPI_START (1u << 24)
++#define SPI_DONE (1u << 12)
++
++static void spi_update(SimcircuitoSpi *s)
++{
++    qemu_set_irq(s->irq, (s->regs[SPI_INT_RAW / 4] & s->regs[SPI_INT_ENA / 4]) != 0);
++}
++
++static void spi_done(void *opaque)
++{
++    SimcircuitoSpi *s = opaque;
++    uint32_t dma = s->regs[SPI_DMA / 4], channel;
++    int bits = (s->regs[SPI_LENGTH / 4] & 0x3ffff) + 1, bytes = (bits + 7) / 8;
++
++    if ((s->regs[SPI_USER / 4] >> 28) & 1) {
++        g_autofree uint8_t *data = g_malloc0(MAX(bytes, 64));
++        simcircuito_spi_answer(&s->bits, s->at, bits, (s->regs[SPI_CTRL / 4] >> 25) & 1, data);
++        if (!((dma >> 27) & 1)) {
++            memcpy(&s->regs[SPI_W0 / 4], data, MIN(bytes, 64));
++        } else if (s->gdma && esp_gdma_get_channel_periph(s->gdma, GDMA_SPI2 + s->n, ESP_GDMA_IN_IDX, &channel)) {
++            esp_gdma_write_channel(s->gdma, channel, data, bytes);
++        }
++    }
++    s->busy = false;
++    s->regs[SPI_INT_RAW / 4] |= SPI_DONE;
++    spi_update(s);
++}
++
++static void spi_start(SimcircuitoSpi *s)
++{
++    uint32_t user = s->regs[SPI_USER / 4], misc = s->regs[SPI_MISC / 4], dma = s->regs[SPI_DMA / 4], channel;
++    int bits = (s->regs[SPI_LENGTH / 4] & 0x3ffff) + 1, bytes = (bits + 7) / 8;
++    bool sends = (user >> 27) & 1, listens = (user >> 28) & 1;
++    static const uint8_t ones[32] = { [0 ... 31] = 0xff };
++
++    if (user >> 31) { /* command: low byte first */
++        simcircuito_spi_add(&s->bits, (const uint8_t *)&s->regs[SPI_USER2 / 4], (s->regs[SPI_USER2 / 4] >> 28) + 1);
++    }
++    if ((user >> 30) & 1) {
++        uint32_t address = cpu_to_be32(s->regs[SPI_ADDR / 4]);
++        simcircuito_spi_add(&s->bits, (const uint8_t *)&address, (s->regs[SPI_USER1 / 4] >> 27) + 1);
++    }
++    int dummy = (user >> 29) & 1 ? (s->regs[SPI_USER1 / 4] & 0xff) + 1 : 0;
++    s->at = s->bits.count + dummy;
++    if (sends) {
++        g_autofree uint8_t *data = g_malloc0(MAX(bytes, 64));
++        if (dummy) {
++            simcircuito_spi_add(&s->bits, ones, dummy);
++        }
++        if (!((dma >> 28) & 1)) {
++            memcpy(data, &s->regs[SPI_W0 / 4], MIN(bytes, 64));
++        } else if (s->gdma && esp_gdma_get_channel_periph(s->gdma, GDMA_SPI2 + s->n, ESP_GDMA_OUT_IDX, &channel)) {
++            esp_gdma_read_channel(s->gdma, channel, data, bytes);
++        }
++        simcircuito_spi_add(&s->bits, data, bits);
++        if (!(user & 1)) { /* one after the other */
++            s->at = s->bits.count;
++        }
++    }
++    s->bits.total = MAX(s->bits.count, listens ? s->at + bits : s->at);
++    s->busy = true;
++    simcircuito_link_spi(s->n, &s->bits, (SimcircuitoSpiMode) {
++        .clock = s->regs[SPI_CLOCK / 4] & ~(0x1ffu << 22), /* the divider has 4 bits here, not 13 as in the ESP32 */
++        .cs = ~misc & 7, .low_first = (s->regs[SPI_CTRL / 4] >> 26) & 1, .idle = (misc >> 29) & 1,
++        .falling = (user >> 9) & 1, .keep = (misc >> 30) & 1,
++    }, spi_done, s);
++}
++
++static uint64_t spi_read(void *opaque, hwaddr addr, unsigned size)
++{
++    SimcircuitoSpi *s = opaque;
++
++    if (addr == SPI_CMD) {
++        return s->busy ? SPI_START : 0;
++    }
++    if (addr == SPI_INT_ST) {
++        return s->regs[SPI_INT_RAW / 4] & s->regs[SPI_INT_ENA / 4];
++    }
++    return addr / 4 < ARRAY_SIZE(s->regs) ? s->regs[addr / 4] : 0;
++}
++
++static void spi_write(void *opaque, hwaddr addr, uint64_t value, unsigned size)
++{
++    SimcircuitoSpi *s = opaque;
++
++    if (addr == SPI_CMD) {
++        if ((value & SPI_START) && !s->busy) {
++            spi_start(s);
++        }
++    } else if (addr == SPI_INT_CLR) {
++        s->regs[SPI_INT_RAW / 4] &= ~value;
++        spi_update(s);
++    } else if (addr == SPI_INT_SET) {
++        s->regs[SPI_INT_RAW / 4] |= value;
++        spi_update(s);
++    } else if (addr / 4 < ARRAY_SIZE(s->regs)) {
++        s->regs[addr / 4] = value;
++        spi_update(s);
++    }
++}
++
++static const MemoryRegionOps spi_ops = {
++    .read = spi_read,
++    .write = spi_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 4, .max_access_size = 4 },
++};
++
++void simcircuito_spi_init(SimcircuitoSpi *s, int n, hwaddr base, ESPGdmaState *gdma, qemu_irq irq)
++{
++    s->n = n;
++    s->gdma = gdma;
++    s->irq = irq;
++    s->regs[SPI_MISC / 4] = 0x3e;
++    memory_region_init_io(&s->iomem, NULL, &spi_ops, s, "simcircuito.spi", 0x100);
++    memory_region_add_subregion_overlap(get_system_memory(), base, &s->iomem, 1);
++}
++
 +/* ---- ADC ---- */
 +
 +uint32_t simcircuito_adc_raw(const uint16_t *curve, int points, int mv)
@@ -959,10 +1565,10 @@ index 0000000..e70581d
 +}
 diff --git a/hw/misc/simcircuito_link.c b/hw/misc/simcircuito_link.c
 new file mode 100644
-index 0000000..8a66441
+index 0000000..e42c621
 --- /dev/null
 +++ b/hw/misc/simcircuito_link.c
-@@ -0,0 +1,663 @@
+@@ -0,0 +1,1396 @@
 +/*
 + * SimCircuito link: runs a chip in lock step with a circuit simulator.
 + *
@@ -987,6 +1593,16 @@ index 0000000..8a66441
 + *   read clear                  forgets the devices below
 + *   read <rw> <enable>          a device that answers when these two watched
 + *                               outputs are both high: see "ask"
++ *   contact clear               forgets the contacts below
++ *   contact <a> <b>             a key that joins two pins; with a = b, just a
++ *                               pin with a keypad: programs read these right
++ *                               after they move another pin
++ *   talk <sda> <scl> <address>  one more I2C device, which answers by itself
++ *   chips <sda> <scl>           the same for other chips, at any address
++ *   swap <mask> <mask>          clocks (bit n = GPIOn) of SPI wires where
++ *                               something answers, and where a chip does
++ *   at <gpio> <0 or 1> <ns>     the input changes this long after the start of
++ *                               the next step
 + *   run <ns> <inputs>           input levels (hex, bit n = GPIOn), then run
 + * From QEMU, at the start and after each run:
 + *   uart <n> <hex bytes>        what the program sent
@@ -1001,6 +1617,24 @@ index 0000000..8a66441
 + *                               a device. QEMU waits for "in <inputs>"
 + *   i2c <device> <s or c> <hex bytes>   what a device got: from the start of a
 + *                               message, or its continuation
++ *   spi <clock> <data> <bits> <hex bytes>   bits sent by an SPI controller
++ *                               through these two pins (-1: not on a pin), when
++ *                               one of them is watched
++ *
++ * and these, that wait for "in <value>" (hex). <ns>: since the start of the step
++ *   call <device> <address> <1 to read> <ns>   is it there? (0 or 1)
++ *   give <device> <byte> <ns>   acknowledged? (0 or 1)
++ *   take <device> <1 if acknowledged> <ns>     the byte
++ *   hold <device> <ns>          does a chip hold the clock? (0 or 1)
++ *   swap <clock> <data> <answer> <bits> <1: read where the clock falls>
++ *        <levels of the pins> <ns> <hex bytes>   the bytes that came back, or
++ *                               none when nobody answers
++ *   first <clock> <data> <answer> <falling> <ns of a bit> <levels> <ns>
++ *                               a byte begins: the one that comes back, or more
++ *                               than ff when nobody answers
++ * but these do not wait:
++ *   end <device> <ns>           a stop, or another start
++ *   last <byte> <ns>            the byte that began with "first" is over
 + *   nack <sda> <scl> <address>  nobody answered at this address
 + *   rgb <gpio> <rrggbb>        colour sent to an addressable LED
 + *   pins <ns> <outputs> <high> <pull-ups> <pull-downs>   ends the answer
@@ -1021,6 +1655,7 @@ index 0000000..8a66441
 +#include "qapi/visitor.h"
 +#include "exec/address-spaces.h"
 +#include "hw/i2c/i2c.h"
++#include "qemu/host-utils.h"
 +#include "hw/misc/simcircuito_link.h"
 +
 +#define MAX_DEVICES 32
@@ -1030,6 +1665,8 @@ index 0000000..8a66441
 +typedef struct Device { /* on an I2C bus of the circuit */
 +    int sda, scl;
 +    uint8_t address, answer;
++    bool talks; /* it answers by itself, not always `answer` */
++    bool chips; /* at any address */
 +} Device;
 +
 +/* A device that is read faster than the step: with both pins high it answers. */
@@ -1037,6 +1674,39 @@ index 0000000..8a66441
 +    int rw, enable;
 +    bool active;
 +} Read;
++
++/* The wires of a serial port. */
++typedef struct Edge {
++    int64_t at;
++    int gpio; /* of an input */
++    bool level;
++} Edge;
++
++typedef struct Serial {
++    GArray *edges;     /* still to come out */
++    bool high;         /* of the output, now */
++    int64_t since, high_ns;
++    int moves;
++
++    bool level;        /* of the input */
++    bool busy, broken; /* in a frame; one ended at 0 */
++    int64_t start;
++    double bit;        /* ns */
++    int sampled, total;
++    uint32_t bits;
++    QEMUTimer *end;
++} Serial;
++
++typedef struct Spi { /* a transaction that takes its time */
++    SimcircuitoSpiBits *b;
++    SimcircuitoSpiMode mode;
++    void (*done)(void *);
++    void *opaque;
++    QEMUTimer *timer;
++    int clk, data, answer; /* pins */
++    int pos;               /* byte on its way, with another chip */
++    bool paced;
++} Spi;
 +
 +typedef struct Link {
 +    SimcircuitoChip chip;
@@ -1060,6 +1730,9 @@ index 0000000..8a66441
 +    uint64_t inputs;
 +
 +    uint64_t watch;
++    /* pins joined with this one, itself included; 0 without a keypad */
++    uint64_t joined[SIMCIRCUITO_MAX_PINS];
++    bool contacts;
 +    Read reads[MAX_DEVICES];
 +    int n_reads;
 +    Device devices[MAX_DEVICES];
@@ -1067,6 +1740,15 @@ index 0000000..8a66441
 +    int i2c_to;          /* device of the message being sent, or -1 */
 +    bool i2c_start;      /* its bytes below are the first ones */
 +    GByteArray *i2c_tx;
++    /* SPI controllers: chip select lines that are active, clock at rest */
++    uint32_t spi_cs[SIMCIRCUITO_MAX_SPI];
++    bool spi_idle[SIMCIRCUITO_MAX_SPI];
++    Spi spi[SIMCIRCUITO_MAX_SPI];
++    uint64_t answers, chips; /* clock pins with something that answers */
++    bool i2c_ack;
++    Serial serial[SIMCIRCUITO_MAX_UARTS];
++    GArray *inputs_to_come;
++    QEMUTimer *input_timer;
 +} Link;
 +
 +static Link *link_state;
@@ -1136,6 +1818,31 @@ index 0000000..8a66441
 +    }
 +}
 +
++/* Sends a question, and waits for what follows "in ". */
++static void ask(Link *l, GString *line)
++{
++    send_all(l);
++    read_line(l, line);
++    if (!g_str_has_prefix(line->str, "in ")) {
++        error_report("simcircuito: expected an answer, got '%s'", line->str);
++        exit(1);
++    }
++    g_string_erase(line, 0, 3);
++}
++
++static uint64_t ask_number(Link *l)
++{
++    g_autoptr(GString) line = g_string_new(NULL);
++
++    ask(l, line);
++    return strtoull(line->str, NULL, 16);
++}
++
++static int64_t into_step(Link *l)
++{
++    return now_ns() - l->step_start;
++}
++
 +/* ---- I2C ----
 + *
 + * One of these sits on the bus of each controller of the chip and answers
@@ -1150,6 +1857,8 @@ index 0000000..8a66441
 +    I2CSlave parent;
 +    int bus;    /* number of the controller */
 +    int device; /* that is being talked to */
++    uint8_t address;
++    bool open;  /* it answered the call */
 +};
 +
 +static int pin_of(Link *l, int sig)
@@ -1186,11 +1895,23 @@ index 0000000..8a66441
 +    }
 +    for (int i = 0; i < l->n_devices; i++) {
 +        const Device *d = &l->devices[i];
-+        if (d->sda == sda && d->scl == scl && d->address == address) {
++        if (d->sda == sda && d->scl == scl && !d->chips && d->address == address) {
 +            I2CNode *node = g_new0(I2CNode, 1);
 +            node->elt = slave;
 +            QLIST_INSERT_HEAD(found, node, next);
 +            s->device = i;
++            s->address = address;
++            return true;
++        }
++    }
++    for (int i = 0; i < l->n_devices; i++) {
++        const Device *d = &l->devices[i];
++        if (d->sda == sda && d->scl == scl && d->chips) { /* it says if it is there */
++            I2CNode *node = g_new0(I2CNode, 1);
++            node->elt = slave;
++            QLIST_INSERT_HEAD(found, node, next);
++            s->device = i;
++            s->address = address;
 +            return true;
 +        }
 +    }
@@ -1201,7 +1922,27 @@ index 0000000..8a66441
 +static int i2c_event(I2CSlave *slave, enum i2c_event event)
 +{
 +    Link *l = link_state;
++    SimcircuitoI2c *s = SIMCIRCUITO_I2C(slave);
++    const Device *d = &l->devices[s->device];
 +
++    if (d->talks && s->device < l->n_devices) {
++        if (event == I2C_START_SEND || event == I2C_START_RECV) {
++            i2c_flush(l);
++            l->i2c_to = -1;
++            g_string_append_printf(l->out, "call %d %x %d %" PRId64 "\n", s->device, s->address,
++                                   event == I2C_START_RECV, into_step(l));
++            s->open = ask_number(l);
++            if (!s->open && d->chips) {
++                g_string_append_printf(l->out, "nack %d %d %x\n", d->sda, d->scl, s->address);
++            }
++            return !s->open;
++        }
++        if (event == I2C_FINISH && s->open) {
++            g_string_append_printf(l->out, "end %d %" PRId64 "\n", s->device, into_step(l));
++            s->open = false;
++        }
++        return 0;
++    }
 +    if (event == I2C_START_SEND) {
 +        i2c_flush(l);
 +        l->i2c_to = SIMCIRCUITO_I2C(slave)->device;
@@ -1218,6 +1959,10 @@ index 0000000..8a66441
 +    Link *l = link_state;
 +    int device = SIMCIRCUITO_I2C(slave)->device;
 +
++    if (device < l->n_devices && l->devices[device].talks) {
++        g_string_append_printf(l->out, "give %d %x %" PRId64 "\n", device, byte, into_step(l));
++        return !ask_number(l);
++    }
 +    if (l->i2c_to != device) { /* the other controller sent something meanwhile */
 +        i2c_flush(l);
 +        l->i2c_to = device;
@@ -1228,8 +1973,64 @@ index 0000000..8a66441
 +
 +static uint8_t i2c_rx(I2CSlave *slave)
 +{
++    Link *l = link_state;
 +    int device = SIMCIRCUITO_I2C(slave)->device;
++
++    if (device < l->n_devices && l->devices[device].talks) {
++        g_string_append_printf(l->out, "take %d %d %" PRId64 "\n", device, l->i2c_ack, into_step(l));
++        return ask_number(l);
++    }
 +    return device < link_state->n_devices ? link_state->devices[device].answer : 0xff;
++}
++
++/* The other chips on the wires of a controller; or -1. When it talks to
++ * somebody, only if it is to them. */
++static int i2c_chip(I2CBus *bus)
++{
++    I2CNode *node = QLIST_FIRST(&bus->current_devs);
++    Link *l = link_state;
++
++    for (int i = 0; l && i < l->n_devices; i++) {
++        if (!l->devices[i].chips) {
++            continue;
++        }
++        if (node) {
++            if (SIMCIRCUITO_I2C(node->elt)->device == i) {
++                return i;
++            }
++            continue;
++        }
++        for (int k = 0; k < l->chip.i2cs; k++) {
++            if (qdev_get_child_bus(DEVICE(l->chip.i2c[k]), "i2c") == BUS(bus) &&
++                pin_of(l, l->chip.sig_scl[k]) == l->devices[i].scl && pin_of(l, l->chip.sig_scl[k] + 1) == l->devices[i].sda) {
++                return i;
++            }
++        }
++    }
++    return -1;
++}
++
++bool simcircuito_link_i2c_paced(I2CBus *bus)
++{
++    return !QLIST_EMPTY(&bus->current_devs) && i2c_chip(bus) >= 0;
++}
++
++bool simcircuito_link_i2c_holds(I2CBus *bus)
++{
++    int device = i2c_chip(bus);
++
++    if (device < 0) {
++        return false;
++    }
++    g_string_append_printf(link_state->out, "hold %d %" PRId64 "\n", device, into_step(link_state));
++    return ask_number(link_state);
++}
++
++void simcircuito_link_i2c_ack(bool ack)
++{
++    if (link_state) {
++        link_state->i2c_ack = ack;
++    }
 +}
 +
 +static void i2c_class_init(ObjectClass *klass, void *data)
@@ -1332,6 +2133,412 @@ index 0000000..8a66441
 +    return CLAMP(high / (to - from), 0.0, 1.0);
 +}
 +
++/* ---- serial ports ---- */
++
++/* Whether pin n is the output of serial port i. */
++static bool on_uart(Link *l, int n, int i)
++{
++    const SimcircuitoUartPads *p = &l->chip.uart_pads[i];
++    int function = (l->chip.pad(l->chip.opaque, n) >> 12) & 7;
++
++    if (function == l->chip.pad_gpio) {
++        return (l->chip.gpio->gpio_out_sel[n] & l->chip.sig_mask) == l->chip.sig_uart[i];
++    }
++    return n == p->tx && function == p->function;
++}
++
++/* The pin that serial port i listens to, or -1; `invert`: through the matrix. */
++static int uart_input(Link *l, int i, bool *invert)
++{
++    const SimcircuitoUartPads *p = &l->chip.uart_pads[i];
++    uint32_t sel = l->chip.gpio->gpio_in_sel[l->chip.sig_uart[i]];
++    int n = p->rx;
++
++    *invert = false;
++    if (sel & l->chip.in_matrix) {
++        n = sel & l->chip.in_pin;
++        *invert = sel & (l->chip.in_matrix >> 1);
++        return n < l->chip.pins ? n : -1;
++    }
++    return n >= 0 && ((l->chip.pad(l->chip.opaque, n) >> 12) & 7) == p->function ? n : -1;
++}
++
++/* The edges of the outputs up to now: what the step shows, and who watches. */
++static void serial_flush(Link *l)
++{
++    int64_t t = now_ns();
++
++    for (int i = 0; i < l->chip.uarts; i++) {
++        Serial *s = &l->serial[i];
++        guint done = 0;
++        for (; done < s->edges->len; done++) {
++            Edge e = g_array_index(s->edges, Edge, done);
++            if (e.at > t) {
++                break;
++            }
++            if (e.level == s->high) {
++                continue;
++            }
++            if (s->high) {
++                s->high_ns += e.at - s->since;
++            }
++            s->high = e.level;
++            s->since = e.at;
++            s->moves++;
++            for (int n = 0; n < l->chip.outputs; n++) {
++                if (((l->watch >> n) & 1) && on_uart(l, n, i)) {
++                    g_string_append_printf(l->out, "pin %d %d %" PRId64 "\n", n, e.level, MAX(0, e.at - l->step_start));
++                }
++            }
++        }
++        g_array_remove_range(s->edges, 0, done);
++    }
++}
++
++void simcircuito_link_uart(int n, uint8_t byte, uint32_t conf0, unsigned baud)
++{
++    Link *l = link_state;
++
++    if (!l || n >= l->chip.uarts) {
++        return;
++    }
++    int bits = esp32_uart_frame_bits(conf0), data = 5 + ((conf0 >> 2) & 3);
++    bool invert = (conf0 >> 22) & 1;
++    uint32_t value = byte & ((1u << data) - 1);
++    uint32_t frame = value << 1 | 1u << bits; /* start, bits, stop */
++    int64_t t = now_ns();
++
++    if (bits > 1 + data) {
++        frame |= (uint32_t)((ctpop32(value) & 1) ^ (conf0 & 1)) << (1 + data);
++    }
++    for (int k = 0; k <= bits; k++) {
++        Edge e = { t + (int64_t)(k * 1e9 / baud), -1, ((frame >> k) & 1) != invert };
++        g_array_append_val(l->serial[n].edges, e);
++    }
++}
++
++/* The bits of the frame up to `t`, at the level that the wire had. */
++static void serial_sample(Serial *s, int64_t t)
++{
++    while (s->sampled < s->total && s->start + (s->sampled + 0.5) * s->bit <= t) {
++        s->bits |= (uint32_t)s->level << s->sampled++;
++    }
++}
++
++static void serial_end(void *opaque)
++{
++    Link *l = link_state;
++    Serial *s = opaque;
++    int i = s - l->serial;
++    uint32_t conf0 = l->chip.uart[i]->reg[R_UART_CONF0];
++    uint8_t byte;
++
++    serial_sample(s, INT64_MAX);
++    s->busy = false;
++    s->broken = !s->level;
++    byte = (s->bits >> 1) & ((1u << (5 + ((conf0 >> 2) & 3))) - 1);
++    uart_receive(l->chip.uart[i], &byte, 1);
++}
++
++/* An input took this level at `t`. */
++static void serial_input(Link *l, int n, bool level, int64_t t)
++{
++    for (int i = 0; i < l->chip.uarts; i++) {
++        Serial *s = &l->serial[i];
++        ESP32UARTState *u = l->chip.uart[i];
++        uint32_t conf0 = u->reg[R_UART_CONF0];
++        bool invert;
++
++        if (uart_input(l, i, &invert) != n) {
++            continue;
++        }
++        bool now = level ^ invert ^ ((conf0 >> 19) & 1);
++        if (now == s->level) {
++            continue;
++        }
++        if (s->busy) {
++            serial_sample(s, t);
++            if (now && s->sampled == 0) { /* too short for a start bit */
++                s->busy = false;
++                timer_del(s->end);
++            }
++        } else if (!now && !s->broken) {
++            s->busy = true;
++            s->start = t;
++            s->bit = 1e9 / MAX(1, u->baud_rate);
++            s->sampled = 0;
++            s->bits = 0;
++            s->total = esp32_uart_frame_bits(conf0) + 1;
++            timer_mod_ns(s->end, t + (int64_t)((s->total - 0.5) * s->bit) + 1);
++        }
++        s->level = now;
++        s->broken = s->broken && !now;
++    }
++}
++
++/* The program may have chosen another pin: its level is no movement. */
++static void serial_look(Link *l)
++{
++    for (int i = 0; i < l->chip.uarts; i++) {
++        Serial *s = &l->serial[i];
++        bool invert;
++        int n = uart_input(l, i, &invert);
++
++        if (!s->busy && n >= 0) {
++            s->level = ((l->inputs >> n) & 1) ^ invert ^ ((l->chip.uart[i]->reg[R_UART_CONF0] >> 19) & 1);
++        }
++    }
++}
++
++/* ---- SPI ---- */
++
++static int spi_level(Link *l, int n);
++static uint64_t enabled_outputs(const Esp32GpioState *g);
++
++/* The outputs as they are now, with the chip select lines of the controllers. */
++static uint64_t levels_now(Link *l)
++{
++    uint64_t levels = 0;
++
++    for (int n = 0; n < l->chip.outputs; n++) {
++        int spi = spi_level(l, n);
++        bool on = (enabled_outputs(l->chip.gpio) >> n) & 1; /* let go: pulled up */
++        levels |= (uint64_t)(spi >= 0 ? spi : l->high[n] || !on) << n;
++    }
++    return levels;
++}
++
++/* Whether pin n carries this wire of an SPI controller. */
++static bool on_spi_wire(Link *l, int n, int sig, int pad, int pad_function)
++{
++    int function = (l->chip.pad(l->chip.opaque, n) >> 12) & 7;
++
++    if (function == l->chip.pad_gpio) {
++        return (l->chip.gpio->gpio_out_sel[n] & l->chip.sig_mask) == sig;
++    }
++    return pad_function && function == pad_function && n == pad;
++}
++
++static int spi_pin(Link *l, int sig, int pad, int pad_function)
++{
++    for (int n = 0; n < l->chip.outputs; n++) {
++        if (on_spi_wire(l, n, sig, pad, pad_function)) {
++            return n;
++        }
++    }
++    return -1;
++}
++
++static bool watched(Link *l, int n)
++{
++    return n >= 0 && ((l->watch >> n) & 1);
++}
++
++static void move_spi_cs(Link *l, int n, uint32_t active, int64_t at)
++{
++    const SimcircuitoSpiWires *w = &l->chip.spi[n];
++
++    for (int i = 0; i < SIMCIRCUITO_SPI_CS; i++) {
++        if (!(((l->spi_cs[n] ^ active) >> i) & 1)) {
++            continue;
++        }
++        int pin = spi_pin(l, w->cs[i], i ? -1 : w->pad_cs0, w->pad_function);
++        if (watched(l, pin)) {
++            g_string_append_printf(l->out, "pin %d %d %" PRId64 "\n", pin, !((active >> i) & 1), at);
++        }
++    }
++    l->spi_cs[n] = active;
++}
++
++void simcircuito_spi_add(SimcircuitoSpiBits *b, const uint8_t *from, int count)
++{
++    if (!b->bytes) {
++        b->bytes = g_byte_array_new();
++    }
++    if (b->count % 8 == 0) {
++        g_byte_array_append(b->bytes, from, (count + 7) / 8);
++        b->count += count;
++        return;
++    }
++    for (int i = 0; i < count; i++) {
++        uint8_t zero = 0;
++        if (b->count % 8 == 0) {
++            g_byte_array_append(b->bytes, &zero, 1);
++        }
++        uint8_t *to = &b->bytes->data[b->count / 8], mask = 0x80 >> (b->count % 8);
++        *to = (from[i / 8] >> (7 - i % 8)) & 1 ? *to | mask : *to & ~mask;
++        b->count++;
++    }
++}
++
++/* How long `bits` take with the clock register of the controller. */
++static int64_t spi_ns(uint32_t clock, int bits)
++{
++    double divide = clock >> 31 ? 1 : (((clock >> 18) & 0x1fff) + 1.0) * (((clock >> 12) & 0x3f) + 1.0);
++
++    return MAX(1, (int64_t)(bits * divide * 12.5)); /* of the 80 MHz clock */
++}
++
++void simcircuito_spi_answer(const SimcircuitoSpiBits *b, int at, int count, bool low_first, uint8_t *to)
++{
++    memset(to, 0, (count + 7) / 8);
++    for (int i = 0; i < count; i++) {
++        int k = at + i;
++        if (k / 8 < b->answer->len && ((b->answer->data[k / 8] >> (7 - k % 8)) & 1)) {
++            to[i / 8] |= low_first ? 1 << (i % 8) : 0x80 >> (i % 8);
++        }
++    }
++}
++
++static int spi_input(Link *l, const SimcircuitoSpiWires *w)
++{
++    uint32_t sel = l->chip.gpio->gpio_in_sel[w->answer];
++    int n = w->pad_answer;
++
++    if (sel & l->chip.in_matrix) {
++        n = sel & l->chip.in_pin;
++        return n < l->chip.pins ? n : -1;
++    }
++    return w->pad_function && ((l->chip.pad(l->chip.opaque, n) >> 12) & 7) == w->pad_function ? n : -1;
++}
++
++/* What goes out in byte i: ones where the controller only listens. */
++static uint8_t spi_byte(const Spi *s, int i)
++{
++    const SimcircuitoSpiBits *b = s->b;
++    uint8_t v = b->bytes && i < b->bytes->len ? b->bytes->data[i] : 0xff;
++
++    if (i == b->count / 8 && b->count % 8) {
++        v |= 0xff >> (b->count % 8);
++    }
++    return s->mode.low_first ? revbit8(v) : v;
++}
++
++static void append_bytes(GString *out, const Spi *s, int bits)
++{
++    static const char digits[] = "0123456789abcdef";
++
++    for (int i = 0; i < (bits + 7) / 8; i++) {
++        uint8_t v = spi_byte(s, i);
++        g_string_append_c(out, digits[v >> 4]);
++        g_string_append_c(out, digits[v & 15]);
++    }
++    g_string_append_c(out, '\n');
++}
++
++/* Something on the wires answers at once: all the bytes in one go. */
++static void spi_swap(Link *l, Spi *s)
++{
++    g_autoptr(GString) line = g_string_new(NULL);
++
++    g_string_append_printf(l->out, "swap %d %d %d %d %d %" PRIx64 " %" PRId64 " ", s->clk, s->data, s->answer,
++                           s->b->total, s->mode.falling, levels_now(l), into_step(l));
++    append_bytes(l->out, s, s->b->total);
++    ask(l, line);
++    for (guint i = 0; i < s->b->answer->len && 2 * i + 1 < line->len; i++) {
++        s->b->answer->data[i] = g_ascii_xdigit_value(line->str[2 * i]) << 4 | g_ascii_xdigit_value(line->str[2 * i + 1]);
++    }
++}
++
++static void spi_first(Link *l, Spi *s)
++{
++    int64_t ns = spi_ns(s->mode.clock, 8);
++
++    g_string_append_printf(l->out, "first %d %d %d %d %d %" PRIx64 " %" PRId64 "\n", s->clk, s->data, s->answer,
++                           s->mode.falling, (int)(ns / 8), levels_now(l), into_step(l));
++    uint64_t v = ask_number(l);
++    if (v <= 0xff) {
++        s->b->answer->data[s->pos] = v;
++    }
++    timer_mod_ns(s->timer, now_ns() + ns);
++}
++
++static void spi_over(void *opaque)
++{
++    Link *l = link_state;
++    Spi *s = opaque;
++    SimcircuitoSpiBits *b = s->b;
++
++    if (s->paced && s->pos < b->total / 8) {
++        g_string_append_printf(l->out, "last %x %" PRId64 "\n", spi_byte(s, s->pos), into_step(l));
++        if (++s->pos < b->total / 8) {
++            spi_first(l, s);
++            return;
++        }
++        if (!s->mode.keep) {
++            move_spi_cs(l, s - l->spi, 0, into_step(l));
++        }
++    }
++    s->b = NULL;
++    s->done(s->opaque);
++    if (b->bytes) {
++        g_byte_array_set_size(b->bytes, 0);
++    }
++    b->count = b->total = 0;
++}
++
++void simcircuito_link_spi(int n, SimcircuitoSpiBits *b, SimcircuitoSpiMode mode, void (*done)(void *), void *opaque)
++{
++    Link *l = link_state;
++    const SimcircuitoSpiWires *w = &l->chip.spi[n];
++    Spi *s = &l->spi[n];
++    int64_t at = into_step(l);
++
++    s->b = b;
++    s->mode = mode;
++    s->done = done;
++    s->opaque = opaque;
++    s->pos = 0;
++    s->clk = spi_pin(l, w->clk, w->pad_clk, w->pad_function);
++    s->data = spi_pin(l, w->data, w->pad_data, w->pad_function);
++    s->answer = spi_input(l, w);
++    s->paced = s->clk >= 0 && ((l->chips >> s->clk) & 1) && b->total >= 8;
++    if (!b->answer) {
++        b->answer = g_byte_array_new();
++    }
++    g_byte_array_set_size(b->answer, (b->total + 7) / 8);
++    /* Nobody answers: the level that the circuit gives the wire. */
++    memset(b->answer->data, s->answer >= 0 && ((l->inputs >> s->answer) & 1) ? 0xff : 0, b->answer->len);
++
++    l->spi_idle[n] = mode.idle;
++    move_spi_cs(l, n, mode.cs, at);
++    if (b->count && (watched(l, s->clk) || watched(l, s->data))) {
++        g_string_append_printf(l->out, "spi %d %d %d ", s->clk, s->data, b->count);
++        append_bytes(l->out, s, b->count);
++    }
++    if (s->paced) {
++        spi_first(l, s);
++        return;
++    }
++    if (b->total && s->clk >= 0 && ((l->answers >> s->clk) & 1)) {
++        spi_swap(l, s);
++    }
++    if (!mode.keep) {
++        move_spi_cs(l, n, 0, at);
++    }
++    timer_mod_ns(s->timer, now_ns() + spi_ns(mode.clock, b->total));
++}
++
++/* Level at rest of a pin that belongs to an SPI controller; -1 if it does not. */
++static int spi_level(Link *l, int n)
++{
++    for (int i = 0; i < l->chip.spis; i++) {
++        const SimcircuitoSpiWires *w = &l->chip.spi[i];
++        if (on_spi_wire(l, n, w->clk, w->pad_clk, w->pad_function)) {
++            return l->spi_idle[i];
++        }
++        if (on_spi_wire(l, n, w->data, w->pad_data, w->pad_function)) {
++            return 0;
++        }
++        for (int k = 0; k < SIMCIRCUITO_SPI_CS; k++) {
++            if (on_spi_wire(l, n, w->cs[k], k ? -1 : w->pad_cs0, w->pad_function)) {
++                return !((l->spi_cs[i] >> k) & 1);
++            }
++        }
++    }
++    return -1;
++}
++
 +static void append_hex(GString *out, int n, GByteArray *b)
 +{
 +    g_string_append_printf(out, "uart %d ", n);
@@ -1342,31 +2549,43 @@ index 0000000..8a66441
 +    g_byte_array_set_size(b, 0);
 +}
 +
++static uint64_t enabled_outputs(const Esp32GpioState *g)
++{
++    return g->gpio_enable | ((uint64_t)g->gpio_enable1 << 32);
++}
++
++static void pull_resistors(const SimcircuitoChip *c, uint64_t *up, uint64_t *down)
++{
++    *up = *down = 0;
++    for (int n = 0; n < c->pins; n++) {
++        uint32_t pad = c->pad(c->opaque, n);
++        *up |= (uint64_t)((pad >> 8) & 1) << n;
++        *down |= (uint64_t)((pad >> 7) & 1) << n;
++    }
++    if (c->pulls) {
++        c->pulls(c->opaque, up, down);
++    }
++}
++
 +static void report(Link *l)
 +{
 +    const SimcircuitoChip *c = &l->chip;
 +    Esp32GpioState *g = c->gpio;
 +    int64_t t = now_ns(), from = l->step_start;
 +    uint64_t all = (1ULL << c->pins) - 1;
-+    uint64_t enable = (g->gpio_enable | ((uint64_t)g->gpio_enable1 << 32)) & all;
++    uint64_t enable = enabled_outputs(g) & all;
 +    uint64_t value = g->gpio_out | ((uint64_t)g->gpio_out1 << 32);
 +    uint64_t out = 0, high = 0, up = 0, down = 0;
 +
 +    i2c_flush(l);
++    serial_flush(l);
 +    for (int i = 0; i < c->uarts; i++) {
 +        if (l->tx[i]->len) {
 +            append_hex(l->out, i, l->tx[i]);
 +        }
 +    }
 +
-+    for (int n = 0; n < c->pins; n++) {
-+        uint32_t pad = c->pad(c->opaque, n);
-+        up |= (uint64_t)((pad >> 8) & 1) << n;
-+        down |= (uint64_t)((pad >> 7) & 1) << n;
-+    }
-+    if (c->pulls) {
-+        c->pulls(c->opaque, &up, &down);
-+    }
++    pull_resistors(c, &up, &down);
 +
 +    for (int n = 0; n < c->outputs; n++) {
 +        uint64_t bit = 1ULL << n;
@@ -1384,16 +2603,31 @@ index 0000000..8a66441
 +            g_string_append_printf(l->out, "level %d %d\n", n, (int)(level * 1e6 + 0.5));
 +            continue;
 +        }
-+        if (func != c->pad_gpio) {
-+            /* A function wired straight to the pad. The only one reported is
-+             * the serial output of the boot messages (idle: high). */
-+            if (n == c->console && func == 0) {
++        int spi = spi_level(l, n);
++        const Serial *serial = NULL;
++        bool direct = func != c->pad_gpio; /* wired straight to the pad */
++        for (int i = 0; i < c->uarts; i++) {
++            if (on_uart(l, n, i)) {
++                serial = &l->serial[i];
++            }
++        }
++        if (direct && !serial) {
++            if (spi >= 0) {
 +                out |= bit;
-+                high |= bit;
++                high |= spi ? bit : 0;
 +            }
 +            continue;
 +        }
-+        if (sig >= c->sig_ledc_first && sig <= c->sig_ledc_last) {
++        if (serial) {
++            level = serial->high;
++            if (serial->moves > 1 && t > from) {
++                int64_t ns = serial->high_ns + (serial->high ? t - serial->since : 0);
++                level = CLAMP((double)ns / (t - from), 0.0, 1.0);
++                partial = true;
++            } else if (serial->moves == 1) {
++                edge = serial->since;
++            }
++        } else if (sig >= c->sig_ledc_first && sig <= c->sig_ledc_last) {
 +            double period = c->pwm(c->opaque, sig - c->sig_ledc_first, &level);
 +            if (period > 0) {
 +                int after = 0;
@@ -1412,29 +2646,26 @@ index 0000000..8a66441
 +            } else if (l->edges[n] == 1) {
 +                edge = l->since[n];
 +            }
++        } else if (spi >= 0) {
++            level = spi;
 +        } else {
-+            for (int i = 0; i < c->uarts; i++) {
-+                if (sig == c->sig_uart[i]) {
-+                    level = 1;
-+                }
-+            }
 +            for (int i = 0; i < c->i2cs; i++) {
 +                if (sig == c->sig_scl[i] || sig == c->sig_scl[i] + 1) {
 +                    level = 1; /* free wires: the messages go by "i2c" */
 +                }
 +            }
 +        }
-+        if (sel & c->sig_invert) {
++        if (!direct && (sel & c->sig_invert)) {
 +            level = 1 - level;
 +        }
-+        if (g->gpio_pin[n] & (1 << 2)) { /* open drain: only pulls low */
++        if (!direct && (g->gpio_pin[n] & (1 << 2))) { /* open drain: only pulls low */
 +            if (level >= 0.5) {
 +                continue;
 +            }
 +            level = 0;
 +            partial = false;
 +        }
-+        if (!on) {
++        if (!on && !direct) {
 +            continue;
 +        }
 +        out |= bit;
@@ -1452,6 +2683,11 @@ index 0000000..8a66441
 +        l->high_ns[n] = 0;
 +        l->since[n] = t;
 +        l->edges[n] = 0;
++    }
++    for (int i = 0; i < c->uarts; i++) {
++        l->serial[i].high_ns = 0;
++        l->serial[i].since = t;
++        l->serial[i].moves = 0;
 +    }
 +    g_string_append_printf(l->out, "pins %" PRId64 " %" PRIx64 " %" PRIx64 " %" PRIx64 " %" PRIx64 "\n",
 +                           t - l->t0, out, high, up, down);
@@ -1472,8 +2708,39 @@ index 0000000..8a66441
 +        if (level != now || type == 4 || type == 5) {
 +            qemu_set_irq(qdev_get_gpio_in_named(DEVICE(g), ESP32_GPIOS_IN, n), level);
 +        }
++        if ((((l->inputs ^ inputs) >> n) & 1)) {
++            serial_input(l, n, level, now_ns());
++        }
 +    }
 +    l->inputs = inputs;
++}
++
++/* Changes of the inputs inside the step, each at its instant. */
++static void inputs_due(void *opaque)
++{
++    Link *l = opaque;
++    int64_t t = now_ns();
++    guint done = 0;
++
++    for (; done < l->inputs_to_come->len; done++) {
++        Edge e = g_array_index(l->inputs_to_come, Edge, done);
++        if (e.at > t) {
++            break;
++        }
++        l->inputs = deposit64(l->inputs, e.gpio, 1, e.level);
++        qemu_set_irq(qdev_get_gpio_in_named(DEVICE(l->chip.gpio), ESP32_GPIOS_IN, e.gpio), e.level);
++        serial_input(l, e.gpio, e.level, e.at);
++    }
++    g_array_remove_range(l->inputs_to_come, 0, done);
++    if (l->inputs_to_come->len) {
++        timer_mod_ns(l->input_timer, g_array_index(l->inputs_to_come, Edge, 0).at);
++    }
++}
++
++static gint by_time(gconstpointer a, gconstpointer b)
++{
++    int64_t x = ((const Edge *)a)->at, y = ((const Edge *)b)->at;
++    return x < y ? -1 : x > y;
 +}
 +
 +static void feed_uarts(Link *l)
@@ -1513,6 +2780,51 @@ index 0000000..8a66441
 +    }
 +}
 +
++uint32_t simcircuito_link_inputs(uint32_t levels, int first)
++{
++    Link *l = link_state;
++    uint64_t up, down, enable, high = 0;
++
++    if (!l || !l->contacts) {
++        return levels;
++    }
++    pull_resistors(&l->chip, &up, &down);
++    enable = enabled_outputs(l->chip.gpio);
++    for (int n = 0; n < l->chip.outputs; n++) {
++        high |= (uint64_t)l->high[n] << n;
++        if ((l->chip.gpio->gpio_pin[n] & (1 << 2)) && l->high[n]) {
++            enable &= ~(1ULL << n); /* open drain: only pulls low */
++        }
++    }
++    for (int n = first; n < MIN(first + 32, l->chip.pins); n++) {
++        uint64_t with = l->joined[n];
++        uint32_t bit = 1u << (n - first);
++        if (!with) {
++            continue;
++        }
++        if (with & enable & ~high) {
++            levels &= ~bit;
++        } else if ((with & enable) || (with & up)) {
++            levels |= bit;
++        } else if (with & down) {
++            levels &= ~bit;
++        } /* else: whatever the circuit says */
++    }
++    return levels;
++}
++
++static void add_contact(Link *l, int a, int b)
++{
++    uint64_t all = l->joined[a] | l->joined[b] | 1ULL << a | 1ULL << b;
++
++    l->contacts = true;
++    for (int n = 0; n < l->chip.pins; n++) {
++        if ((all >> n) & 1) {
++            l->joined[n] = all;
++        }
++    }
++}
++
 +static void uart_tx(const uint8_t id, const uint8_t value)
 +{
 +    simcircuito_link_sent(id, value);
@@ -1532,7 +2844,12 @@ index 0000000..8a66441
 +        read_line(l, line);
 +        if (sscanf(line->str, "run %" SCNd64 " %" SCNx64, &ns, &inputs) == 2 && ns > 0) {
 +            set_inputs(l, inputs);
++            serial_look(l);
 +            feed_uarts(l);
++            if (l->inputs_to_come->len) {
++                g_array_sort(l->inputs_to_come, by_time);
++                timer_mod_ns(l->input_timer, g_array_index(l->inputs_to_come, Edge, 0).at);
++            }
 +            return ns;
 +        } else if (sscanf(line->str, "adc %d %d", &n, &mv) == 2) {
 +            l->chip.set_adc(l->chip.opaque, n, mv);
@@ -1546,6 +2863,14 @@ index 0000000..8a66441
 +                    break;
 +                }
 +            }
++        } else if (sscanf(line->str, "at %d %d %" SCNd64, &n, &mv, &ns) == 3 && n >= 0 && n < l->chip.pins) {
++            Edge e = { l->step_start + MAX(0, ns), n, mv != 0 };
++            g_array_append_val(l->inputs_to_come, e);
++        } else if (sscanf(line->str, "talk %d %d %x", &n, &scl, &address) == 3 && l->n_devices < MAX_DEVICES) {
++            l->devices[l->n_devices++] = (Device) { n, scl, address, 0, true, false };
++        } else if (sscanf(line->str, "chips %d %d", &n, &scl) == 2 && l->n_devices < MAX_DEVICES) {
++            l->devices[l->n_devices++] = (Device) { n, scl, 0, 0, true, true };
++        } else if (sscanf(line->str, "swap %" SCNx64 " %" SCNx64, &l->answers, &l->chips) == 2) {
 +        } else if (sscanf(line->str, "watch %" SCNx64, &inputs) == 1) {
 +            l->watch = inputs;
 +        } else if (!strcmp(line->str, "read clear")) {
@@ -1553,6 +2878,12 @@ index 0000000..8a66441
 +        } else if (sscanf(line->str, "read %d %d", &n, &mv) == 2 && l->n_reads < MAX_DEVICES &&
 +                   n >= 0 && n < l->chip.outputs && mv >= 0 && mv < l->chip.outputs) {
 +            l->reads[l->n_reads++] = (Read) { n, mv, false };
++        } else if (!strcmp(line->str, "contact clear")) {
++            l->contacts = false;
++            memset(l->joined, 0, sizeof(l->joined));
++        } else if (sscanf(line->str, "contact %d %d", &n, &mv) == 2 &&
++                   n >= 0 && n < l->chip.pins && mv >= 0 && mv < l->chip.pins) {
++            add_contact(l, n, mv);
 +        } else if (!strcmp(line->str, "i2c clear")) {
 +            i2c_flush(l);
 +            l->i2c_to = -1;
@@ -1585,11 +2916,19 @@ index 0000000..8a66441
 +    l->fd = fd;
 +    l->spin = sysconf(_SC_NPROCESSORS_ONLN) > 2;
 +    l->out = g_string_new(NULL);
-+    g_string_printf(l->out, "simcircuito 3 %s\n", chip->name);
++    g_string_printf(l->out, "simcircuito 7 %s\n", chip->name);
 +    for (int i = 0; i < chip->uarts; i++) {
 +        l->tx[i] = g_byte_array_new();
 +        l->rx[i] = g_byte_array_new();
++        l->serial[i].edges = g_array_new(false, false, sizeof(Edge));
++        l->serial[i].high = l->serial[i].level = true;
++        l->serial[i].end = timer_new_ns(QEMU_CLOCK_VIRTUAL, serial_end, &l->serial[i]);
 +    }
++    for (int i = 0; i < chip->spis; i++) {
++        l->spi[i].timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, spi_over, &l->spi[i]);
++    }
++    l->inputs_to_come = g_array_new(false, false, sizeof(Edge));
++    l->input_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, inputs_due, l);
 +    picsimlab_uart_tx_event = uart_tx;
 +    l->i2c_tx = g_byte_array_new();
 +    l->i2c_to = -1;
@@ -1699,7 +3038,7 @@ index df6c0c8..d282512 100644
  
  
 diff --git a/hw/riscv/esp32c3_picsimlab.c b/hw/riscv/esp32c3_picsimlab.c
-index f5ac5dd..28fedb7 100644
+index f5ac5dd..a3dce83 100644
 --- a/hw/riscv/esp32c3_picsimlab.c
 +++ b/hw/riscv/esp32c3_picsimlab.c
 @@ -59,6 +59,8 @@
@@ -1771,7 +3110,7 @@ index f5ac5dd..28fedb7 100644
  
      esp32c3_add_unimp_device(sys_mem, "esp32c3.sensitive", DR_REG_SENSITIVE_BASE, 0x1000, 0);
      esp32c3_add_unimp_device(sys_mem, "esp32c3.mmu", DR_REG_MMU_TABLE, 0x1000, 0);
-@@ -1205,6 +1215,19 @@ static void esp32c3_machine_init(MachineState *machine)
+@@ -1205,6 +1215,20 @@ static void esp32c3_machine_init(MachineState *machine)
              }
          }
      }
@@ -1781,6 +3120,7 @@ index f5ac5dd..28fedb7 100644
 +        simcircuito_start_esp32c3(&ms->gpio.parent, &ms->iomux.parent, &ms->saradc, uarts, &ms->i2c,
 +                                  qdev_get_gpio_in(intmatrix_dev, ETS_USB_SERIAL_JTAG_INTR_SOURCE),
 +                                  qdev_get_gpio_in(intmatrix_dev, ETS_RMT_INTR_SOURCE),
++                                  ESP_GDMA(&ms->gdma), qdev_get_gpio_in(intmatrix_dev, ETS_SPI2_INTR_SOURCE),
 +                                  ms->link_fd);
 +    }
 +}
@@ -1791,7 +3131,7 @@ index f5ac5dd..28fedb7 100644
  }
  
  /* Initialize machine type */
-@@ -1218,6 +1241,7 @@ static void esp32c3_machine_class_init(ObjectClass *oc, void *data)
+@@ -1218,6 +1242,7 @@ static void esp32c3_machine_class_init(ObjectClass *oc, void *data)
      mc->default_cpus = 1;
      // 0x4f600
      mc->default_ram_size = 400 * 1024;
@@ -1799,7 +3139,7 @@ index f5ac5dd..28fedb7 100644
  }
  
  /* Create a new type of machine ("child class") */
-@@ -1227,6 +1251,7 @@ static const TypeInfo esp32c3_info = {
+@@ -1227,6 +1252,7 @@ static const TypeInfo esp32c3_info = {
      .parent = TYPE_MACHINE,
      /* Real size in bytes of our machine instance */
      .instance_size = sizeof(Esp32C3MachineState),
@@ -1821,10 +3161,10 @@ index e610daa..1c8325e 100644
  
 diff --git a/hw/riscv/simcircuito_esp32c3.c b/hw/riscv/simcircuito_esp32c3.c
 new file mode 100644
-index 0000000..f1af194
+index 0000000..b4058d3
 --- /dev/null
 +++ b/hw/riscv/simcircuito_esp32c3.c
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,102 @@
 +/*
 + * SimCircuito link: the ESP32-C3.
 + *
@@ -1848,6 +3188,7 @@ index 0000000..f1af194
 +    SimcircuitoLedc ledc;
 +    SimcircuitoUsb usb;
 +    SimcircuitoRmt rmt;
++    SimcircuitoSpi spi;
 +    int mv[5]; /* ADC1 on GPIO0-4. ADC2 (GPIO5) does not work in the real chip */
 +} Esp32c3Link;
 +
@@ -1889,17 +3230,20 @@ index 0000000..f1af194
 +}
 +
 +void simcircuito_start_esp32c3(Esp32GpioState *gpio, Esp32IomuxState *iomux, Esp32c3SarAdcState *adc,
-+                               ESP32UARTState *const uart[2], Esp32I2CState *i2c, qemu_irq usb_irq, qemu_irq rmt_irq, int fd)
++                               ESP32UARTState *const uart[2], Esp32I2CState *i2c, qemu_irq usb_irq, qemu_irq rmt_irq,
++                               ESPGdmaState *gdma, qemu_irq spi_irq, int fd)
 +{
 +    Esp32c3Link *l = g_new0(Esp32c3Link, 1);
 +    SimcircuitoChip chip = {
 +        .name = "esp32c3", .pins = NGPIO, .outputs = NGPIO, .gpio = gpio, .opaque = l,
 +        .uarts = 2, .uart = { uart[0], uart[1] },
-+        .pad = pad, .pad_gpio = 1, .console = 21,
++        .pad = pad, .pad_gpio = 1,
++        .uart_pads = { { 21, 20, 0 }, { -1, -1, -1 } }, .in_matrix = 1 << 6, .in_pin = 0x1f,
 +        .sig_mask = 0xff, .sig_invert = 1 << 8, .sig_gpio = 128, .sig_uart = { 6, 9 },
 +        .sig_ledc_first = 45, .sig_ledc_last = 50,
 +        .pwm = pwm, .set_adc = set_adc,
 +        .i2cs = 1, .i2c = { i2c }, .sig_scl = { 53 },
++        .spis = 1, .spi = { { 63, 65, { 68, 69, 70 }, 6, 7, 10, 2, 64, 2 } },
 +    };
 +
 +    l->iomux = iomux;
@@ -1910,6 +3254,7 @@ index 0000000..f1af194
 +    l->rmt = (SimcircuitoRmt) { .channels = 2, .blocks = 4, .mem_at = 0x400, .conf0 = 0x10, .raw = 0x38,
 +                                .tx_lim = 0x58, .sys_conf = 0x68, .sig = 51 };
 +    simcircuito_rmt_init(&l->rmt, DR_REG_RMT_BASE, rmt_irq);
++    simcircuito_spi_init(&l->spi, 0, DR_REG_SPI2_BASE, gdma, spi_irq);
 +
 +    /* After power-on every pin is an input of its GPIO function, and the
 +     * ones that choose the boot mode have their resistors on. */
@@ -1922,6 +3267,219 @@ index 0000000..f1af194
 +
 +    simcircuito_link_start(&chip, fd);
 +}
+diff --git a/hw/ssi/esp32_spi.c b/hw/ssi/esp32_spi.c
+index cb0a1d1..fda03c6 100644
+--- a/hw/ssi/esp32_spi.c
++++ b/hw/ssi/esp32_spi.c
+@@ -53,6 +53,7 @@ static void esp32_spi_cs_set(Esp32SpiState *s, int value);
+ static void esp32_spi_timer_cb(void *opaque) {
+     Esp32SpiState *s = ESP32_SPI(opaque);
+     s->peripheral_reg |= R_SPI_SLAVE_TRANS_DONE_MASK;
++    s->busy = false;
+     esp32_spi_cs_set(s,1);
+     update_irq(s);
+ }
+@@ -64,6 +65,12 @@ static uint64_t esp32_spi_read(void *opaque, hwaddr addr, unsigned int size)
+     Esp32SpiState *s = ESP32_SPI(opaque);
+     uint64_t r = 0;
+     switch (addr) {
++    case A_SPI_CMD:
++        r = s->busy ? R_SPI_CMD_USR_MASK : 0;
++        break;
++    case A_SPI_CLOCK:
++        r = s->clock_reg;
++        break;
+     case A_SPI_ADDR:
+         r = s->addr_reg;
+         break;
+@@ -104,7 +111,7 @@ static uint64_t esp32_spi_read(void *opaque, hwaddr addr, unsigned int size)
+         r = 0;
+         break;
+     case A_SPI_SLAVE:
+-        r = BIT(R_SPI_SLAVE_TRANS_DONE_SHIFT) | BIT(R_SPI_SLAVE_TRANS_INTEN_SHIFT);
++        r = s->link ? s->peripheral_reg : BIT(R_SPI_SLAVE_TRANS_DONE_SHIFT) | BIT(R_SPI_SLAVE_TRANS_INTEN_SHIFT);
+         break;
+     case A_SPI_DMA_OUT_LINK:
+         r = s->outlink_reg;
+@@ -128,6 +135,9 @@ static void esp32_spi_write(void *opaque, hwaddr addr,
+     case A_SPI_W0 ... A_SPI_W0 + (ESP32_SPI_BUF_WORDS - 1) * sizeof(uint32_t):
+         s->data_reg[(addr - A_SPI_W0) / sizeof(uint32_t)] = value;
+         break;
++    case A_SPI_CLOCK:
++        s->clock_reg = value;
++        break;
+     case A_SPI_ADDR:
+         s->addr_reg = value;
+         break;
+@@ -185,6 +195,7 @@ typedef struct Esp32SpiTransaction {
+     uint32_t cmd;
+     int addr_bytes;
+     uint32_t addr;
++    int dummy_bytes;
+     int data_tx_bytes;
+     int data_rx_bytes;
+     uint32_t* data;
+@@ -235,6 +246,9 @@ static void esp32_spi_transaction(Esp32SpiState *s, Esp32SpiTransaction *t)
+     esp32_spi_cs_set(s, 0);
+     esp32_spi_txrx_buffer(s, &t->cmd, t->cmd_bytes, 0);
+     esp32_spi_txrx_buffer(s, &t->addr, t->addr_bytes, 0);
++    for (int i = 0; i < t->dummy_bytes; i++) {
++        ssi_transfer(s->spi, 0);
++    }
+     esp32_spi_txrx_buffer(s, t->data, t->data_tx_bytes, t->data_rx_bytes);
+     esp32_spi_cs_set(s, 1);
+ }
+@@ -253,8 +267,98 @@ static void maybe_encrypt_data(Esp32SpiState *s)
+     }
+ }
+ 
++/* SimCircuito: the end of the transaction below. */
++static void esp32_spi_link_done(void *opaque)
++{
++    Esp32SpiState *s = opaque;
++
++    if (FIELD_EX32(s->user_reg, SPI_USER, MISO)) {
++        int count = (s->miso_dlen_reg & 0xffffff) + 1, bytes = (count + 7) / 8;
++        g_autofree uint8_t *data = g_malloc(bytes);
++        simcircuito_spi_answer(&s->bits, s->answer_at, count, (s->ctrl_reg >> 25) & 1, data);
++        if (s->inlink_reg & R_SPI_DMA_IN_LINK_START_MASK) {
++            uint32_t node[3], at = 0x3ff00000 | (s->inlink_reg & R_SPI_DMA_IN_LINK_ADDR_MASK);
++            for (int done = 0; at && done < bytes; at = node[2]) {
++                address_space_read(&address_space_memory, at, MEMTXATTRS_UNSPECIFIED, node, sizeof(node));
++                int size = MIN(node[0] & 4095, bytes - done);
++                if (!size) {
++                    break;
++                }
++                address_space_write(&address_space_memory, node[1], MEMTXATTRS_UNSPECIFIED, data + done, size);
++                done += size;
++            }
++        } else {
++            memcpy(s->data_reg, data, MIN(sizeof(s->data_reg), bytes));
++        }
++    }
++    s->inlink_reg &= ~R_SPI_DMA_IN_LINK_START_MASK;
++    esp32_spi_timer_cb(s);
++}
++
++/* SimCircuito: a transaction of a controller whose wires go to the circuit. */
++static void esp32_spi_link(Esp32SpiState *s)
++{
++    static const uint8_t ones[32] = { [0 ... 31] = 0xff };
++    int bits = (s->mosi_dlen_reg & 0xffffff) + 1, dummy = 0;
++    uint32_t at;
++
++    if (FIELD_EX32(s->user_reg, SPI_USER, COMMAND)) { /* low byte first */
++        simcircuito_spi_add(&s->bits, (const uint8_t *)&s->user2_reg, FIELD_EX32(s->user2_reg, SPI_USER2, COMMAND_BITLEN) + 1);
++    }
++    if (FIELD_EX32(s->user_reg, SPI_USER, ADDR)) {
++        uint32_t address = cpu_to_be32(s->addr_reg);
++        simcircuito_spi_add(&s->bits, (const uint8_t *)&address, MIN(32, FIELD_EX32(s->user1_reg, SPI_USER1, ADDR_BITLEN) + 1));
++    }
++    if (FIELD_EX32(s->user_reg, SPI_USER, DUMMY)) {
++        dummy = FIELD_EX32(s->user1_reg, SPI_USER1, DUMMY_CYCLELEN) + 1;
++    }
++    s->answer_at = s->bits.count + dummy;
++    if (FIELD_EX32(s->user_reg, SPI_USER, MOSI)) {
++        if (dummy) {
++            simcircuito_spi_add(&s->bits, ones, dummy);
++        }
++        if (s->outlink_reg & R_SPI_DMA_OUT_LINK_START_MASK) {
++            uint32_t node[3];
++            uint8_t part[4096];
++            at = 0x3ff00000 | (s->outlink_reg & R_SPI_DMA_OUT_LINK_ADDR_MASK);
++            while (at && bits > 0) {
++                address_space_read(&address_space_memory, at, MEMTXATTRS_UNSPECIFIED, node, sizeof(node));
++                int length = MIN((node[0] >> 12) & 4095, (bits + 7) / 8);
++                if (!length) {
++                    break;
++                }
++                address_space_read(&address_space_memory, node[1], MEMTXATTRS_UNSPECIFIED, part, length);
++                simcircuito_spi_add(&s->bits, part, MIN(bits, length * 8));
++                bits -= length * 8;
++                at = node[0] & (1 << 30) ? 0 : node[2]; /* the last one says so */
++            }
++        } else {
++            simcircuito_spi_add(&s->bits, (const uint8_t *)s->data_reg, MIN(bits, 512));
++        }
++    }
++    if (FIELD_EX32(s->user_reg, SPI_USER, MOSI) && !FIELD_EX32(s->user_reg, SPI_USER, DOUTDIN)) {
++        s->answer_at = s->bits.count; /* one after the other */
++    }
++    s->bits.total = MAX(s->bits.count, s->answer_at);
++    if (FIELD_EX32(s->user_reg, SPI_USER, MISO)) {
++        s->bits.total = MAX(s->bits.total, s->answer_at + (int)(s->miso_dlen_reg & 0xffffff) + 1);
++    }
++    s->outlink_reg &= ~R_SPI_DMA_OUT_LINK_START_MASK;
++    s->busy = true;
++    simcircuito_link_spi(s->link - 1, &s->bits, (SimcircuitoSpiMode) {
++        .clock = s->clock_reg, .cs = ~s->pin_reg & 7, .low_first = (s->ctrl_reg >> 26) & 1,
++        .idle = (s->pin_reg >> 29) & 1, .falling = (s->user_reg >> 7) & 1, .keep = (s->pin_reg >> 30) & 1,
++    }, esp32_spi_link_done, s);
++}
++
+ static void esp32_spi_do_command(Esp32SpiState* s, uint32_t cmd_reg)
+ {
++    if (s->link && cmd_reg == R_SPI_CMD_USR_MASK) {
++        if (!s->busy) {
++            esp32_spi_link(s);
++        }
++        return;
++    }
+     Esp32SpiTransaction t = {
+         .cmd_bytes = 1
+     };
+@@ -453,6 +557,17 @@ static void esp32_spi_do_command(Esp32SpiState* s, uint32_t cmd_reg)
+             t.addr_bytes = bitlen_to_bytes(FIELD_EX32(s->user1_reg, SPI_USER1, ADDR_BITLEN));
+             t.addr = bswap32(s->addr_reg);
+         }
++        if (!s->use_cs && FIELD_EX32(s->user_reg, SPI_USER, DUMMY)) {
++            /*
++             * SimCircuito: the model of the flash (m25p80.c) waits for the
++             * dummy cycles as bytes, or the first bytes read are lost: one
++             * for the eight cycles of a fast read, and eight with the address
++             * and its mode byte for a quad I/O read. The controller may add
++             * a cycle for the delay of its pins.
++             */
++            int cycles = FIELD_EX32(s->user1_reg, SPI_USER1, DUMMY_CYCLELEN) + 1;
++            t.dummy_bytes = t.cmd == 0xeb ? MAX(0, 8 - t.addr_bytes) : cycles / 8;
++        }
+         if (FIELD_EX32(s->user_reg, SPI_USER, MOSI)) {
+             t.data = &s->data_reg[0];
+             t.data_tx_bytes = bitlen_to_bytes(s->mosi_dlen_reg);
+diff --git a/hw/ssi/esp32c3_spi.c b/hw/ssi/esp32c3_spi.c
+index e8bd33a..89349d1 100644
+--- a/hw/ssi/esp32c3_spi.c
++++ b/hw/ssi/esp32c3_spi.c
+@@ -225,6 +225,12 @@ static void esp32c3_spi_begin_transaction(ESP32C3SpiState *s)
+         /* Only calculate and include dummy cycles when the USR_DUMMY bit is set! */
+         if (s->mem_user & R_SPI_MEM_USER_USR_DUMMY_MASK) {
+             esp32c3_spi_get_dummy(s, &t.dummy_bytes);
++            /* SimCircuito: the model of the flash (m25p80.c) waits for a byte
++             * for each of the four cycles of a quad I/O read, after the
++             * address and its mode byte. The mode may come as more cycles. */
++            if (t.cmd == 0xeb && t.addr_bytes <= 4) {
++                t.dummy_bytes = 8 - t.addr_bytes;
++            }
+         }
+     }
+ 
+diff --git a/hw/ssi/esp32s3_spi.c b/hw/ssi/esp32s3_spi.c
+index 90250e7..5e35809 100644
+--- a/hw/ssi/esp32s3_spi.c
++++ b/hw/ssi/esp32s3_spi.c
+@@ -261,6 +261,12 @@ static void esp32s3_spi_begin_transaction(ESP32S3SpiState *s)
+         /* Only calculate and include dummy cycles when the USR_DUMMY bit is set! */
+         if (s->mem_user & R_SPI_MEM_USER_USR_DUMMY_MASK) {
+             esp32s3_spi_get_dummy(s, &t.dummy_bytes);
++            /* SimCircuito: the model of the flash (m25p80.c) waits for a byte
++             * for each of the four cycles of a quad I/O read, after the
++             * address and its mode byte. The mode may come as more cycles. */
++            if (t.cmd == 0xeb && t.addr_bytes <= 4) {
++                t.dummy_bytes = 8 - t.addr_bytes;
++            }
+         }
+     }
+ 
 diff --git a/hw/xtensa/esp32_picsimlab.c b/hw/xtensa/esp32_picsimlab.c
 index 3f63d65..164364b 100644
 --- a/hw/xtensa/esp32_picsimlab.c
@@ -2008,7 +3566,7 @@ index 3f63d65..164364b 100644
  };
  
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index 4a24a04..c07f84e 100644
+index 4a24a04..de46146 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
 @@ -69,6 +69,8 @@
@@ -2058,7 +3616,7 @@ index 4a24a04..c07f84e 100644
      }
  
      {
-@@ -949,6 +954,16 @@ static void esp32s3_machine_init(MachineState *machine)
+@@ -949,6 +954,18 @@ static void esp32s3_machine_init(MachineState *machine)
              g_free(rom_binary);
          }
      }
@@ -2067,15 +3625,17 @@ index 4a24a04..c07f84e 100644
 +        ESP32UARTState *const uarts[] = { &ss->uart[0].parent, &ss->uart[1].parent, &ss->uart[2].parent };
 +        const qemu_irq i2c_irqs[] = { qdev_get_gpio_in(intmatrix_dev, ETS_I2C_EXT0_INTR_SOURCE),
 +                                      qdev_get_gpio_in(intmatrix_dev, ETS_I2C_EXT1_INTR_SOURCE) };
++        const qemu_irq spi_irqs[] = { qdev_get_gpio_in(intmatrix_dev, ETS_SPI2_INTR_SOURCE),
++                                      qdev_get_gpio_in(intmatrix_dev, ETS_SPI3_INTR_SOURCE) };
 +        simcircuito_start_esp32s3(&ss->gpio.parent, uarts,
 +                                  qdev_get_gpio_in(intmatrix_dev, ETS_USB_SERIAL_JTAG_INTR_SOURCE),
 +                                  qdev_get_gpio_in(intmatrix_dev, ETS_RMT_INTR_SOURCE),
-+                                  i2c_irqs, ms->link_fd);
++                                  i2c_irqs, ESP_GDMA(&ss->gdma), spi_irqs, ms->link_fd);
 +    }
  }
  
  
-@@ -974,6 +989,11 @@ static ram_addr_t esp32s3_fixup_ram_size(ram_addr_t requested_size)
+@@ -974,6 +991,11 @@ static ram_addr_t esp32s3_fixup_ram_size(ram_addr_t requested_size)
      return size;
  }
  
@@ -2087,7 +3647,7 @@ index 4a24a04..c07f84e 100644
  /* Initialize machine type */
  static void esp32s3_machine_class_init(ObjectClass *oc, void *data)
  {
-@@ -984,12 +1004,14 @@ static void esp32s3_machine_class_init(ObjectClass *oc, void *data)
+@@ -984,12 +1006,14 @@ static void esp32s3_machine_class_init(ObjectClass *oc, void *data)
      mc->default_cpus = 2;
      mc->default_ram_size = 0;
      mc->fixup_ram_size = esp32s3_fixup_ram_size;
@@ -2101,6 +3661,75 @@ index 4a24a04..c07f84e 100644
 +    .instance_init = esp32s3_machine_instance_init,
      .class_init = esp32s3_machine_class_init,
  };
+ 
+diff --git a/hw/xtensa/esp32s3_intc.c b/hw/xtensa/esp32s3_intc.c
+index 0437230..2ada115 100644
+--- a/hw/xtensa/esp32s3_intc.c
++++ b/hw/xtensa/esp32s3_intc.c
+@@ -26,27 +26,40 @@
+ 
+ #define IRQ_MAP(cpu, input) s->irq_map[cpu][input]
+ 
++/* SimCircuito: a line of a CPU is high while any source that is routed to it is
++ * high, also when the source rose before the program routed it. */
++static void esp32s3_intmatrix_update(Esp32s3IntMatrixState *s, int cpu, int line)
++{
++    bool level = false;
++
++    if (s->outputs[cpu] == NULL) {
++        return;
++    }
++    for (int n = 0; n < ESP32S3_INT_MATRIX_INPUTS; ++n) {
++        level |= s->raised[n] && IRQ_MAP(cpu, n) == line;
++    }
++    for (int int_index = 0; int_index < s->cpu[cpu]->env.config->nextint; ++int_index) {
++        if (s->cpu[cpu]->env.config->extint[int_index] == line) {
++            qemu_set_irq(s->outputs[cpu][int_index], level);
++            break;
++        }
++    }
++}
++
+ static void esp32s3_intmatrix_irq_handler(void *opaque, int n, int level)
+ {
+     Esp32s3IntMatrixState *s = ESP32S3_INTMATRIX(opaque);
++
++    s->raised[n] = level;
+     for (int i = 0; i < ESP32S3_CPU_COUNT; ++i) {
+-        if (s->outputs[i] == NULL) {
+-            continue;
+-        }
+-        int out_index = IRQ_MAP(i, n);
+-        for (int int_index = 0; int_index < s->cpu[i]->env.config->nextint; ++int_index) {
+-            if (s->cpu[i]->env.config->extint[int_index] == out_index) {
+-                qemu_set_irq(s->outputs[i][int_index], level);
+-                break;
+-            }
+-        }
++        esp32s3_intmatrix_update(s, i, IRQ_MAP(i, n));
+     }
+ }
+ 
+ static inline uint8_t* get_map_entry(Esp32s3IntMatrixState* s, hwaddr addr)
+ {
+     int source_index = addr / sizeof(uint32_t);
+-    if (source_index > ESP32S3_INT_MATRIX_INPUTS * ESP32S3_CPU_COUNT) {
++    if (source_index >= ESP32S3_INT_MATRIX_INPUTS * ESP32S3_CPU_COUNT) {
+ #if INTC_DEBUG
+         info_report("%s: source_index %d out of range", __func__, source_index);
+ #endif // INTC_DEBUG
+@@ -72,7 +85,12 @@ static void esp32s3_intmatrix_write(void* opaque, hwaddr addr, uint64_t value, u
+     Esp32s3IntMatrixState *s = ESP32S3_INTMATRIX(opaque);
+     uint8_t* map_entry = get_map_entry(s, addr);
+     if (map_entry != NULL) {
++        int cpu = addr / sizeof(uint32_t) / ESP32S3_INT_MATRIX_INPUTS, before = *map_entry;
+         *map_entry = value & 0x1f;
++        if (before != *map_entry) {
++            esp32s3_intmatrix_update(s, cpu, before);
++            esp32s3_intmatrix_update(s, cpu, *map_entry);
++        }
+     }
+ }
  
 diff --git a/hw/xtensa/meson.build b/hw/xtensa/meson.build
 index 1f9f5d3..fd0f42b 100644
@@ -2122,10 +3751,10 @@ index 1f9f5d3..fd0f42b 100644
  hw_arch += {'xtensa': xtensa_ss}
 diff --git a/hw/xtensa/simcircuito_esp32.c b/hw/xtensa/simcircuito_esp32.c
 new file mode 100644
-index 0000000..cd4252d
+index 0000000..20c699c
 --- /dev/null
 +++ b/hw/xtensa/simcircuito_esp32.c
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,198 @@
 +/*
 + * SimCircuito link: the ESP32 (the first one, "classic").
 + *
@@ -2291,18 +3920,25 @@ index 0000000..cd4252d
 +    Esp32Link *l = g_new0(Esp32Link, 1);
 +    SimcircuitoChip chip = {
 +        .name = "esp32", .pins = NGPIO, .outputs = 34, .gpio = &soc->gpio, .opaque = l,
-+        .pad = pad, .pad_gpio = 2, .console = 1,
++        .pad = pad, .pad_gpio = 2,
++        .uart_pads = { { 1, 3, 0 }, { 10, 9, 4 }, { 17, 16, 4 } }, .in_matrix = 1 << 7, .in_pin = 0x3f,
 +        .sig_mask = 0x1ff, .sig_invert = 1 << 9, .sig_gpio = 256, .sig_uart = { 14, 17, 198 },
 +        .sig_ledc_first = 71, .sig_ledc_last = 86, /* 8 high speed channels, then 8 low speed ones */
 +        .pwm = pwm, .set_adc = set_adc, .pulls = pulls, .dac = dac,
 +        .uarts = ESP32_UART_COUNT,
 +        .i2cs = 2, .i2c = { &soc->i2c[0], &soc->i2c[1] }, .sig_scl = { 29, 95 },
++        .spis = 2, .spi = {
++            { 8, 10, { 11, 61, 62 }, 14, 13, 15, 1, 9, 12 }, /* HSPI */
++            { 63, 65, { 68, 69, 70 }, 18, 23, 5, 1, 64, 19 }, /* VSPI */
++        },
 +    };
 +
 +    for (int i = 0; i < ESP32_UART_COUNT; i++) {
 +        chip.uart[i] = &soc->uart[i];
 +    }
 +    l->soc = soc;
++    soc->spi[2].link = 1;
++    soc->spi[3].link = 2;
 +    memory_region_init_io(&l->rtcio_mem, NULL, &rtcio_ops, l, "simcircuito.rtcio", RTCIO_SIZE);
 +    memory_region_add_subregion_overlap(get_system_memory(), DR_REG_RTCIO_BASE, &l->rtcio_mem, 1);
 +
@@ -2319,10 +3955,10 @@ index 0000000..cd4252d
 +}
 diff --git a/hw/xtensa/simcircuito_esp32s3.c b/hw/xtensa/simcircuito_esp32s3.c
 new file mode 100644
-index 0000000..1b96554
+index 0000000..fa9c699
 --- /dev/null
 +++ b/hw/xtensa/simcircuito_esp32s3.c
-@@ -0,0 +1,250 @@
+@@ -0,0 +1,261 @@
 +/*
 + * SimCircuito link: the ESP32-S3, with the peripherals its machine lacks.
 + *
@@ -2349,6 +3985,8 @@ index 0000000..1b96554
 +#define ANA_BASE 0x6000e000
 +#define I2C0_BASE 0x60013000
 +#define I2C1_BASE 0x60027000
++#define SPI2_BASE 0x60024000
++#define SPI3_BASE 0x60025000
 +#define RADIO_REG 0x60006104 /* only written when the Wi-Fi or Bluetooth starts */
 +
 +#define NGPIO 49
@@ -2381,6 +4019,7 @@ index 0000000..1b96554
 +    SimcircuitoLedc ledc;
 +    SimcircuitoUsb usb;
 +    SimcircuitoRmt rmt;
++    SimcircuitoSpi spi[2];
 +} Esp32s3Link;
 +
 +/* Millivolts that the readings 0, 1/16... 1 of the full scale stand for in
@@ -2522,18 +4161,24 @@ index 0000000..1b96554
 +}
 +
 +void simcircuito_start_esp32s3(Esp32GpioState *gpio, ESP32UARTState *const uart[3], qemu_irq usb_irq,
-+                              qemu_irq rmt_irq, const qemu_irq i2c_irq[2], int fd)
++                              qemu_irq rmt_irq, const qemu_irq i2c_irq[2], ESPGdmaState *gdma,
++                              const qemu_irq spi_irq[2], int fd)
 +{
 +    Esp32s3Link *l = g_new0(Esp32s3Link, 1);
 +    MemoryRegion *mem = get_system_memory();
 +    SimcircuitoChip chip = {
 +        .name = "esp32s3", .pins = NGPIO, .outputs = NGPIO, .gpio = gpio, .opaque = l,
 +        .uarts = 3, .uart = { uart[0], uart[1], uart[2] },
-+        .pad = pad, .pad_gpio = 1, .console = 43,
++        .pad = pad, .pad_gpio = 1,
++        .uart_pads = { { 43, 44, 0 }, { 17, 18, 2 }, { -1, -1, -1 } }, .in_matrix = 1 << 7, .in_pin = 0x3f,
 +        .sig_mask = 0x1ff, .sig_invert = 1 << 9, .sig_gpio = 256, .sig_uart = { 12, 15, 18 },
 +        .sig_ledc_first = 73, .sig_ledc_last = 80,
 +        .pwm = pwm, .set_adc = set_adc,
 +        .i2cs = 2, .sig_scl = { 89, 91 },
++        .spis = 2, .spi = {
++            { 101, 103, { 110, 111, 112 }, 12, 11, 10, 4, 102, 13 }, /* SPI2 */
++            { 66, 68, { 71, 72, 127 }, .answer = 67 },      /* SPI3 */
++        },
 +    };
 +
 +    memory_region_init_io(&l->iomux_mem, NULL, &iomux_ops, l, "simcircuito.iomux", 0x100);
@@ -2549,6 +4194,8 @@ index 0000000..1b96554
 +    l->rmt = (SimcircuitoRmt) { .channels = 4, .blocks = 8, .mem_at = 0x800, .conf0 = 0x20, .raw = 0x70,
 +                                .tx_lim = 0xa0, .sys_conf = 0xc0, .sig = 81 };
 +    simcircuito_rmt_init(&l->rmt, RMT_BASE, rmt_irq);
++    simcircuito_spi_init(&l->spi[0], 0, SPI2_BASE, gdma, spi_irq[0]);
++    simcircuito_spi_init(&l->spi[1], 1, SPI3_BASE, gdma, spi_irq[1]);
 +
 +    /* The machine has no I2C; the controllers are the ones of the ESP32-C3. */
 +    for (int i = 0; i < 2; i++) {
@@ -2573,6 +4220,36 @@ index 0000000..1b96554
 +
 +    simcircuito_link_start(&chip, fd);
 +}
+diff --git a/include/hw/char/esp32_uart.h b/include/hw/char/esp32_uart.h
+index 1864037..ed195fa 100644
+--- a/include/hw/char/esp32_uart.h
++++ b/include/hw/char/esp32_uart.h
+@@ -117,6 +117,11 @@ typedef struct ESPUARTState {
+     Fifo8 rx_fifo;
+     Fifo8 tx_fifo;
+     guint tx_watch_handle;
++    /* SimCircuito: a byte leaves the queue, takes its time on the wire and is
++     * sent at the end of it. */
++    QEMUTimer tx_timer;
++    bool tx_busy, tx_done;
++    uint8_t tx_byte;
+ 
+     uint32_t reg[UART_REG_CNT];
+     uint32_t id;
+@@ -147,6 +152,13 @@ typedef struct ESPUARTClass {
+ void esp32_uart_set_rx_timeout(ESP32UARTState *s);
+ 
+ 
++/**
++ * SimCircuito: bits of a frame, the start one included and the stop ones not,
++ * and what the FIFO reset bits of CONF0 do.
++ */
++int esp32_uart_frame_bits(uint32_t conf0);
++void esp32_uart_reset_fifos(ESP32UARTState *s, uint32_t conf0);
++
+ /**
+  * @brief Check the current state of the UART FIFOs and trigger an interrupt if enabled and if any reached
+  * the configured threshold.
 diff --git a/include/hw/gpio/esp32_gpio.h b/include/hw/gpio/esp32_gpio.h
 index 695e573..d6d7331 100644
 --- a/include/hw/gpio/esp32_gpio.h
@@ -2615,7 +4292,7 @@ index 695e573..d6d7331 100644
      SysBusDeviceClass parent_class;
  } Esp32GpioClass;
 diff --git a/include/hw/i2c/esp32_i2c.h b/include/hw/i2c/esp32_i2c.h
-index eb17254..dc738a8 100644
+index eb17254..ea4629a 100644
 --- a/include/hw/i2c/esp32_i2c.h
 +++ b/include/hw/i2c/esp32_i2c.h
 @@ -3,6 +3,7 @@
@@ -2626,7 +4303,7 @@ index eb17254..dc738a8 100644
  #include "hw/i2c/i2c.h"
  #include "hw/registerfields.h"
  
-@@ -39,6 +40,11 @@ typedef struct Esp32I2CState {
+@@ -39,6 +40,16 @@ typedef struct Esp32I2CState {
      uint32_t stop_setup_reg;
      uint32_t cmd_reg[ESP32_I2C_CMD_COUNT];
      uint32_t model;
@@ -2635,10 +4312,15 @@ index eb17254..dc738a8 100644
 +     * bytes take on the wires, as in the real chip. */
 +    uint32_t bytes, pending_raw;
 +    QEMUTimer *done;
++    /* Another chip on the wires needs the time of each byte to answer the next
++     * one: the commands then go on byte by byte. */
++    int cmd, moved;     /* command, and bytes of it that are done */
++    bool pace;
++    QEMUTimer *step;
  } Esp32I2CState;
  
  
-@@ -89,6 +95,8 @@ REG32(I2C_RSTART_SETUP, 0x44);
+@@ -89,6 +100,8 @@ REG32(I2C_RSTART_SETUP, 0x44);
  REG32(I2C_STOP_HOLD, 0x48);
  REG32(I2C_STOP_SETUP, 0x4c);
  
@@ -2690,10 +4372,10 @@ index 156f81e..af012a8 100644
  
 diff --git a/include/hw/misc/simcircuito_link.h b/include/hw/misc/simcircuito_link.h
 new file mode 100644
-index 0000000..e6dfb14
+index 0000000..48f45d2
 --- /dev/null
 +++ b/include/hw/misc/simcircuito_link.h
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,201 @@
 +/*
 + * SimCircuito link: runs an ESP32 family chip in lock step with a circuit.
 + *
@@ -2713,6 +4395,21 @@ index 0000000..e6dfb14
 +#define SIMCIRCUITO_MAX_PINS 49
 +#define SIMCIRCUITO_MAX_UARTS 3
 +#define SIMCIRCUITO_MAX_I2C 2
++#define SIMCIRCUITO_MAX_SPI 2
++#define SIMCIRCUITO_SPI_CS 3
++
++/* Where an SPI controller can put its wires: output signals of the GPIO
++ * matrix, or the pads wired straight to it, with that function of the pad. */
++typedef struct SimcircuitoSpiWires {
++    int clk, data, cs[SIMCIRCUITO_SPI_CS];
++    int pad_clk, pad_data, pad_cs0, pad_function; /* pad_function 0: none */
++    int answer, pad_answer; /* MISO: input signal, and its pad */
++} SimcircuitoSpiWires;
++
++/* Pads wired straight to a serial port, with that function; -1: none. */
++typedef struct SimcircuitoUartPads {
++    int tx, rx, function;
++} SimcircuitoUartPads;
 +
 +/* What differs from one chip of the family to the next. */
 +typedef struct SimcircuitoChip {
@@ -2726,16 +4423,23 @@ index 0000000..e6dfb14
 +
 +    uint32_t (*pad)(void *opaque, int gpio); /* IO_MUX register of the pin */
 +    int pad_gpio;            /* its function that hands the pin to the GPIO matrix */
-+    int console;             /* pin of the boot messages (function 0 of the pad) */
++    SimcircuitoUartPads uart_pads[SIMCIRCUITO_MAX_UARTS];
 +
 +    /* GPIO matrix: output signals, and the bits of a pin's selection register */
 +    uint32_t sig_mask, sig_invert;
 +    int sig_gpio, sig_uart[SIMCIRCUITO_MAX_UARTS], sig_ledc_first, sig_ledc_last;
 +
++    /* selection of an input signal: it goes through the matrix (the bit below
++     * inverts it), and the bits with the pin */
++    uint32_t in_matrix, in_pin;
++
 +    /* I2C controllers: SCL is the output signal sig_scl[n], SDA the next one */
 +    int i2cs;
 +    Esp32I2CState *i2c[SIMCIRCUITO_MAX_I2C];
 +    int sig_scl[SIMCIRCUITO_MAX_I2C];
++
++    int spis;
++    SimcircuitoSpiWires spi[SIMCIRCUITO_MAX_SPI];
 +
 +    /* What a PWM channel does now: `duty` (0 to 1) of each period is high.
 +     * Returns the period in ns, or 0 when the output is steady at `duty`. */
@@ -2754,6 +4458,48 @@ index 0000000..e6dfb14
 +/* Colour (0xRRGGBB) that the program sent to an addressable LED, through the
 + * output signal `sig` of the GPIO matrix. */
 +void simcircuito_link_colour(int sig, uint32_t rgb);
++
++/* What the program reads from 32 input pins, from `first` on: `levels`, except
++ * where a keypad joins pins of the chip (see "contact" in the protocol). */
++uint32_t simcircuito_link_inputs(uint32_t levels, int first);
++
++/* One transaction of an SPI controller, in the order of the wire: the first
++ * bit is in the top bit of the first byte. */
++typedef struct SimcircuitoSpiBits {
++    GByteArray *bytes;       /* what it sends */
++    int count;               /* bits of it */
++    int total;               /* bits on the wires, with those where it only listens */
++    GByteArray *answer;      /* what came in all of them */
++} SimcircuitoSpiBits;
++
++/* Adds `count` bits of `from`, from the top bit of its first byte on. */
++void simcircuito_spi_add(SimcircuitoSpiBits *b, const uint8_t *from, int count);
++
++/* Takes `count` bits of the answer, from bit `at` on. */
++void simcircuito_spi_answer(const SimcircuitoSpiBits *b, int at, int count, bool low_first, uint8_t *to);
++
++typedef struct SimcircuitoSpiMode {
++    uint32_t clock;   /* clock register of the controller */
++    uint32_t cs;      /* chip select lines that are active (bit mask) */
++    bool low_first;
++    bool idle;        /* level of the clock at rest */
++    bool falling;     /* the bits are read where the clock goes down */
++    bool keep;        /* the lines stay active for the next transaction */
++} SimcircuitoSpiMode;
++
++/* Controller `n` starts this transaction. When its time is over, `done` gets
++ * `opaque`, with the answer in `b`, which is then emptied. */
++void simcircuito_link_spi(int n, SimcircuitoSpiBits *b, SimcircuitoSpiMode mode, void (*done)(void *), void *opaque);
++
++/* Another chip on the wires of the I2C controller was called: it needs the time
++ * of every byte. And whether it holds the clock now. */
++bool simcircuito_link_i2c_paced(I2CBus *bus);
++bool simcircuito_link_i2c_holds(I2CBus *bus);
++/* What the controller answers to the byte that it reads next. */
++void simcircuito_link_i2c_ack(bool ack);
++
++/* The serial port n starts to send a byte, with these settings (CONF0). */
++void simcircuito_link_uart(int n, uint8_t byte, uint32_t conf0, unsigned baud);
 +
 +/* A byte that the program sent through the serial port n. */
 +void simcircuito_link_sent(int n, uint8_t value);
@@ -2814,15 +4560,29 @@ index 0000000..e6dfb14
 +
 +void simcircuito_rmt_init(SimcircuitoRmt *s, hwaddr base, qemu_irq irq);
 +
++/* General purpose SPI controller, as a master. */
++typedef struct SimcircuitoSpi {
++    MemoryRegion iomem;
++    int n;                     /* for simcircuito_link_spi() */
++    struct ESPGdmaState *gdma; /* DMA controller of the chip */
++    uint32_t regs[0x100 / 4];
++    bool busy;
++    qemu_irq irq;
++    SimcircuitoSpiBits bits;
++    int at;                    /* bit where the answer to be kept begins */
++} SimcircuitoSpi;
++
++void simcircuito_spi_init(SimcircuitoSpi *s, int n, hwaddr base, struct ESPGdmaState *gdma, qemu_irq irq);
++
 +/* Raw reading (0 to 4095) of a voltage, from the voltages that equally
 + * spaced readings stand for: `points` of them, 0 first and 4095 last. */
 +uint32_t simcircuito_adc_raw(const uint16_t *curve, int points, int mv);
 diff --git a/include/hw/riscv/simcircuito_esp32c3.h b/include/hw/riscv/simcircuito_esp32c3.h
 new file mode 100644
-index 0000000..34664ca
+index 0000000..b2500f7
 --- /dev/null
 +++ b/include/hw/riscv/simcircuito_esp32c3.h
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,21 @@
 +/*
 + * SimCircuito link: the ESP32-C3.
 + *
@@ -2839,10 +4599,57 @@ index 0000000..34664ca
 +#include "hw/gpio/esp32_gpio.h"
 +#include "hw/misc/esp32_iomux.h"
 +#include "hw/misc/esp32c3_saradc.h"
++#include "hw/dma/esp_gdma.h"
 +
 +void simcircuito_start_esp32c3(Esp32GpioState *gpio, Esp32IomuxState *iomux, Esp32c3SarAdcState *adc,
 +                               ESP32UARTState *const uart[2], Esp32I2CState *i2c, qemu_irq usb_irq,
-+                               qemu_irq rmt_irq, int fd);
++                               qemu_irq rmt_irq, ESPGdmaState *gdma, qemu_irq spi_irq, int fd);
+diff --git a/include/hw/ssi/esp32_spi.h b/include/hw/ssi/esp32_spi.h
+index ef53df5..b0dc09d 100644
+--- a/include/hw/ssi/esp32_spi.h
++++ b/include/hw/ssi/esp32_spi.h
+@@ -4,6 +4,7 @@
+ #include "hw/registerfields.h"
+ #include "hw/ssi/ssi.h"
+ #include "hw/misc/esp32_flash_enc.h"
++#include "hw/misc/simcircuito_link.h"
+ 
+ #define TYPE_ESP32_SPI "ssi.esp32.spi"
+ #define ESP32_SPI(obj) OBJECT_CHECK(Esp32SpiState, (obj), TYPE_ESP32_SPI)
+@@ -40,6 +41,13 @@ typedef struct Esp32SpiState {
+     uint32_t inlink_reg;
+     uint32_t dmaconfig_reg;
+     uint32_t data_reg[ESP32_SPI_BUF_WORDS];
++    /* SimCircuito: 1 + number of the controller for simcircuito_link_spi(),
++     * or 0. Then its bits go to the circuit and take their time. */
++    int link;
++    bool busy;
++    uint32_t clock_reg;
++    SimcircuitoSpiBits bits;
++    int answer_at; /* bit where the answer to be kept begins */
+ } Esp32SpiState;
+ 
+ 
+@@ -68,6 +76,7 @@ REG32(SPI_STATUS, 0x10)
+ 
+ REG32(SPI_CTRL1, 0x0c)
+ REG32(SPI_CTRL2, 0x14)
++REG32(SPI_CLOCK, 0x18)
+ REG32(SPI_USER, 0x1C)
+     FIELD(SPI_USER, COMMAND, 31, 1)
+     FIELD(SPI_USER, ADDR, 30, 1)
+diff --git a/include/hw/xtensa/esp32s3_intc.h b/include/hw/xtensa/esp32s3_intc.h
+index 5960b9d..1db6aa8 100644
+--- a/include/hw/xtensa/esp32s3_intc.h
++++ b/include/hw/xtensa/esp32s3_intc.h
+@@ -142,6 +142,7 @@ typedef struct Esp32s3IntMatrixState {
+     MemoryRegion iomem;
+     qemu_irq *outputs[ESP32S3_CPU_COUNT];
+     uint8_t irq_map[ESP32S3_CPU_COUNT][ESP32S3_INT_MATRIX_INPUTS];
++    bool raised[ESP32S3_INT_MATRIX_INPUTS]; /* SimCircuito: level of each source */
+ 
+     /* properties */
+     XtensaCPU *cpu[ESP32S3_CPU_COUNT];
 diff --git a/include/hw/xtensa/simcircuito_esp32.h b/include/hw/xtensa/simcircuito_esp32.h
 new file mode 100644
 index 0000000..08884d6
@@ -2865,10 +4672,10 @@ index 0000000..08884d6
 +void simcircuito_start_esp32(Esp32SocState *soc, int fd);
 diff --git a/include/hw/xtensa/simcircuito_esp32s3.h b/include/hw/xtensa/simcircuito_esp32s3.h
 new file mode 100644
-index 0000000..2a60157
+index 0000000..3329712
 --- /dev/null
 +++ b/include/hw/xtensa/simcircuito_esp32s3.h
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,18 @@
 +/*
 + * SimCircuito link: the ESP32-S3.
 + *
@@ -2882,9 +4689,11 @@ index 0000000..2a60157
 +
 +#include "hw/char/esp32_uart.h"
 +#include "hw/gpio/esp32_gpio.h"
++#include "hw/dma/esp_gdma.h"
 +
 +void simcircuito_start_esp32s3(Esp32GpioState *gpio, ESP32UARTState *const uart[3], qemu_irq usb_irq,
-+                              qemu_irq rmt_irq, const qemu_irq i2c_irq[2], int fd);
++                              qemu_irq rmt_irq, const qemu_irq i2c_irq[2], ESPGdmaState *gdma,
++                              const qemu_irq spi_irq[2], int fd);
 diff --git a/include/sysemu/cpu-timers.h b/include/sysemu/cpu-timers.h
 index 7bfa960..8e3c8e1 100644
 --- a/include/sysemu/cpu-timers.h

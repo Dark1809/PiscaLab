@@ -64,7 +64,7 @@ std::string lower(std::string_view s) {
 bool isKnownUnit(std::string_view text) {
     static constexpr std::string_view units[]{
         "", "\xCE\xA9" /* Ω */, "\xE2\x84\xA6" /* Ohm sign */, "ohm", "ohms", "r",
-        "f", "h", "v", "ev", "a", "hz", "s", "w", "db", "%", "rpm",
+        "f", "h", "v", "ev", "a", "hz", "s", "w", "db", "%", "rpm", "cm", "hpa", "lx",
         "\xC2\xB0", "\xC2\xB0" "c", "\xC2\xBA", "\xC2\xBA" "c" /* º, on Brazilian keyboards */, "c",
         "f/m", "v\xC2\xB7s/rad", "v.s/rad", "1/v", "a/v", "v/a", "a/v\xC2\xB2", "a/v2",
         "kg\xC2\xB7m\xC2\xB2", "kg.m2", "kgm2",
@@ -78,7 +78,7 @@ bool isKnownUnit(std::string_view text) {
 // Units nobody writes with a prefix: "0,5 %" and "9000 rpm", not "500 m%"
 // and "9 krpm".
 bool takesNoPrefix(std::string_view unit) {
-    return unit == "%" || unit == "rpm" || unit == "1/V" || unit == "\xC2\xB0" || unit == "\xC2\xB0" "C" ||
+    return unit == "%" || unit == "rpm" || unit == "cm" || unit == "hPa" || unit == "lx" || unit == "1/V" || unit == "\xC2\xB0" || unit == "\xC2\xB0" "C" ||
            unit == "kg\xC2\xB7m\xC2\xB2";
 }
 

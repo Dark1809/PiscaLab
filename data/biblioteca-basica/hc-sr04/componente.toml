@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Sensor de distância HC-SR04"
+categoria = "Sensores"
+descricao = "Sensor ultrassônico de 2 a 400 cm, com TRIG e ECHO, em 5 V. Arraste a distância no desenho durante a simulação."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "hcsr04"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+distance = 20.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

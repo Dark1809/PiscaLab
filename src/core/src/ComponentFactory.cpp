@@ -11,6 +11,7 @@
 #include "simc/core/ComponentFactory.h"
 
 #include "simc/core/BoxPart.h"
+#include "simc/core/Connectors.h"
 #include "simc/core/Digital.h"
 #include "simc/core/GenericParts.h"
 
@@ -55,15 +56,20 @@ const std::vector<KindInfo>& ComponentFactory::kinds() {
         {"pjf", "J", "semiconductors"},
         {"mcu", "U", "mcus"},             {"subckt", "U", "ics"},
     };
+    for (const auto& spec : Connector::specs()) k.push_back({spec.kind, "J", "connectors"});
     for (const auto& spec : LogicBlock::specs()) k.push_back({spec.kind, "U", spec.group});
     for (const auto& spec : GenericPart::specs()) {
         static const std::map<std::string, std::string> group{
             {"scr", "semiconductors"}, {"triac", "semiconductors"}, {"diac", "semiconductors"},
             {"bridge", "semiconductors"}, {"opamp", "ics"}, {"regulator", "ics"},
-            {"transformer", "passives"}, {"vterm", "sources"}, {"vgen", "sources"}, {"ecap", "passives"}, {"lamp", "passives"}, {"spdt", "switches"},
+            {"transformer", "passives"}, {"vterm", "sources"}, {"vgen", "sources"}, {"ecap", "passives"}, {"lamp", "passives"}, {"crystal", "passives"}, {"spdt", "switches"},
             {"motor-dc", "motors"}, {"motor-dcp", "motors"}, {"servo", "motors"}, {"stepper", "motors"},
             {"stepper-uni", "motors"}, {"seg7", "displays"}, {"seg7x4", "displays"}, {"lcd1602", "displays"},
-            {"lcd2004", "displays"}, {"lcd1602i2c", "displays"}, {"lcd2004i2c", "displays"}, {"oled12864", "displays"}};
+            {"lcd2004", "displays"}, {"lcd1602i2c", "displays"}, {"lcd2004i2c", "displays"}, {"oled12864", "displays"},
+            {"oled12864spi", "displays"}, {"tft240x320", "displays"}, {"tft128x160", "displays"}, {"tft240x240", "displays"},
+            {"matrix8x8", "displays"}, {"matrix32x8", "displays"},
+            {"keypad4x4", "switches"}, {"hcsr04", "sensors"}, {"dht11", "sensors"},
+            {"bmp280", "sensors"}, {"mpu6050", "sensors"}, {"bh1750", "sensors"}, {"ds3231", "sensors"}, {"eeprom24c32", "ics"}, {"sdcard", "ics"}};
         const auto g = group.find(spec.kind);
         k.push_back({spec.kind, spec.refPrefix, g == group.end() ? std::string("sources") : g->second});
     }
@@ -98,6 +104,7 @@ std::unique_ptr<Component> ComponentFactory::create(const std::string& kindId, c
     if (kindId == "npn" || kindId == "pnp") return std::make_unique<Bjt>(ref, kindId == "pnp");
     if (kindId == "nmos" || kindId == "pmos") return std::make_unique<Mosfet>(ref, kindId == "pmos");
     if (kindId == "njf" || kindId == "pjf") return std::make_unique<Jfet>(ref, kindId == "pjf");
+    if (const auto* spec = Connector::spec(kindId)) return std::make_unique<Connector>(*spec, ref);
     if (const auto* spec = GenericPart::spec(kindId)) return std::make_unique<GenericPart>(*spec, ref);
     if (kindId == "voltmeter") return std::make_unique<Voltmeter>(ref);
     if (kindId == "ammeter") return std::make_unique<Ammeter>(ref);

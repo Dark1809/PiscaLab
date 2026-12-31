@@ -8,14 +8,14 @@
 // any later version. It is distributed WITHOUT ANY WARRANTY; see the LICENSE
 // file for details.
 
-#include "simc/mcu/SimavrBackend.h"
+#include "simc/mcu/AvrBackend.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 using namespace simc::mcu;
 
-TEST_CASE("SimavrBackend runs blink.hex and toggles D13 (PB5)", "[mcu]") {
-    SimavrBackend mcu;
+TEST_CASE("AvrBackend runs blink.hex and toggles D13 (PB5)", "[mcu]") {
+    AvrBackend mcu;
     std::string error;
     REQUIRE(mcu.load(SIMC_EXAMPLES_DIR "/mcu/blink.hex", error));
 
@@ -37,8 +37,8 @@ TEST_CASE("SimavrBackend runs blink.hex and toggles D13 (PB5)", "[mcu]") {
     CHECK(mcu.time() > 2.9);
 }
 
-TEST_CASE("SimavrBackend reports a bad file", "[mcu]") {
-    SimavrBackend mcu;
+TEST_CASE("AvrBackend reports a bad file", "[mcu]") {
+    AvrBackend mcu;
     std::string error;
     CHECK_FALSE(mcu.load("/nonexistent.hex", error));
     CHECK_FALSE(error.empty());

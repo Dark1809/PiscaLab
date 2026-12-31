@@ -10,6 +10,7 @@
 
 #include "simc/sim-digital/EventSimulator.h"
 
+#include "simc/core/Connectors.h"
 #include "simc/core/Digital.h"
 #include "simc/core/GenericParts.h"
 #include "simc/core/Sources.h"
@@ -55,7 +56,12 @@ public:
         forced_["0"] = Logic::Low;
         bool ignoredAnalog = false;
         for (const auto& c : circuit.components()) {
-            if (c->isDigital() || c->isGround()) continue;
+            if (c->isDigital() || c->isGround() || c->isPassThrough()) continue;
+            if (const auto* conn = dynamic_cast<const Connector*>(c.get())) {
+                if (conn->supplies() && nets.netOf(conn->pin(1)) == "0")
+                    forced_[nets.netOf(conn->pin(0))] = conn->supplyVoltage() > 2.5 ? Logic::High : Logic::Low;
+                continue;
+            }
             if (auto* v = dynamic_cast<const VoltageSource*>(c.get());
                 v && std::holds_alternative<DcWave>(v->waveform()) && nets.netOf(v->pin(1)) == "0") {
                 forced_[nets.netOf(v->pin(0))] = v->dcValue() > 2.5 ? Logic::High : Logic::Low;

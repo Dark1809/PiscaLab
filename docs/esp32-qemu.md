@@ -44,18 +44,28 @@ mensagem por linha. O tempo do chip só anda quando o app manda.
 | `uart <n> <hex>` | bytes que chegam na serial `n` |
 | `watch <pinos em hex>` | avisar cada mudança desses pinos |
 | `read clear` / `read <rw> <e>` | esquecer os LCDs / com esses dois pinos em 1, o programa está lendo um |
+| `contact clear` / `contact <a> <b>` | esquecer o teclado / uma tecla liga esses dois pinos (com a = b, só um pino que está no teclado). Esses pinos acompanham uns aos outros no meio do passo |
 | `i2c clear` / `i2c <sda> <scl> <endereço> <resposta>` | esquecer os displays / há um display nesses pinos |
+| `chips <sda> <scl>` | há outro chip nesses dois fios de I²C: cada chamada pergunta ao app |
+| `talk <sda> <scl> <endereço>` | há um módulo que responde nesse endereço |
+| `swap <máscara> <máscara>` | que GPIOs MISO têm um cartão SD, e quais têm outro chip |
+| `at <gpio> <0/1> <ns>` | borda que outro chip fez nesse fio, no instante exato dentro do passo |
 | `run <ns> <entradas em hex>` | nível de cada pino de entrada (um bit por GPIO); rode por esse tempo |
 
 | Do QEMU para o app | Significado |
 |---|---|
-| `simcircuito 3 esp32` | primeira linha: versão do protocolo e chip (`esp32`, `esp32c3`, `esp32s3`) |
+| `simcircuito 7 esp32` | primeira linha: versão do protocolo e chip (`esp32`, `esp32c3`, `esp32s3`) |
 | `uart <n> <hex>` | bytes que o programa mandou |
 | `level <gpio> <ppm>` | nível médio no passo, quando o pino mudou mais de uma vez (PWM rápido) ou é DAC |
 | `edge <gpio> <ns>` | o pino mudou uma vez só, este tempo depois do começo do passo (a largura de um pulso de servo sai daqui) |
 | `ask` | no meio do passo: o programa está lendo um LCD, e o QEMU espera `in <entradas em hex>` |
 | `pin <gpio> <0/1> <ns>` | um pino vigiado mudou (na ordem em que aconteceu; é como o LCD recebe os dados) |
 | `i2c <n> <s ou c> <hex>` | bytes que o programa mandou ao display `n` (`s` começa uma conversa, `c` continua) |
+| `spi <clock> <dados> <bits> <hex>` | bits que um controlador SPI mandou por esses dois GPIOs, em ordem com as linhas `pin` (o CS automático também vem como `pin`) |
+| `call <n> <endereço> <leitura> <ns>`, `give <n> <byte> <ns>`, `take <n> <ack> <ns>`, `hold <n> <ns>` | I²C: chamar, mandar um byte, pedir um byte e perguntar se o outro ainda segura o fio. O QEMU espera `in <resposta>` |
+| `end <n> <ns>` | I²C: fim da conversa |
+| `swap <clock> <dados> <resposta> <bits> <descida> <níveis> <ns> <hex>` | SPI com um cartão: os bytes de ida; o app devolve os de volta em `in <hex>` |
+| `first …` / `last <byte> <ns>` | SPI com outro chip: começo do byte (o app devolve a resposta) e fim dele |
 | `nack <sda> <scl> <endereço>` | o programa chamou um endereço que ninguém tem |
 | `rgb <gpio> <rrggbb>` | cor mandada a um LED WS2812 pelo periférico RMT (C3 e S3) |
 | `radio` | o programa ligou um rádio que não existe (S3): vai parar ali |
@@ -74,10 +84,24 @@ num computador rápido ou lento, a menos de um passo (50 µs) na partida.
   `hw/riscv/simcircuito_esp32c3.c` (mapa dos pinos, ADC, DAC).
 - `hw/misc/simcircuito_c3s3.c` (novo): o que o C3 e o S3 têm em comum e o fork
   não tinha: PWM (LEDC), serial pela USB, RMT e a curva do ADC.
+- `hw/ssi/esp32_spi.c` (ESP32) e `simcircuito_c3s3.c` (C3 e S3): o SPI dos
+  programas vai para o circuito, com registradores ou DMA. O controlador fica
+  ocupado pelo tempo que os bits levam no clock escolhido, e só então avisa ou
+  chama a interrupção.
+- `hw/char/esp32_uart.c`, `esp32c3_uart.c` e `esp32s3_uart.c`: cada byte leva no
+  pino TX o tempo que leva na placa, com as bordas de verdade, e o RX lê os bits do
+  pino que o programa escolheu. `Serial.flush()` espera o último bit sair.
+- `hw/i2c/esp32_i2c.c`: os comandos do controlador rodam um a um e podem parar no
+  meio para esperar a resposta do circuito. Sem resposta, o programa recebe o erro.
+- No S3, a matriz de interrupções guarda o nível de cada fonte. Antes, uma
+  interrupção que já estava ativa quando o programa a ligava se perdia.
 - No S3: calibração do PLL, termômetro (sempre 25 °C), eFuses e a parte dos
   pinos acima do 31.
 - ADC em milivolts, com a atenuação escolhida pelo programa.
 - Flash do tipo que as placas usam (com QIO), para o bootloader comum abrir.
+- Leitura da flash pelo programa em modo QIO: o QEMU perdia os 4 primeiros bytes
+  de cada leitura no ESP32 e 3 no C3 e no S3. O programa gravava em
+  `Preferences` e lia zeros de volta.
 - Partida mais rápida: a leitura dos eFuses levava 100 ms cada.
 - Relógio virtual andando na própria thread do chip e espera ativa no
   socket: um passo de 50 µs caiu de uns 50 µs para uns 8 µs de trabalho.
@@ -110,8 +134,15 @@ solto. No módulo de verdade, ponha um resistor de 10 kΩ do EN para o 3,3 V.
 No ESP32 o bootloader fica em 0x1000; no C3 e no S3, no começo da memória. O
 app sabe qual é qual (`EspChip`) e recusa o programa de outro chip, dizendo
 para qual foi compilado e que placa escolher na IDE. O arquivo do usuário nunca é alterado: o chip grava numa cópia
-temporária, apagada no fim. Por isso o que o programa salva na flash
-(`Preferences`, EEPROM) **não fica** para a próxima vez.
+temporária, apagada no fim.
+
+O que o programa salva na flash (`Preferences`, `EEPROM`, arquivos em SPIFFS,
+LittleFS ou FATFS) **fica** para o próximo Rodar. O app lê da cópia os setores de
+4 KB das partições de dados que mudaram, guarda junto com a peça e põe de volta
+na próxima cópia. Como na placa, gravar outro programa não apaga esses dados. As
+partições `otadata`, `coredump` e `efuse` ficam de fora: um programa recebido por
+OTA não é guardado. O botão **Apagar dados**, nas propriedades do chip, limpa
+tudo. Precisa do protocolo 6; com um simulador mais antigo o app avisa.
 
 ## O que ainda não faz
 
@@ -123,12 +154,17 @@ temporária, apagada no fim. Por isso o que o programa salva na flash
   programa.
 - **PSRAM:** não simulada.
 - **`ledcFade`:** vai direto ao valor final.
-- **I²C:** chega aos displays do circuito ([displays.md](displays.md)), mas os
-  bits não aparecem na forma de onda, e só vale o I²C do próprio chip (`Wire`).
-- **SPI** não chega aos pinos do circuito. O RMT só é entendido como cor
-  de um LED RGB, e só no C3 e no S3.
-- **Serial:** aparece no log; o pino TX não mostra a onda, e não dá para
-  digitar enquanto roda.
+- **I²C:** o ESP32 é sempre o mestre: `Wire.begin(endereço)` (escravo) não
+  funciona. Os bits não aparecem na forma de onda, e só vale o I²C do próprio chip
+  (`Wire`), não o feito por programa.
+- **SPI:** o ESP32 também é sempre o mestre, e o modo de 2 ou 4 fios de dados não
+  existe. A resposta no MISO não aparece como onda.
+- **Dois ESP32** conversam pela serial. Por I²C e SPI ainda não, porque um deles
+  teria de ser o escravo.
+- **RMT:** só é entendido como cor de um LED RGB, e só no C3 e no S3.
+- **Serial:** anda pelos fios e aparece no Monitor serial, e o que você digita
+  chega na UART0. No C3 e no S3, a serial pela USB só escreve: o que
+  você digita não chega a um programa compilado para usá-la.
 - **PWM:** acima de uns 10 kHz o circuito vê a média, não cada pulso.
 - **Velocidade:** programas com `delay()` acompanham o relógio. Um `loop()`
   sem pausa, ou PWM ligado o tempo todo, pode andar mais devagar que o
@@ -140,6 +176,8 @@ temporária, apagada no fim. Por isso o que o programa salva na flash
 - `src/mcu/src/QemuBackend.cpp`: abre o QEMU e conversa com ele.
 - `src/mcu/src/Esp32Image.cpp`: monta a memória flash a partir do arquivo e tem
   a tabela dos chips (`EspChip`: programa e máquina do QEMU, ROM, pinos).
-- `espBoardDefinition()` em `src/core/src/BoxPart.cpp`: as placas.
-- `src/mcu/src/BackendFactory.cpp`: escolhe simavr ou QEMU pelo chip.
+- `boardDefinition()` em `src/core/src/BoxPart.cpp`: as placas.
+- `src/mcu/src/BackendFactory.cpp`: escolhe o simulador de AVR ou o QEMU pelo chip.
+- `tests/test_esp32_buses.cpp`: o que responde nos fios (o programa é o
+  `tests/data/fala.ino`), nos três chips.
 - `tests/test_esp32.cpp` e os casos `[esp32]` de `tests/test_editor.cpp`.

@@ -1,6 +1,6 @@
 # Manual de uso
 
-Versão 0.1.0 · Linux
+Versão 0.2.1 · Linux
 
 ## Instalar e abrir
 
@@ -45,16 +45,17 @@ Os exemplos abrem como uma cópia. Você pode mudar tudo sem estragar o original
 | Onde | O que tem |
 |---|---|
 | Em cima, abas | **Início** e um circuito em cada aba. O **+** abre mais um |
-| Barra de cima | modo de simulação, análise, tempo total, **Rodar** e **Parar** |
+| Barra de cima | modo de simulação, análise, tempo total, **Rodar**, **Parar** e **Placa (PCB)** |
 | À esquerda | botão **Biblioteca (A)**, a lista do que está no circuito e o **Histórico** |
 | Caixa em pé, sobre o desenho | ferramentas: selecionar, fio, rótulo, mover, girar, espelhar, apagar, desfazer, pontas de prova, ímã, biblioteca, formas de onda e multímetro |
 | Caixa deitada, sobre o desenho | componentes básicos, para colocar com um clique |
 | À direita | **Propriedades** do componente selecionado |
-| Embaixo | avisos do circuito |
+| Embaixo do desenho | as folhas do projeto, em abas |
+| Barra de baixo | avisos do circuito |
 
 - Passe o mouse sobre um ícone para ver o nome e a tecla dele.
 - As duas caixas podem ser arrastadas pelos pontinhos. O último botão de cada uma a deixa em pé ou deitada.
-- Para ganhar espaço, esconda os painéis com **Ctrl+1** a **Ctrl+5** (veja [Atalhos](#atalhos)).
+- Para ganhar espaço, esconda os painéis com **Ctrl+1** a **Ctrl+6** (veja [Atalhos](#atalhos)).
 
 ## Projetos e abas
 
@@ -126,6 +127,15 @@ Um capacitor carregando e descarregando.
 
 O CH1 é a onda quadrada do gerador. O CH2 é a tensão do capacitor, que sobe até uns 4,6 V e desce de novo.
 
+## Folhas, textos e impressão
+
+![Um circuito dentro da folha, com moldura e legenda](imagens/pt/folha.png)
+
+- **Folha:** em **Arquivo → Folha do esquema…** escolha o papel (A4 a A0) e preencha título, empresa, autor e logo. Dois cliques na legenda mudam os dados.
+- **Retângulo (Q)** e **texto (T)** servem para separar as partes e escrever explicações. Eles não mudam a simulação.
+- **Várias folhas:** o **+** embaixo do desenho cria outra. Cada folha é um circuito separado. Para duas funcionarem como um só, clique em **Ligar folhas** e ponha rótulos (**L**) com o mesmo nome nas pontas que passam de uma para a outra.
+- **Imprimir:** **Ctrl+P** faz um PDF com todas as folhas, no tamanho do papel, colorido ou em preto e branco. Na impressora, escolha 100 %.
+
 ## Simular
 
 ### Os dois modos
@@ -158,6 +168,10 @@ No modo interativo:
 ### Avisos
 
 O PiscaLab avisa quando um pino está solto ou falta o terra. O aviso aparece no desenho e na barra de baixo, e **nunca impede** de simular. Circuitos analógicos precisam de um **Terra**.
+
+### Quanto tempo a simulação roda
+
+No modo interativo ela roda até você apertar **Parar**. O gráfico guarda o último minuto. Para ver o começo, pare antes disso ou use o modo SPICE.
 
 ## Instrumentos
 
@@ -239,7 +253,7 @@ O chip roda **o seu programa**, o mesmo que você gravaria na placa. Você compi
 1. Coloque o **ATmega328P**, do grupo **Microcontroladores**. Os pinos ficam na mesma posição do chip real.
 2. Ligue **VCC** em 5 V e **GND** no terra. Sem alimentação o chip não roda.
 3. Clique no chip e, em **Propriedades**, clique em **Programa…** e escolha o arquivo `.hex` ou `.elf`.
-4. Confira o **Clock**. Ele tem de ser o mesmo para o qual o programa foi compilado (16 MHz no Arduino Uno).
+4. Confira o **Clock**. Ele tem de ser o mesmo para o qual o programa foi compilado (16 MHz no Arduino Uno). O cristal não precisa estar no desenho.
 5. Escolha **Modo interativo** e aperte **F5**.
 
 ![O chip selecionado, com o programa em Propriedades](imagens/pt/atmega328p-programa.png)
@@ -254,7 +268,9 @@ O chip roda **o seu programa**, o mesmo que você gravaria na placa. Você compi
 
 Também estão prontos: ATmega328, 168P, 88P, 8, 16, 32, 644P, 1284P e 2560; ATtiny85, 84 e 2313.
 
-O que o programa escreve na serial aparece na aba **Log do simulador**.
+O simulador de AVR é nosso, escrito do zero a partir dos datasheets, e já vem no app.
+
+**Quer simular também o clock?** Em **Propriedades → Fonte do clock**, escolha o oscilador interno, o cristal ou um sinal externo, ou digite o fuse baixo que você grava no chip. Um ATmega328P novo, com o fuse `0x62`, roda a 1 MHz, e aqui também. Veja o exemplo **ATmega328P com cristal**.
 
 ### ESP32
 
@@ -265,10 +281,49 @@ Há módulos (alimentados com **3,3 V**) e placas (com **5 V** no pino 5V) do ES
 | | ESP32 | ESP32-C3 | ESP32-S3 |
 |---|---|---|---|
 | Pinos, PWM, leitura analógica, serial | sim | sim | sim |
-| Displays em I²C | sim | sim | sim |
+| Displays em I²C e telas em SPI | sim | sim | sim |
+| HC-SR04, DHT11 e teclado 4x4 | sim | sim | sim |
 | LED RGB da placa | não | sim | sim |
 | Wi-Fi | liga, mas não acha rede | liga, mas não acha rede | o programa para |
-| Bluetooth e SPI | não | não | não |
+| Módulos I²C e cartão SD | sim | sim | sim |
+| Conversa com outro ESP32 ou com um AVR | sim | sim | sim |
+| Bluetooth | não | não | não |
+
+### STM32 (Blue Pill)
+
+A **Placa Blue Pill** é alimentada com **5 V** no pino 5V, e o chip **STM32F103C8** sozinho, com **3,3 V**. O programa pode ser `.elf`, `.hex` ou `.bin`, do STM32CubeIDE ou da IDE do Arduino. USB, CAN e os outros STM32 ainda não funcionam.
+
+### Monitor serial
+
+Aperte **Ctrl+6** ou dê dois cliques no chip. Você lê o que o programa escreve, digita para ele e, em **Gráfico**, vê os números em curvas.
+
+![O Monitor serial com o gráfico](imagens/pt/monitor-serial.png)
+
+Para dar nome às curvas, o programa escreve linhas como `pot:512,limite:300`. O exemplo **Monitor serial com o ATmega328P** mostra tudo funcionando.
+
+### Compilou de novo?
+
+Com a simulação rodando no modo interativo, o PiscaLab percebe o arquivo novo e recomeça com ele em cerca de 1 segundo. Na IDE do Arduino, use **Exportar Binário Compilado** a cada mudança.
+
+O que o programa grava na EEPROM do AVR, ou com `Preferences` no ESP32, continua lá no próximo **Rodar**. Salve o projeto para guardar esses dados. **Apagar dados**, nas propriedades do chip, deixa a memória como nova.
+
+### Dois chips conversando
+
+Entre chips AVR funcionam as três ligações, como na bancada:
+
+| Ligação | Como ligar no ATmega328P | Exemplo |
+|---|---|---|
+| Serial | TX de um no RX do outro (PD1 com PD0) | **Dois ATmega328P conversando** |
+| I²C | SDA com SDA (PC4), SCL com SCL (PC5) e um resistor de 4,7 kΩ de cada fio para o 5 V | **Dois ATmega328P no mesmo I²C** |
+| SPI | MOSI, MISO e SCK com os de mesmo nome, e SS numa saída do mestre | **Dois ATmega328P no SPI** |
+
+Ligue também o **GND** dos dois no mesmo ponto. Dá para usar mais de dois chips.
+
+O **ESP32** também conversa pelos fios:
+
+- **Com outro ESP32:** pela serial. O exemplo **Dois ESP32 conversando** mostra como, com a `Serial2` (RX no 16 e TX no 17).
+- **Com um AVR:** por serial, I²C ou SPI. No I²C e no SPI o ESP32 é sempre o mestre.
+- **Tensão:** o ESP32 trabalha em 3,3 V. Na placa de verdade, baixe o TX de 5 V do Arduino com dois resistores, de 1 kΩ e 2 kΩ. O app avisa, mas roda.
 
 ## Displays, joystick e motores
 
@@ -277,13 +332,93 @@ Os exemplos prontos mostram as ligações. O jeito mais rápido é abrir um dele
 ![LCD 16x2 ligado num ATmega328P](imagens/pt/atmega328p-lcd.png)
 
 - **LCD 16x2 e 20x4:** com fios ou I²C. No LCD com fios, ligue o **RW** no terra e use um potenciômetro no **V0** para o contraste.
-- **OLED 128x64:** I²C, em 3,3 V ou 5 V.
+- **OLED 128x64:** I²C ou SPI, em 3,3 V ou 5 V.
+- **Telas coloridas (TFT):** ILI9341, ST7735 e ST7789, em SPI e **3,3 V**. Ligue também o pino **LED**, que é a luz de fundo.
+- **Matriz de LED:** 8x8 e 32x8, com o MAX7219, em 5 V.
 - **7 segmentos:** de 1 e de 4 dígitos. Use resistores, como na bancada.
 - **Endereço I²C:** tem de ser igual no programa e nas propriedades do display. Se não for, o app avisa.
 
 ![Joystick movendo dois servos](imagens/pt/joystick-servos.png)
 
 Arraste a alavanca do joystick com a simulação rodando. Em **Propriedades → Ao soltar** você escolhe se ela volta ao centro.
+
+![ESP32 com tela colorida](imagens/pt/tela-colorida.png)
+
+## Sensores, teclado e cartão SD
+
+O programa é o mesmo da placa de verdade, inclusive com as bibliotecas do Arduino. Rode e **arraste o valor no desenho** do sensor.
+
+![Relógio e estação do tempo: dois módulos e o LCD nos mesmos dois fios](imagens/pt/estacao-do-tempo.png)
+
+| Peça | O que faz | Funciona com |
+|---|---|---|
+| HC-SR04 | distância | AVR e ESP32 |
+| DHT11 | temperatura e umidade | AVR e ESP32 |
+| Teclado 4x4 | segure a tecla com o mouse | AVR e ESP32 |
+| BMP280, MPU6050, BH1750 | pressão, inclinação e luz, em I²C | AVR, STM32 e ESP32 |
+| DS3231, 24C32 | relógio e memória, em I²C | AVR, STM32 e ESP32 |
+| Cartão SD | o programa grava e lê arquivos, em SPI | AVR com SPI e ESP32 |
+
+- Os módulos I²C já trazem os resistores. Ligue SDA e SCL direto.
+- No ESP32, o pino ECHO do HC-SR04 precisa de um divisor: 1 kΩ em série e 2 kΩ para o terra.
+- **Cartão SD:** depois de **Parar**, clique no cartão para ver os arquivos, salvar no computador ou pôr um seu. O exemplo **ESP32 com BMP280 e cartão SD** grava a temperatura num arquivo.
+
+## Placa de circuito impresso (PCB)
+
+O circuito vira uma placa, no mesmo arquivo do projeto.
+
+![A placa do Pisca LED, pronta](imagens/pt/placa.png)
+
+### Fazer a primeira placa
+
+1. Abra o exemplo **ATmega328P piscando um LED** e aperte **F6** (ou clique em **Placa (PCB)**). As linhas amarelas são as ligações que faltam.
+2. Clique em **Fazer a placa**. O app arruma as peças, desenha as trilhas e ajusta o tamanho.
+3. Confira a aba **Avisos**. Os avisos não impedem de salvar nem de exportar.
+4. Aperte **F7** para ver em 3D. **F6** volta ao circuito.
+
+Mudou o circuito? Abra a placa de novo: o app diz o que entrou e o que saiu.
+
+### Fazer à mão
+
+| Ação | Como |
+|---|---|
+| Mover, girar, passar para o outro lado | arraste, **R**, **F** |
+| Desenhar trilha | **W**, clique num pino, nos cantos e no outro pino |
+| Trocar de face no meio da trilha | **V** |
+| Completar o resto no automático | **Rotear → Rotear o que falta** |
+
+Na aba **Regras** você escolhe trilhas numa face ou nas duas, o tamanho máximo, a forma da placa e o plano de terra. O botão **Contorno** desenha a borda com linhas, arcos e círculos, com o mouse ou digitando as medidas.
+
+### Acertar com a peça de verdade
+
+O desenho dos furos tem de bater com a peça que você comprou.
+
+- **Escolher em 3D…**, nas propriedades, mostra os formatos vendidos daquela peça.
+- Se a sua não estiver lá, abra a lista de encapsulamentos e use **Criar ou importar…**, com as medidas do datasheet ou um arquivo `.kicad_mod` do KiCad.
+- Antes de fabricar, imprima a placa em tamanho real e encoste as peças no papel.
+
+![A mesma placa em 3D](imagens/pt/placa-3d.png)
+
+### Largura da trilha
+
+Na aba **Corrente**, **Medir na simulação** calcula a largura de cada ligação pela norma IPC-2221, com uma folga que você escolhe. Se for ligar um motor ou outra carga fora da placa, digite a corrente dela.
+
+### Exportar
+
+| Em **Exportar** | Para quê |
+|---|---|
+| **Para a fábrica (Gerber, .zip)…** | mandar no site de uma fábrica de placas |
+| **Para fazer em casa (PDF em tamanho real)…** | transferir para a chapa e corroer |
+| **Para fresar numa CNC (G-code)…** | máquinas com controle GRBL, um arquivo por ferramenta |
+| **Lista de peças (.csv)…** | comprar os componentes |
+
+Para fazer em casa ou fresar, escolha antes **Em casa** na aba **Regras**: as trilhas ficam mais largas.
+
+> **Atenção:** esta é a primeira versão com placa. Os arquivos foram conferidos por programas, mas ainda não em uma placa fabricada ou fresada. Confira o desenho no site da fábrica antes de pagar e faça um teste antes de pedir muitas.
+
+### Conectores
+
+A biblioteca tem barras de pinos, borne, JST, ICSP, jack P4, USB-C (só energia) e jack P2. O jack P4 e o USB-C também **alimentam a simulação**. Num USB-C de verdade, ponha um resistor de 5,1 kΩ de cada pino CC para o terra. O exemplo **Placa de alimentação** mostra como usar.
 
 ## Criar os seus componentes
 
@@ -346,9 +481,11 @@ Para saber disso, o PiscaLab pergunta ao GitHub, uma vez por dia, qual é a últ
 |---|---|
 | O LED não pisca e fica parado | A barra de cima está em **Modo SPICE**. Troque para **Modo interativo** |
 | O chip não roda | Falta VCC, GND ou o programa. O app diz qual, no desenho |
-| O programa roda rápido ou devagar demais | O **Clock** é diferente do usado para compilar |
+| O programa roda rápido ou devagar demais | O **Clock** é diferente do usado para compilar, ou o fuse divide por 8 |
 | O LCD fica apagado ou sem letras | **RW** no terra, contraste no **V0** e os pinos do programa |
 | O display I²C não mostra nada | Endereço diferente, ou SDA e SCL trocados |
+| A tela colorida fica preta ou branca | Preta: falta tensão no pino **LED**. Branca: CS, DC, RST, clock ou dados no pino errado |
+| O Monitor serial mostra letras trocadas | Os dois lados com velocidades diferentes, ou o clock errado |
 | O ESP32 não liga | Módulo precisa de 3,3 V. Se compilou o código, rode `make esp32` |
 | Não consigo mover nem apagar peças | A simulação está rodando. Clique em **Parar** |
 | O resistor ficou com o valor errado | `M` é mega e `m` é mili; `10.000` vale 10 |
@@ -357,10 +494,11 @@ Para saber disso, o PiscaLab pergunta ao GitHub, uma vez por dia, qual é a últ
 
 ## O que ainda não faz
 
-- Não tem editor de placa (PCB).
-- Não há monitor serial para digitar. A saída aparece no log.
-- Com microcontrolador, o modo interativo para depois de 60 s de simulação.
-- Displays SPI e telas TFT coloridas ainda não existem.
+- **Placa:** uma ou duas faces, sem recortes no meio e sem abrir desenho DXF.
+- **Entre chips:** a conversa por serial, I²C e SPI funciona entre AVR e ESP32, não no STM32. Dois ESP32 conversam só pela serial.
+- **ESP32:** sem Bluetooth, sem rede Wi-Fi. No I²C e no SPI ele é sempre o mestre.
+- **STM32:** só o F103, sem USB nem CAN.
+- **AVR:** o bootloader não roda. Use o `.hex` sem ele.
 - A curva a partir do gráfico do datasheet funciona só para diodos.
 
 O PiscaLab é um projeto novo. Confira os resultados antes de usar em algo importante.
@@ -373,6 +511,7 @@ O PiscaLab é um projeto novo. Confira os resultados antes de usar em algo impor
 | Adicionar componente | A |
 | Fio | W |
 | Rótulo | L |
+| Retângulo · texto | Q · T |
 | Ponta de tensão · de corrente | P · I |
 | Mover | M ou arrastar |
 | Girar · espelhar | R · X |
@@ -384,12 +523,15 @@ O PiscaLab é um projeto novo. Confira os resultados antes de usar em algo impor
 | Zoom · mover a tela | roda do mouse · botão do meio |
 | Ajustar à tela | F |
 | Novo projeto · abrir · salvar | Ctrl+N · Ctrl+O · Ctrl+S |
+| Exportar o esquema em PDF | Ctrl+P |
+| Placa (PCB) · vista 3D | F6 · F7 |
 | Próximo circuito · fechar a aba | Ctrl+Tab · Ctrl+W |
 | Barra lateral | Ctrl+1 |
 | Propriedades | Ctrl+2 |
 | Resultados | Ctrl+3 |
 | Multímetro | Ctrl+4 |
 | Componentes básicos | Ctrl+5 |
+| Monitor serial | Ctrl+6 |
 | Lista de atalhos | F1 |
 
 ## Ajude a fazer o PiscaLab {.page}
@@ -410,11 +552,11 @@ O código é em C++17 com Qt 6. Estas são as partes em que mais falta ajuda:
 
 | O que falta | Para quem gosta de |
 |---|---|
-| Displays SPI e telas TFT coloridas | embarcados |
-| Monitor serial para digitar com o chip rodando | interface, Qt |
+| Conversa entre chips no STM32, e ESP32 como escravo no I²C e no SPI | embarcados |
+| Testar os Gerber e o G-code numa placa de verdade | fazer placas |
 | Curva de transistores a partir do datasheet | eletrônica analógica |
-| Mais chips, como STM32 e outros ESP32 | microcontroladores, emuladores |
-| Editor de placa (PCB), já em desenvolvimento | algoritmos, interface |
+| Mais chips, como outros STM32 e ESP32 | microcontroladores, emuladores |
+| Recortes na placa e contorno vindo de DXF | algoritmos, interface |
 
 ### Como começar
 
@@ -435,4 +577,4 @@ O PiscaLab é software livre, com licença GPL-3.0 ou posterior.
 
 O PiscaLab não envia nada sozinho. O que você anexar no GitHub fica público, então não mande um programa que precise ficar em segredo.
 
-Arduino, AVR, ESP32 e os outros nomes citados são marcas de seus donos. O PiscaLab não tem ligação com eles.
+Arduino, AVR, ESP32, STM32 e os outros nomes citados são marcas de seus donos. O PiscaLab não tem ligação com eles.

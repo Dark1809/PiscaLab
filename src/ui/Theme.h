@@ -11,6 +11,7 @@
 #pragma once
 
 #include <QColor>
+#include <QFont>
 #include <QString>
 #include <QVector>
 
@@ -39,6 +40,29 @@ public:
     // Gives the application palette the colours of the theme.
     static void applyPalette();
 };
+
+// While it lives, themed() gives the colours for paper: dark lines on white, or
+// only black and white. For drawing something to be printed.
+class PrintColours {
+public:
+    explicit PrintColours(bool colour);
+    ~PrintColours();
+    PrintColours(const PrintColours&) = delete;
+    PrintColours& operator=(const PrintColours&) = delete;
+
+    static bool blackOnly(); // printing without colours
+
+private:
+    const void* before_;
+};
+
+// A colour that the themes do not change (the glass of a display): as it is on
+// screen, and light instead of dark on paper, to save ink.
+QColor onPaper(const QColor& screen);
+
+// The same letters without ligatures: joined into one sign, the "fi" of
+// "Oficina" could not be searched for or copied from the PDF.
+QFont withoutLigatures(QFont font);
 
 // 0xRRGGBB of the reference theme -> colour of the current theme.
 QColor themed(QRgb reference, int alpha = 255);

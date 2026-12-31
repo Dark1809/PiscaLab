@@ -41,7 +41,7 @@ std::string topOf(const std::string& name) {
 
 } // namespace
 
-bool LibraryManager::exportZip(const fs::path& folder, const fs::path& zipPath, std::string* error) {
+bool LibraryManager::exportZip(const fs::path& folder, const fs::path& zipPath, std::string* error, bool keepFolder) {
     std::error_code ec;
     if (!fs::is_directory(folder, ec)) {
         if (error) *error = fillText(translate("Core", "%1 não é uma pasta."), {folder.string()});
@@ -53,11 +53,11 @@ bool LibraryManager::exportZip(const fs::path& folder, const fs::path& zipPath, 
         if (error) *error = zipPath.string() + ": " + translate("Core", "não foi possível criar o arquivo .zip.");
         return false;
     }
-    const std::string top = folder.filename().string();
+    const std::string top = keepFolder ? folder.filename().string() + "/" : std::string();
     bool ok = true;
     for (fs::recursive_directory_iterator it(folder, ec), end; ok && !ec && it != end; it.increment(ec)) {
         const fs::path rel = fs::relative(it->path(), folder);
-        const std::string name = top + "/" + rel.generic_string();
+        const std::string name = top + rel.generic_string();
         if (it->is_directory()) {
             zip_dir_add(z, name.c_str(), ZIP_FL_ENC_UTF_8);
         } else if (it->is_regular_file()) {

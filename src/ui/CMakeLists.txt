@@ -9,19 +9,44 @@ add_library(simc_ui STATIC
   AnalysisPanel.cpp AnalysisPanel.h
   UiText.cpp UiText.h
   EditorDocument.cpp EditorDocument.h
+  BoardCurrents.cpp BoardCurrents.h
+  BoardFile.cpp BoardFile.h
+  BoardText.cpp BoardText.h
+  BoardExport.cpp BoardExport.h
+  FootprintDialog.cpp FootprintDialog.h
+  FootprintView.cpp FootprintView.h
+  FootprintPicker.cpp FootprintPicker.h
+  FootprintGallery.cpp FootprintGallery.h
+  SymbolEditor.cpp SymbolEditor.h
+  OwnFootprints.cpp OwnFootprints.h
+  BoardView.cpp BoardView.h
+  OutlineCommands.cpp OutlineCommands.h
+  MillDialog.cpp MillDialog.h
+  MillView.cpp MillView.h
+  BoardPage.cpp BoardPage.h
+  Render3D.cpp Render3D.h
+  Board3DWindow.cpp
+  OrientationCube.cpp Board3DWindow.h
   SymbolPainter.cpp SymbolPainter.h
   SchematicView.cpp SchematicView.h
+  CardFilesBox.cpp
   PropertiesPanel.cpp PropertiesPanel.h
   LibraryPanel.cpp LibraryPanel.h
   QuickParts.cpp QuickParts.h
   LibraryDialog.cpp LibraryDialog.h
   SchematicFile.cpp SchematicFile.h
+  SchematicPrint.cpp SchematicPrint.h
+  SheetDialog.cpp SheetDialog.h
+  SheetPainter.cpp SheetPainter.h
+  PageBar.cpp
+  NotePainter.cpp NotePainter.h
   Examples.cpp Examples.h
   ExampleCatalog.cpp ExampleCatalog.h
   Brand.cpp Brand.h
   Theme.cpp Theme.h
   Language.cpp Language.h
   LibraryStrings.h
+  ProgramWatch.cpp ProgramWatch.h
   Project.cpp Project.h
   ProjectCard.cpp ProjectCard.h
   StartPage.cpp StartPage.h
@@ -30,6 +55,7 @@ add_library(simc_ui STATIC
   UpdateCheck.cpp UpdateCheck.h
   MultimeterPanel.cpp MultimeterPanel.h
   ScopePanel.cpp ScopePanel.h
+  SerialPanel.cpp SerialPanel.h
   LibraryPicker.cpp LibraryPicker.h
   Icons.cpp Icons.h
   ScreenFit.cpp ScreenFit.h
@@ -46,7 +72,7 @@ add_library(simc_ui STATIC
   ComponentCreator.cpp ComponentCreator.h)
 add_library(simc::ui ALIAS simc_ui)
 target_include_directories(simc_ui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(simc_ui PUBLIC simc::core simc::sim_analog_qt simc::sim_digital simc::instruments simc::library simc::modelgen simc::importer Qt6::Widgets
+target_link_libraries(simc_ui PUBLIC simc::core simc::sim_analog_qt simc::sim_digital simc::instruments simc::library simc::modelgen simc::importer simc::pcb Qt6::Widgets
   PRIVATE Qt6::Network PkgConfig::POPPLER_QT6)
 target_link_libraries(simc_ui PUBLIC simc::mcu)
 # Translations, inside the executable (":/idiomas/piscalab_en.qm").

@@ -2,7 +2,7 @@
 formato = 1
 nome = "Placa ESP32-C3 mini (16 pinos)"
 categoria = "Microcontroladores"
-descricao = "Placa bem pequena com o ESP32-C3 (vendida como Super Mini): duas fileiras de 8 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO8 que acende em 0 (LOW). Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o LED da placa."
+descricao = "Placa bem pequena com o ESP32-C3 (vendida como Super Mini): duas fileiras de 8 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO8 que acende em 0 (LOW). Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funciona ainda: Bluetooth. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o LED da placa."
 autor = "Colaboradores do PiscaLab"
 licenca = "CC0-1.0"
 base = "mcu"

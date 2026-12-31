@@ -25,16 +25,16 @@ COPY --from=qemu-source /qemu-esp32-fonte.tar.xz /
 FROM ubuntu:24.04 AS build
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     build-essential cmake pkg-config git locales qt6-base-dev libngspice0-dev ngspice catch2 \
-    libtomlplusplus-dev libzip-dev libsimavr-dev libelf-dev libpoppler-qt6-dev \
+    libtomlplusplus-dev libzip-dev libpoppler-qt6-dev libpolyclipping-dev \
     qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools \
     libglib2.0-0t64 libpixman-1-0 libslirp0 libgcrypt20 fonts-dejavu-core \
  && localedef -i pt_BR -f UTF-8 pt_BR.UTF-8
 COPY . /src
 COPY --from=esp32 /esp32/dist /src/build-esp32/dist
 WORKDIR /src
-RUN cmake -S . -B /build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DSIMC_WITH_SIMAVR=ON \
+RUN cmake -S . -B /build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
  && cmake --build /build -j"$(nproc)" \
- && QT_QPA_PLATFORM=offscreen ctest --test-dir /build --output-on-failure \
+ && QT_QPA_PLATFORM=offscreen ctest --test-dir /build -j"$(nproc)" --output-on-failure \
  && DESTDIR=/install cmake --install /build --strip
 
 # --- The same files as a .deb, to install with two clicks ("make deb") -------
@@ -47,7 +47,7 @@ COPY --from=deb-build /deb/ /
 FROM ubuntu:24.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     locales tzdata fonts-dejavu-core fonts-wqy-zenhei qt6-qpa-plugins libqt6widgets6t64 qt6-translations-l10n \
-    libngspice0 ngspice libtomlplusplus3t64 libzip4t64 libsimavr2 libelf1t64 libpoppler-qt6-3t64 \
+    libngspice0 ngspice libtomlplusplus3t64 libzip4t64 libpoppler-qt6-3t64 libpolyclipping22 \
     libglib2.0-0t64 libpixman-1-0 libslirp0 libgcrypt20 \
  && for l in pt_BR en_US zh_TW; do localedef -i $l -f UTF-8 $l.UTF-8 || exit 1; done \
  && rm -rf /var/lib/apt/lists/*

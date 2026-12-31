@@ -49,7 +49,7 @@ O botão **Baixar o PiscaLab** abre a página **Releases**:
 1. Rode `make deb` e `make appimage`. Eles criam `PiscaLab.deb`, `PiscaLab.AppImage` e
    `PiscaLab-fontes.tar` em `build-docker/`.
 2. No repositório, abra **Releases → Draft a new release**.
-3. Crie uma etiqueta, por exemplo `v0.1.0`, e anexe **os três** arquivos. As licenças
+3. Crie uma etiqueta, por exemplo `v0.2.1`, e anexe **os três** arquivos. As licenças
    pedem que as fontes fiquem junto dos instaladores.
 4. Clique em **Publish release**.
 
@@ -59,8 +59,8 @@ O PiscaLab das pessoas pergunta ao GitHub, uma vez por dia, qual é a última ve
 **Releases**. Se for maior que a delas, aparece o botão **Atualizar para…** no alto da
 janela. Para isso funcionar, a cada versão:
 
-1. Aumente o número em `CMakeLists.txt`: `project(PiscaLab VERSION 0.2.0 …)`.
+1. Aumente o número em `CMakeLists.txt`: `project(PiscaLab VERSION 0.2.1 …)`.
 2. Rode `make deb` e `make appimage`.
-3. Crie a release com a etiqueta do **mesmo número**, por exemplo `v0.2.0`, e escreva o que
-   mudou. Etiquetas com texto, como `v0.2.0-beta`, e releases marcadas como *pre-release*
+3. Crie a release com a etiqueta do **mesmo número**, por exemplo `v0.2.1`, e escreva o que
+   mudou. Etiquetas com texto, como `v0.2.1-beta`, e releases marcadas como *pre-release*
    não geram aviso.

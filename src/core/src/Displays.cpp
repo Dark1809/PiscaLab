@@ -80,18 +80,42 @@ std::string busBody(int gnd, int vcc, int sda, int scl, double ohms) {
            p(vcc) + " 4.7k\nRlg " + p(gnd) + " 0 1e9\nRlv " + p(vcc) + " 0 1e9\n";
 }
 
+// Module with SPI: what it draws, and pins that take almost nothing. `up`: the
+// ones with a pull-up, which may stay open; `led`: the light behind a screen.
+std::string spiBody(int pins, int gnd, int vcc, double ohms, std::vector<int> up, int led) {
+    const auto p = [](int pin) { return "p" + std::to_string(pin); };
+    std::string out = "Rvcc " + p(vcc) + " " + p(gnd) + " " + number(ohms) + "\nRlg " + p(gnd) + " 0 1e9\nRlv " + p(vcc) + " 0 1e9\n";
+    for (int pin = 1; pin <= pins; ++pin) {
+        if (pin == gnd || pin == vcc || pin == led) continue;
+        const bool high = std::find(up.begin(), up.end(), pin) != up.end();
+        out += "Rs" + std::to_string(pin) + " " + p(pin) + " " + (high ? p(vcc) + " 100k" : p(gnd) + " 1e6") + "\n";
+    }
+    if (led) out += "Rbl " + p(led) + " bl 33\nDbl bl " + p(gnd) + " dbl\nRll " + p(led) + " 0 1e9\n" + ledModel("dbl", 4);
+    return out;
+}
+
 const std::vector<std::string> kLcdAddresses = {"0x27", "0x3F"};
 const std::vector<std::string> kOledAddresses = {"0x3C", "0x3D"};
 
 } // namespace
 
 bool isSegmentKind(const std::string& kind) { return kind == "seg7" || kind == "seg7x4"; }
-bool isSmartDisplayKind(const std::string& kind) { return kind == "oled12864" || lcdSize(kind).first > 0; }
+bool isLedMatrixKind(const std::string& kind) { return kind == "matrix8x8" || kind == "matrix32x8"; }
+bool isSmartDisplayKind(const std::string& kind) {
+    return kind == "oled12864" || kind == "oled12864spi" || isLedMatrixKind(kind) || colourSize(kind).first > 0 || lcdSize(kind).first > 0;
+}
 bool isDisplayKind(const std::string& kind) { return isSegmentKind(kind) || isSmartDisplayKind(kind); }
 
 std::pair<int, int> lcdSize(const std::string& kind) {
     if (kind == "lcd1602" || kind == "lcd1602i2c") return {16, 2};
     if (kind == "lcd2004" || kind == "lcd2004i2c") return {20, 4};
+    return {0, 0};
+}
+
+std::pair<int, int> colourSize(const std::string& kind) {
+    if (kind == "tft240x320") return {240, 320};
+    if (kind == "tft128x160") return {128, 160};
+    if (kind == "tft240x240") return {240, 240};
     return {0, 0};
 }
 
@@ -129,6 +153,21 @@ std::vector<GenericPart::Spec> displaySpecs() {
                      [](const V&) { return busBody(1, 2, 3, 4, 220.0); }});
     s.push_back({"oled12864", "OLED", {"GND", "VCC", "SCL", "SDA"}, {oledAddress, oledScreen}, nullptr,
                  [](const V&) { return busBody(1, 2, 4, 3, 330.0); }});
+    s.push_back({"oled12864spi", "OLED", {"GND", "VCC", "D0", "D1", "RES", "DC", "CS"}, {oledScreen}, nullptr,
+                 [](const V&) { return spiBody(7, 1, 2, 330.0, {5, 7}, 0); }});
+    // The colour screens with the pins and names of the usual modules. Nothing
+    // is read from them yet, so MISO may stay open.
+    s.push_back({"tft240x320", "TFT", {"VCC", "GND", "CS", "RST", "DC", "MOSI", "SCK", "LED", "MISO"}, {}, nullptr,
+                 [](const V&) { return spiBody(9, 2, 1, 330.0, {3, 4}, 8); }});
+    s.back().optionalPins = {"MISO"};
+    s.push_back({"tft128x160", "TFT", {"LED", "SCK", "SDA", "A0", "RST", "CS", "GND", "VCC"}, {}, nullptr,
+                 [](const V&) { return spiBody(8, 7, 8, 1000.0, {5, 6}, 1); }});
+    s.push_back({"tft240x240", "TFT", {"GND", "VCC", "SCL", "SDA", "RES", "DC", "BLK"}, {}, nullptr,
+                 [](const V&) { return spiBody(7, 1, 2, 100.0, {5, 7}, 0); }});
+    s.back().optionalPins = {"BLK"};
+    for (const char* kind : {"matrix8x8", "matrix32x8"})
+        s.push_back({kind, "MT", {"VCC", "GND", "DIN", "CS", "CLK"}, {colour}, nullptr,
+                     [ohms = std::string(kind) == "matrix8x8" ? 100.0 : 25.0](const V&) { return spiBody(5, 2, 1, ohms, {}, 0); }});
     return s;
 }
 

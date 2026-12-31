@@ -9,28 +9,19 @@
 // file for details.
 
 #include "simc/mcu/BackendFactory.h"
-#include "simc/core/Text.h"
+#include "simc/mcu/AvrBackend.h"
 #include "simc/mcu/QemuBackend.h"
-#ifdef SIMC_HAVE_SIMAVR
-#include "simc/mcu/SimavrBackend.h"
-#endif
+#include "simc/mcu/Stm32Backend.h"
 
 namespace simc::mcu {
 
 std::unique_ptr<McuBackend> createBackend(const std::string& chip, double clock, const std::string& program,
-                                          std::string& error) {
+                                          std::string& error, const ChipMemory* kept, bool divideBy8) {
     std::unique_ptr<McuBackend> backend;
-    if (const EspChip* esp = espChip(chip)) {
-        backend = std::make_unique<QemuBackend>(*esp);
-    } else {
-#ifdef SIMC_HAVE_SIMAVR
-        backend = std::make_unique<SimavrBackend>(uint32_t(clock), chip);
-#else
-        (void)clock;
-        error = translate("Core", "este app foi compilado sem o simavr; instale libsimavr-dev e compile de novo (make deps)");
-        return nullptr;
-#endif
-    }
+    if (const EspChip* esp = espChip(chip)) backend = std::make_unique<QemuBackend>(*esp);
+    else if (stm32::chip(chip)) backend = std::make_unique<Stm32Backend>(chip);
+    else backend = std::make_unique<AvrBackend>(clock, chip, divideBy8);
+    if (kept && kept->chip == chip) backend->setMemory(*kept);
     if (!backend->load(program, error)) return nullptr;
     return backend;
 }

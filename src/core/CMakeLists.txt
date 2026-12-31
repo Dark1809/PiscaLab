@@ -10,6 +10,7 @@ add_library(simc_core
   src/Netlist.cpp
   src/ComponentFactory.cpp
   src/Schematic.cpp
+  src/Sheet.cpp
   src/Logic.cpp
   src/Digital.cpp
   src/LogicBlocks.cpp
@@ -17,9 +18,13 @@ add_library(simc_core
   src/Semiconductors.cpp
   src/GenericParts.cpp
   src/Displays.cpp
+  src/Connectors.cpp
+  src/CardDisk.cpp
+  src/Modules.cpp
   src/DeviceCurves.cpp
   src/MonteCarlo.cpp
-  src/BoxPart.cpp)
+  src/BoxPart.cpp
+  src/AvrClock.cpp)
 add_library(simc::core ALIAS simc_core)
 target_include_directories(simc_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set_target_properties(simc_core PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)

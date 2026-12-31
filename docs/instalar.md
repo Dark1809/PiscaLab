@@ -65,7 +65,7 @@ instale antes, pelo gerenciador de pacotes dele, estas ferramentas e as bibliote
 - compilador C++17, CMake 3.21 ou mais novo, pkg-config e git;
 - Qt 6.2 ou mais novo: base (Widgets e Network) e ferramentas de tradução (Linguist);
 - ngspice com a biblioteca compartilhada (`libngspice`) e os modelos digitais (XSPICE);
-- Poppler para Qt 6, libzip, toml++, simavr, libelf e Catch2 3;
+- Poppler para Qt 6, libzip, toml++, Clipper 6 (polyclipping) e Catch2 3;
 - para o ESP32: Ninja, Python 3 com venv, flex, bison, GLib, pixman, libslirp e libgcrypt.
 
 Depois, `make` compila e `make esp32` prepara o ESP32. Esse caminho ainda não foi

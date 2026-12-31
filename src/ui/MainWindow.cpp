@@ -15,6 +15,7 @@
 
 #include "AnalysisPanel.h"
 #include "DiagnosticText.h"
+#include "BoardPage.h"
 #include "EditorDocument.h"
 #include "Examples.h"
 #include "ExampleCatalog.h"
@@ -23,6 +24,10 @@
 #include "BugReportDialog.h"
 #include "Icons.h"
 #include "NewProjectDialog.h"
+#include "PageBar.h"
+#include "SchematicPrint.h"
+#include "SheetDialog.h"
+#include "ProgramWatch.h"
 #include "Project.h"
 #include "StartPage.h"
 #include "LibraryDialog.h"
@@ -30,6 +35,7 @@
 #include "LogicAnalyzerView.h"
 #include "MultimeterPanel.h"
 #include "ScopePanel.h"
+#include "SerialPanel.h"
 #include "ToolBox.h"
 #include "QuickParts.h"
 #include "PropertiesPanel.h"
@@ -43,7 +49,9 @@
 #include "UiText.h"
 #include "WaveformView.h"
 
+#include "simc/pcb/KicadFootprint.h"
 #include "simc/core/BoxPart.h"
+#include "simc/core/Modules.h"
 #include "simc/core/Digital.h"
 #include "simc/core/MonteCarlo.h"
 #include "simc/core/Semiconductors.h"
@@ -56,6 +64,9 @@
 #include "simc/sim/McuCoSim.h"
 #include "simc/sim/NgspiceEngine.h"
 #include "simc/mcu/BackendFactory.h"
+#include "simc/mcu/Firmware.h"
+#include "simc/core/AvrClock.h"
+#include "simc/mcu/Esp32Image.h"
 
 #include <QAction>
 #include <QActionGroup>
@@ -65,6 +76,7 @@
 #include <QListWidget>
 #include <QSettings>
 #include <QCloseEvent>
+#include <QElapsedTimer>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
@@ -149,11 +161,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(&runner_, &SimulationRunner::started, this, &MainWindow::onStarted);
     connect(&runner_, &SimulationRunner::progress, this, &MainWindow::onProgress);
     connect(&runner_, &SimulationRunner::finished, this, &MainWindow::onFinished);
+    programs_ = new ProgramWatch(this);
+    connect(programs_, &ProgramWatch::changed, this, &MainWindow::onProgramsChanged);
     connect(doc_, &EditorDocument::changed, this, &MainWindow::onDocumentChanged);
+    connect(doc_, &EditorDocument::pageChanged, this, &MainWindow::onPageChanged);
     connect(doc_->undoStack(), &QUndoStack::cleanChanged, this, &MainWindow::updateTitle);
+    connect(doc_->boardStack(), &QUndoStack::cleanChanged, this, &MainWindow::updateTitle);
+    connect(doc_, &EditorDocument::memoryChanged, this, &MainWindow::updateTitle);
 
     defaultAnalysis_ = analysisPanel_->state();
-    circuits_.push_back({doc_, freeTitle(), {}, defaultAnalysis_, true});
+    circuits_.push_back({doc_, freeTitle(), {}, defaultAnalysis_, true, false});
     current_ = 0;
     doc_->reset(Examples::rc());
     QMetaObject::invokeMethod(view_, &SchematicView::fitToView, Qt::QueuedConnection);
@@ -166,6 +183,8 @@ MainWindow::~MainWindow() {
     // The history says goodbye while the other circuits are already gone.
     disconnect(doc_, nullptr, this, nullptr);
     disconnect(doc_->undoStack(), nullptr, this, nullptr);
+    disconnect(doc_->boardStack(), nullptr, this, nullptr);
+    if (board_) board_->stopWork();
 }
 
 void MainWindow::buildUi() {
@@ -236,6 +255,15 @@ void MainWindow::buildUi() {
     top->addAction(runAction_);
     top->addAction(stopAction_);
     if (auto* b = top->widgetForAction(runAction_)) b->setObjectName("runButton");
+    boardAction_ = new QAction(tr("Placa (PCB)"), this);
+    boardAction_->setToolTip(tr("Montar a placa de circuito impresso deste circuito (F6)"));
+    boardAction_->setShortcut(Qt::Key_F6);
+    connect(boardAction_, &QAction::triggered, this, [this] {
+        if (onBoardPage()) showSchematic();
+        else showBoard();
+    });
+    top->addAction(boardAction_);
+    addAction(boardAction_); // the bar is hidden while the board is in front
     timeLabel_ = new QLabel(tr("editando · simulação parada"));
     timeLabel_->setObjectName("timeLabel");
     timeAction_ = top->addWidget(timeLabel_);
@@ -257,7 +285,9 @@ void MainWindow::buildUi() {
     propertiesAction_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_2));
     resultsAction_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_3));
     multimeterAction_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_4));
-    for (QAction* a : {libraryAction_, propertiesAction_, resultsAction_, multimeterAction_}) {
+    serialAction_ = new QAction(tr("Monitor serial"), this);
+    serialAction_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_6));
+    for (QAction* a : {libraryAction_, propertiesAction_, resultsAction_, multimeterAction_, serialAction_}) {
         a->setCheckable(true);
         a->setToolTip(tr("Mostrar ou esconder (%1)").arg(a->shortcut().toString()));
         addAction(a);
@@ -266,7 +296,7 @@ void MainWindow::buildUi() {
     // Floating tool box over the drawing (like EasyEDA).
     toolBox_ = new ToolBox(view_);
     const std::pair<C, const char*> tools[] = {
-        {C::Select, "select"}, {C::Wire, "wire"},     {C::Label, "label"},   {C::Move, "move"},
+        {C::Select, "select"}, {C::Wire, "wire"},     {C::Label, "label"},   {C::Box, "box"}, {C::Text, "text"}, {C::Move, "move"},
         {C::Rotate, "rotate"}, {C::Mirror, "mirror"}, {C::Delete, "delete"}};
     for (const auto& [c, icon] : tools) toolBox_->addTool(view_->action(c), QString::fromLatin1(icon));
     toolBox_->addSeparator();
@@ -280,6 +310,7 @@ void MainWindow::buildUi() {
     toolBox_->addTool(view_->action(C::AddComponent), QStringLiteral("library"));
     toolBox_->addTool(resultsAction_, QStringLiteral("scope"));
     toolBox_->addTool(multimeterAction_, QStringLiteral("meter"));
+    toolBox_->addTool(serialAction_, QStringLiteral("serial"));
     quickParts_ = new QuickParts(libs_.get(), view_, toolBox_);
     quickPartsAction_ = new QAction(tr("Componentes básicos"), this);
     quickPartsAction_->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_5));
@@ -366,6 +397,16 @@ void MainWindow::buildUi() {
     rightColumn_ = right;
     connect(library_, &LibraryPanel::manageRequested, this, &MainWindow::showLibraries);
     connect(properties_, &PropertiesPanel::saveToLibraryRequested, this, [this](int id) { saveToLibrary(id); });
+    connect(properties_, &PropertiesPanel::choose3DRequested, this, [this](int id) {
+        const auto* part = doc_->schematic().part(id);
+        if (!part) return;
+        const std::string reference = part->component->reference();
+        // Later: the panel that asked is rebuilt when the board opens.
+        QTimer::singleShot(0, this, [this, reference] {
+            showBoard();
+            if (board_) board_->chooseIn3D(reference);
+        });
+    });
     connect(properties_, &PropertiesPanel::editModelRequested, this, [this](int id) { editModel(id); });
     connect(properties_, &PropertiesPanel::editPartRequested, this, [this](int id) { createComponent(id); });
     connect(properties_, &PropertiesPanel::variantRequested, this,
@@ -374,7 +415,34 @@ void MainWindow::buildUi() {
 
     auto* split = new QSplitter;
     split->addWidget(library_);
-    split->addWidget(view_);
+    // The serial monitor goes under the drawing, to see both at once.
+    serial_ = new SerialPanel;
+    auto* middle = new QSplitter(Qt::Vertical);
+    auto* sheets = new QWidget;
+    auto* sheetsColumn = new QVBoxLayout(sheets);
+    sheetsColumn->setContentsMargins(0, 0, 0, 0);
+    sheetsColumn->setSpacing(0);
+    sheetsColumn->addWidget(view_, 1);
+    pageBar_ = new PageBar(doc_);
+    sheetsColumn->addWidget(pageBar_);
+    connect(pageBar_, &PageBar::propertiesRequested, this, [this] { editSheet(true); });
+    middle->addWidget(sheets);
+    middle->addWidget(serial_);
+    middle->setStretchFactor(0, 1);
+    middle->setSizes({600, 230});
+    middle->setChildrenCollapsible(false);
+    serial_->hide();
+    connect(serialAction_, &QAction::toggled, this, [this](bool on) {
+        // A drawing that filled its area fills the new one.
+        if (view_->isFitted()) QTimer::singleShot(0, view_, &SchematicView::fitToView);
+        serial_->setVisible(on);
+        if (on && simulating_ && talking_) statusLabel_->setText(tr("Microcontrolador rodando em tempo real. Parar encerra."));
+    });
+    connect(serial_, &SerialPanel::typed, this, [this](const QString& chip, const QByteArray& bytes) {
+        if (talking_ && !talking_->sendSerial(chip.toStdString(), bytes.toStdString()))
+            statusLabel_->setText(tr("%1 está sem programa: ninguém recebeu o texto.").arg(chip));
+    });
+    split->addWidget(middle);
     split->addWidget(right);
     split->setStretchFactor(1, 1);
     split->setSizes({210, 1000, 250});
@@ -431,6 +499,7 @@ void MainWindow::buildUi() {
 
     // Status bar: state, cursor, warnings.
     statusLabel_ = new QLabel(tr("Pronto."));
+    statusLabel_->setObjectName("statusText");
     coordLabel_ = new QLabel;
     coordLabel_->setObjectName("coordLabel");
     warningLabel_ = new QLabel;
@@ -445,10 +514,11 @@ void MainWindow::buildUi() {
     statusBar()->addPermanentWidget(warningLabel_);
 
     connect(view_, &SchematicView::inputChanged, this, &MainWindow::onInputChanged);
+    connect(view_, &SchematicView::sheetRequested, this, [this] { editSheet(); });
     connect(view_, &SchematicView::instrumentActivated, this, &MainWindow::onInstrumentActivated);
     connect(view_, &SchematicView::plotPointRequested, this, [this](GridPoint p) {
         // Which net is under the click: the same as a voltage probe there.
-        Schematic copy(doc_->schematic());
+        Schematic copy(doc_->pageInCircuit() ? doc_->circuit() : doc_->pageDrawing());
         const int id = copy.addProbe(Probe{0, ProbeKind::Voltage, p, {}});
         auto b = copy.buildCircuit();
         Diagnostics d;
@@ -463,7 +533,7 @@ void MainWindow::buildUi() {
         toggleSignal("v:" + net);
     });
     connect(view_, &SchematicView::plotPartRequested, this, [this](int partId) {
-        auto b = doc_->schematic().buildCircuit();
+        auto b = doc_->circuit().buildCircuit();
         const auto it = b.partToComponent.find(partId);
         if (it == b.partToComponent.end()) return;
         if (const Component* c = b.circuit->find(it->second)) toggleSignal("i:" + c->spiceName());
@@ -494,6 +564,15 @@ void MainWindow::buildUi() {
         QToolButton:hover { background: #1a2130; }
         QToolButton:checked { background: #1e2a40; border-color: #3a5a99; }
         QToolBar#topBar QToolButton { border-color: #2a3344; background: #1a2130; padding: 4px 12px; }
+        QToolBar#boardBar { border-bottom: 1px solid #1c2433; padding: 3px 4px; }
+        QWidget#outlineBar { background: #10151f; border-bottom: 1px solid #1c2433; }
+        QWidget#outlineBar QToolButton { padding: 3px 8px; }
+        QToolBar#boardBar QToolButton { padding: 5px 9px; }
+        QToolBar#boardBar QToolButton#makeBoardButton { background: #2fd27a; color: #08130c; font-weight: bold; }
+        QToolBar#boardBar QToolButton#makeBoardButton:hover { background: #4be092; }
+        QToolBar#boardBar QToolButton#makeBoardButton:disabled { background: #1d3a2a; color: #6f8f7c; }
+        QLabel#boardStep { padding: 3px 0; }
+        QWidget#boardStatus, QWidget#boardStatus QLabel { background: #0d1119; }
         QWidget#corner, QLabel#cornerVersion { background: #0d1119; }
         QLabel#cornerVersion { color: #9aa4b5; }
         QToolButton#cornerReport { background: #1a2130; padding: 3px 10px; }
@@ -505,6 +584,14 @@ void MainWindow::buildUi() {
             max-width: 240px; }
         QTabBar#circuitTabs::tab:hover { background: #1a2130; }
         QTabBar#circuitTabs::tab:selected { background: #1e2a40; color: #e6eaf2; border-color: #3a5a99; }
+        QTabBar#pageTabs::tab { background: #151b27; color: #9aa4b5; padding: 3px 10px; margin-right: 3px;
+            border: 1px solid #2a3344; border-top: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px;
+            max-width: 200px; }
+        QTabBar#pageTabs::tab:hover { background: #1a2130; }
+        QTabBar#pageTabs::tab:selected { background: #1e2a40; color: #e6eaf2; border-color: #3a5a99; }
+        QToolButton#newPage { font-weight: bold; padding: 0 7px; }
+        QToolButton#linkPages { padding: 2px 8px; }
+        QToolButton#linkPages::menu-indicator { image: none; width: 0; }
         QToolButton#closeTab { padding: 0 4px; border: none; border-radius: 4px; color: #9aa4b5; }
         QToolButton#closeTab:hover { background: #2a3344; color: #e6eaf2; }
         QToolButton#newTab { font-size: 16px; font-weight: bold; padding: 1px 9px; }
@@ -580,17 +667,38 @@ void MainWindow::buildUi() {
 }
 
 void MainWindow::createComponent(int partId) {
-    ComponentCreator dialog(libs_.get(), &doc_->schematic(), this);
+    ComponentCreator dialog(libs_.get(), &doc_->circuit(), this);
     connect(&dialog, &ComponentCreator::saved, library_, &LibraryPanel::reloadLibrary);
     if (const Part* part = partId > 0 ? doc_->schematic().part(partId) : nullptr)
         if (const BoxDefinition* d = part->component->boxDefinition()) {
-            dialog.editPart(*d, QString::fromStdString(d->title));
-            connect(&dialog, &ComponentCreator::applied, this, [this, partId](const BoxDefinition& nd, const QString&) {
+            BoxDefinition now = *d;
+            const std::string reference = part->component->reference();
+            const auto& parts = doc_->board().parts;
+            // What it uses on the board of this project wins.
+            if (const auto on = std::find_if(parts.begin(), parts.end(), [&](const auto& p) { return !p.boardOnly && p.reference == reference; });
+                on != parts.end() && !on->footprint.empty()) {
+                now.footprint = pcb::footprintText(on->footprint);
+                now.footprintPins = on->pins;
+            }
+            dialog.editPart(now, QString::fromStdString(d->title));
+            connect(&dialog, &ComponentCreator::applied, this, [this, partId, reference](const BoxDefinition& nd, const QString&) {
                 doc_->edit(tr("Editar componente"), [&](Schematic& s) {
                     Part* p = s.part(partId);
                     auto* box = p ? dynamic_cast<BoxPart*>(p->component.get()) : nullptr;
                     if (!box) return false;
                     box->setDefinition(nd);
+                    return true;
+                });
+                const Part* p = doc_->schematic().part(partId);
+                const std::string id = pcb::footprintId(nd.footprint);
+                const auto f = p ? pcb::makeFootprint(id) : std::nullopt;
+                if (!f) return;
+                doc_->editBoard(tr("Editar componente"), [&](pcb::Board& b) {
+                    pcb::BoardPart* on = b.partByReference(reference);
+                    if (!on || on->boardOnly) return false;
+                    const pcb::FootprintChoice c{id, nd.footprintPins.empty() ? pcb::pinsInOrder(*p->component, *f) : nd.footprintPins, {}, {}};
+                    if (on->footprint == c.footprint && on->pins == c.pins) return false;
+                    pcb::setFootprint(b, on->id, c);
                     return true;
                 });
             });
@@ -741,6 +849,13 @@ bool MainWindow::saveToLibrary(int partId, const QString& givenName) {
     v.parameters.clear();
     for (const auto& info : c.parameters())
         if (const auto value = c.parameter(info.key)) v.parameters.emplace_back(info.key, *value);
+    // As it is mounted on the board of this project.
+    if (const auto on = std::find_if(doc_->board().parts.begin(), doc_->board().parts.end(), [&](const auto& p) { return p.reference == c.reference(); });
+        on != doc_->board().parts.end() && !on->boardOnly && !on->footprint.empty()) {
+        library::setFootprint(v, pcb::footprintText(on->footprint), on->pins);
+    } else if (const BoxDefinition* box = c.boxDefinition(); box && !box->footprint.empty()) {
+        library::setFootprint(v, box->footprint, box->footprintPins);
+    }
     def.variants = {v};
     if (const BoxDefinition* box = c.boxDefinition()) {
         def.box = *box;
@@ -780,6 +895,12 @@ void MainWindow::buildMenus() {
     editorActions_ << withKey(file, tr("Salvar"), QKeySequence::Save, this, [this] { save(false); });
     editorActions_ << withKey(file, tr("Salvar como…"), QKeySequence::SaveAs, this, [this] { save(true); });
     editorActions_ << withKey(file, tr("Fechar a aba"), QKeySequence::Close, this, [this] { closeCircuit(current_); });
+    file->addSeparator();
+    sheetAction_ = file->addAction(tr("Folha do esquema…"), this, [this] { editSheet(); });
+    sheetAction_->setObjectName(QStringLiteral("editSheet"));
+    QAction* pdfAction = withKey(file, tr("Exportar esquema em PDF…"), QKeySequence::Print, this, [this] { exportSchematic(); });
+    pdfAction->setObjectName(QStringLiteral("exportSchematic"));
+    editorActions_ << sheetAction_ << pdfAction;
     file->addSeparator();
     auto* examples = file->addMenu(tr("Abrir exemplo"));
     for (const auto& ex : exampleCatalog(libs_->paths().basicLibrary))
@@ -833,9 +954,11 @@ void MainWindow::buildMenus() {
     edit->addSeparator();
     for (C c : {C::Copy, C::Paste, C::Delete, C::SelectAll}) edit->addAction(view_->action(c));
     edit->addSeparator();
-    for (C c : {C::AddComponent, C::Wire, C::Label, C::Move, C::Rotate, C::Mirror}) edit->addAction(view_->action(c));
+    for (C c : {C::AddComponent, C::Wire, C::Label, C::Box, C::Text, C::Move, C::Rotate, C::Mirror}) edit->addAction(view_->action(c));
 
     auto* viewMenu = menuBar()->addMenu(tr("&Ver"));
+    viewMenu->addAction(boardAction_);
+    viewMenu->addSeparator();
     viewMenu->addAction(view_->action(C::Fit));
     viewMenu->addAction(view_->action(C::GridSnap));
     viewMenu->addSeparator();
@@ -843,6 +966,7 @@ void MainWindow::buildMenus() {
     viewMenu->addAction(propertiesAction_);
     viewMenu->addAction(resultsAction_);
     viewMenu->addAction(multimeterAction_);
+    viewMenu->addAction(serialAction_);
     viewMenu->addAction(quickPartsAction_);
     viewMenu->addSeparator();
     // Also from the start screen, where this menu is hidden.
@@ -877,7 +1001,8 @@ void MainWindow::buildMenus() {
     sim->addAction(view_->action(C::DmmMinus));
 
     editorMenus_ = {edit, viewMenu, sim};
-    editorActions_ << libraryAction_ << propertiesAction_ << resultsAction_ << multimeterAction_ << quickPartsAction_;
+    drawingActions_ = {libraryAction_, propertiesAction_, resultsAction_, multimeterAction_, serialAction_, quickPartsAction_};
+    editorActions_ << drawingActions_ << boardAction_;
 
     auto* prefs = menuBar()->addMenu(tr("&Preferências"));
     auto choices = [this, prefs](const QString& title, const auto& items, const QString& current, auto choose) {
@@ -999,7 +1124,8 @@ void MainWindow::updateTitle() {
 }
 
 bool MainWindow::maybeSave() {
-    if (simulating_) stopSimulation(); // opening or closing ends the simulation
+    finishRun(); // closing ends the simulation
+    if (simulating_) stopSimulation();
     if (current_ < 0 || !doc_->isModified()) return true;
     const auto answer = QMessageBox::question(
         this, tr("Salvar alterações?"),
@@ -1023,7 +1149,7 @@ bool MainWindow::save(bool askPath) {
         }
     }
     QString error;
-    if (!SchematicFile::save(doc_->schematic(), path, &error)) {
+    if (!SchematicFile::save(doc_->schematic(), path, &error, &doc_->board(), &doc_->memories())) {
         QMessageBox::warning(this, tr("Não foi possível salvar"), error);
         return false;
     }
@@ -1032,6 +1158,93 @@ bool MainWindow::save(bool askPath) {
     RecentProjects::add(path);
     statusLabel_->setText(tr("Salvo em %1.").arg(path));
     updateTitle();
+    return true;
+}
+
+bool MainWindow::editSheet(bool properties) {
+    if (current_ < 0 || simulating_) return false;
+    const int slot = doc_->page();
+    const Schematic& all = doc_->schematic();
+    const bool several = all.pages().size() > 1;
+    SheetDialog dialog(doc_->pageDrawing(), circuitName(circuits_[current_]), this);
+    if (properties || several) dialog.setPages(all, slot);
+    if (properties) dialog.setShown(all.sheet(slot).shown);
+    if (dialog.exec() != QDialog::Accepted) return false;
+    const DrawingSheet before = all.sheet(slot), after = dialog.sheet();
+    const std::string name = dialog.pageName().toStdString();
+    const auto links = dialog.links();
+    int place = 0;
+    while (all.pages()[place].slot != slot) ++place;
+    const bool renamed = !name.empty() && name != UiText::pageName(all, place).toStdString();
+    const bool relinked = std::any_of(links.begin(), links.end(), [&](const auto& l) { return all.linked(slot, l.first) != l.second; });
+    if (!before.shown && !after.shown && !renamed && !relinked) return false;
+    const QString what = renamed || relinked ? tr("Propriedades da folha")
+                         : !after.shown      ? tr("Tirar a folha")
+                         : before.shown      ? tr("Mudar a folha")
+                                             : tr("Pôr a folha %1").arg(QLatin1String(DrawingSheet::paperName(after.paper)));
+    doc_->edit(what, [&](Schematic& s) {
+        s.setSheet(after, slot);
+        if (renamed) s.renamePage(slot, name);
+        for (const auto& [other, on] : links) s.setLinked(slot, other, on);
+        return true;
+    });
+    const bool moved = before.shown != after.shown || before.paper != after.paper || before.landscape != after.landscape ||
+                       before.step != after.step || before.x != after.x || before.y != after.y;
+    if (moved) view_->fitToView();
+    return after.shown;
+}
+
+bool MainWindow::exportSchematic(QString path) {
+    if (current_ < 0) return false;
+    // The page comes first: without it there is nothing to lay on the paper.
+    if (!doc_->pageDrawing().sheet().shown) {
+        if (simulating_) {
+            statusLabel_->setText(tr("Aperte Parar antes de criar a folha do esquema."));
+            return false;
+        }
+        if (!editSheet()) return false;
+    }
+    // The other sheets that have no frame yet come out with one like this;
+    // the empty ones are left out.
+    const DrawingSheet like = doc_->schematic().sheet(doc_->page());
+    Schematic all = doc_->schematic();
+    std::set<int> used;
+    for (int i = 0; i < int(doc_->schematic().pages().size()); ++i) {
+        const int slot = doc_->schematic().pages()[i].slot;
+        const Schematic one = doc_->schematic().only({slot});
+        if (!one.sheet().shown && one.empty()) continue;
+        used.insert(slot);
+        if (one.sheet().shown) continue;
+        DrawingSheet fresh = SheetDialog::suggested(one, UiText::pageName(all, i));
+        fresh.company = like.company;
+        fresh.author = like.author;
+        fresh.logo = like.logo;
+        fresh.date = like.date;
+        fresh.revision = like.revision;
+        all.setSheet(fresh, slot);
+    }
+    if (used.size() < all.pages().size()) {
+        all = all.only(used);
+        auto pages = all.pages(); // counted again, without the empty ones
+        for (auto& p : pages) p.sheet.place = p.sheet.total = 0;
+        all.setPages(std::move(pages));
+    }
+    PrintDialog dialog(all, doc_->page(), this);
+    if (dialog.exec() != QDialog::Accepted) return false;
+    const QString name = circuitName(circuits_[current_]);
+    if (path.isEmpty()) {
+        const QString folder = doc_->filePath().isEmpty() ? fileDialogFolder() : QFileInfo(doc_->filePath()).absolutePath();
+        const QString file = name + QStringLiteral("-esquema") + (dialog.paper() ? '-' + QString::fromLatin1(DrawingSheet::paperName(*dialog.paper())) : QString()) + QStringLiteral(".pdf");
+        path = QFileDialog::getSaveFileName(this, tr("Salvar o esquema em PDF"), QDir(folder).filePath(file), tr("PDF (*.pdf)"));
+        if (path.isEmpty()) return false;
+        if (!path.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive)) path += QStringLiteral(".pdf");
+    }
+    QString error;
+    if (!SchematicPrint::pdf(dialog.chosen(), dialog.paper(), dialog.colour(), like.title.empty() ? name : QString::fromStdString(like.title), path, &error)) {
+        QMessageBox::warning(this, tr("Não foi possível exportar"), error);
+        return false;
+    }
+    statusLabel_->setText(tr("Salvo em %1.").arg(path));
     return true;
 }
 
@@ -1067,19 +1280,20 @@ static bool needsAccurateMode(const Schematic& s) {
     return std::any_of(s.parts().begin(), s.parts().end(), [](const Part& p) {
         const std::string kind = p.component->kindId();
         if (kind == "vgen") return p.component->parameter("wave").value_or(0.0) != 0.0; // DC is a plain supply
-        return !p.component->isDigital() && kind != "ground" && kind != "vdc" && kind != "vterm";
+        return !p.component->isDigital() && kind != "ground" && kind != "vdc" && kind != "vterm" &&
+               !p.component->isPassThrough() && kind != "conn-dc" && kind != "conn-usbc"; // plain supplies
     });
 }
 
-// Values that a live run may keep for the graphs before it ends (240 MB).
-static constexpr double kMaxStored = 30e6;
+// Where a live run ends if nobody stops it: ngspice needs an end.
+static constexpr double kLiveLimit = 24 * 3600.0;
 
 // What the loose inputs of logic parts do to the circuit, or nothing.
 static QString looseInputsNotice(const Circuit& circuit, const NetMap& nets) {
     std::set<std::string> fed; // nets where a level may come from
     for (const auto& c : circuit.components())
         for (int i = 0; i < c->pinCount(); ++i)
-            if (!c->isDigital() || c->pins()[i].role == PinRole::Output) fed.insert(nets.netOf(c->pin(i)));
+            if (!c->isPassThrough() && (!c->isDigital() || c->pins()[i].role == PinRole::Output)) fed.insert(nets.netOf(c->pin(i)));
     QStringList loose;
     for (const auto& c : circuit.components())
         for (int i = 0; c->isDigital() && i < c->pinCount(); ++i)
@@ -1092,14 +1306,14 @@ static QString looseInputsNotice(const Circuit& circuit, const NetMap& nets) {
     return MainWindow::tr("Falta fio em: %1 · Entrada solta não é 0 nem 1, e a peça não funciona direito · Ligue no GND para 0 ou no +5 V para 1").arg(names);
 }
 
-void MainWindow::openInEditor(Schematic s, const QString& path, const QString& title) {
+void MainWindow::openInEditor(Schematic s, const QString& path, const QString& title, pcb::Board board, EditorDocument::Memories memories) {
     leaveCircuit();
     // A blank circuit that nobody touched gives its place.
-    const bool reuse = current_ >= 0 && doc_->filePath().isEmpty() && doc_->undoStack()->count() == 0 &&
+    const bool reuse = current_ >= 0 && doc_->filePath().isEmpty() && doc_->undoStack()->count() == 0 && !doc_->board().started &&
                        (circuits_[current_].untouched || doc_->schematic().empty());
     if (!reuse) {
         EditorDocument* doc = current_ < 0 ? doc_ : new EditorDocument(this);
-        circuits_.push_back({doc, {}, {}, defaultAnalysis_, false});
+        circuits_.push_back({doc, {}, {}, defaultAnalysis_, false, false});
         current_ = circuitCount() - 1;
     }
     circuits_[current_].untouched = false;
@@ -1108,7 +1322,7 @@ void MainWindow::openInEditor(Schematic s, const QString& path, const QString& t
     showEditor();
     const bool digital = std::any_of(s.parts().begin(), s.parts().end(), [](const Part& p) { return p.component->isDigital(); });
     if (digital) analysisPanel_->setDigitalMode(needsAccurateMode(s) ? AnalysisPanel::DigitalMode::Accurate : AnalysisPanel::DigitalMode::Fast);
-    doc_->reset(std::move(s), path);
+    doc_->reset(std::move(s), path, std::move(board), std::move(memories));
     // The editor gets its final size only after this event.
     QMetaObject::invokeMethod(view_, &SchematicView::fitToView, Qt::QueuedConnection);
     view_->setFocus();
@@ -1122,6 +1336,8 @@ void MainWindow::leaveCircuit() {
     if (simulating_) stopSimulation();
     dropRun();
     if (current_ < 0) return;
+    if (board_) board_->stopWork();
+    if (!onStartPage()) circuits_[current_].onBoard = onBoardPage();
     circuits_[current_].viewport = view_->viewport();
     circuits_[current_].analysis = analysisPanel_->state();
 }
@@ -1138,18 +1354,25 @@ void MainWindow::clearResults() {
     measureTable_->setRowCount(0);
     netlistView_->clear();
     logView_->clear();
+    ++serialRun_;
+    serial_->reset();
     updateMultimeter();
 }
 
 void MainWindow::useDocument(EditorDocument* doc) {
     disconnect(doc_, nullptr, this, nullptr);
     disconnect(doc_->undoStack(), nullptr, this, nullptr);
+    disconnect(doc_->boardStack(), nullptr, this, nullptr);
     doc_ = doc;
     connect(doc_, &EditorDocument::changed, this, &MainWindow::onDocumentChanged);
     connect(doc_->undoStack(), &QUndoStack::cleanChanged, this, &MainWindow::updateTitle);
+    connect(doc_->boardStack(), &QUndoStack::cleanChanged, this, &MainWindow::updateTitle);
+    connect(doc_, &EditorDocument::memoryChanged, this, &MainWindow::updateTitle);
+    if (board_) board_->setDocument(doc_);
     view_->setDocument(doc_);
     library_->setDocument(doc_);
     properties_->setDocument(doc_);
+    pageBar_->setDocument(doc_);
     clearResults();
     onDocumentChanged();
 }
@@ -1170,11 +1393,13 @@ void MainWindow::activateCircuit(int index) {
     restoreCircuit(index);
     showEditor();
     view_->setFocus();
+    if (circuits_[index].onBoard) showBoard();
     if (stopped) statusLabel_->setText(tr("A simulação parou, porque você mudou de aba."));
 }
 
 bool MainWindow::closeCircuit(int index) {
     if (index < 0 || index >= circuitCount()) return true;
+    if (index == current_) finishRun();
     if (circuits_[index].doc->isModified()) {
         activateCircuit(index); // the user sees what the question is about
         if (!maybeSave()) return false;
@@ -1206,6 +1431,7 @@ void MainWindow::removeCircuit(int index) {
     if (!home) {
         showEditor();
         view_->setFocus();
+        if (circuits_[current_].onBoard) showBoard();
     }
     updateTitle();
 }
@@ -1303,7 +1529,7 @@ void MainWindow::showEditor() {
 // in this order: the computed step, the simulation time, and at last the
 // analysis settings, which go to a row of their own.
 void MainWindow::fitTopBar() {
-    if (onStartPage()) {
+    if (onStartPage() || onBoardPage()) {
         analysisRow_->hide();
         return;
     }
@@ -1344,6 +1570,75 @@ void MainWindow::resizeEvent(QResizeEvent* e) {
 
 bool MainWindow::onStartPage() const { return start_ && pages_->currentWidget() == start_; }
 
+// --- printed circuit board ------------------------------------------------------
+
+bool MainWindow::onBoardPage() const { return board_ && pages_->currentWidget() == board_; }
+
+void MainWindow::showBoard() {
+    if (current_ < 0 || onBoardPage()) return;
+    if (QWidget* w = focusWidget()) w->clearFocus(); // a value being typed
+    if (simulating_) stopSimulation();
+    if (!board_) {
+        board_ = new BoardPage(doc_);
+        pcb::PartInfo info;
+        info.value = [](const Component& c) {
+            // A chip has no value: its name says what to buy.
+            if (const BoxDefinition* d = c.boxDefinition(); d && !d->title.empty()) return d->title;
+            return UiText::valueText(c).toStdString();
+        };
+        info.footprint = [this](const Component& c) {
+            pcb::FootprintChoice choice;
+            // A part made by the user carries its own.
+            if (const BoxDefinition* d = c.boxDefinition(); d && !d->footprint.empty()) {
+                choice.footprint = d->footprint;
+                choice.pins = d->footprintPins;
+            } else {
+                const auto r = c.libraryId().empty() ? std::nullopt : libs_->find(c.libraryId());
+                const library::Variant* v = r ? r->def->variant(c.variantId()) : nullptr;
+                if (!v) return choice;
+                choice.footprint = library::footprintOf(*v);
+                choice.pins = v->footprintPins;
+            }
+            choice.footprint = pcb::footprintId(choice.footprint);
+            return choice;
+        };
+        board_->setPartInfo(std::move(info));
+        board_->setAnalysis([this] { return analysisPanel_->analysis().value_or(OpAnalysis{}); });
+        board_->setFootprintFolder(OwnFootprints::standardFolder(libs_->paths()));
+        connect(board_, &BoardPage::saveToLibraryRequested, this, [this](const QString& reference) {
+            for (const auto& p : doc_->schematic().parts())
+                if (p.component->reference() == reference.toStdString()) {
+                    saveToLibrary(p.id);
+                    return;
+                }
+        });
+        connect(board_, &BoardPage::backRequested, this, &MainWindow::showSchematic);
+        pages_->addWidget(board_);
+    }
+    circuits_[current_].untouched = false;
+    circuits_[current_].onBoard = true;
+    board_->setCircuitName(circuitName(circuits_[current_]));
+    resultsAction_->setChecked(false);
+    pages_->setCurrentWidget(board_);
+    topBar_->hide();
+    analysisRow_->hide();
+    statusBar()->hide();
+    // What acts on the drawing waits for it to come back.
+    for (QMenu* m : editorMenus_) m->menuAction()->setVisible(false);
+    for (QAction* a : drawingActions_) a->setEnabled(false);
+    runAction_->setEnabled(false);
+    updateTitle();
+    board_->enter();
+}
+
+void MainWindow::showSchematic() {
+    if (!onBoardPage()) return;
+    board_->stopWork();
+    circuits_[current_].onBoard = false;
+    showEditor();
+    view_->setFocus();
+}
+
 void MainWindow::chooseTheme(const QString& id) {
     if (id == Theme::current()) return;
     appSettings().setValue(QStringLiteral("aparencia/tema"), id);
@@ -1363,12 +1658,13 @@ void MainWindow::chooseLanguage(const QString& code) {
 void MainWindow::rebuild() {
     // Later: the menu or list that was clicked belongs to this window.
     QTimer::singleShot(0, this, [this] {
-        const bool home = onStartPage();
+        const bool home = onStartPage(), board = onBoardPage();
         leaveCircuit();
         auto* next = new MainWindow;
         next->adopt(*this);
         next->setAttribute(Qt::WA_DeleteOnClose, testAttribute(Qt::WA_DeleteOnClose));
         if (home) next->showStartPage();
+        else if (board) next->showBoard();
         next->setGeometry(normalGeometry());
         if (isMaximized()) next->showMaximized();
         else next->show();
@@ -1396,7 +1692,7 @@ void MainWindow::showStartPage() {
         start_->refresh();
     }
     if (!onStartPage()) leaveCircuit();
-    if (current_ >= 0 && circuits_[current_].untouched && doc_->filePath().isEmpty() && doc_->undoStack()->count() == 0) {
+    if (current_ >= 0 && circuits_[current_].untouched && doc_->filePath().isEmpty() && doc_->undoStack()->count() == 0 && !doc_->board().started) {
         circuits_.erase(circuits_.begin() + current_);
         current_ = -1;
         doc_->reset(Schematic());
@@ -1421,17 +1717,20 @@ bool MainWindow::openFile(const QString& path) {
         return true;
     }
     Schematic s;
+    pcb::Board board;
     QString error;
-    if (!SchematicFile::load(s, path, &error)) {
+    EditorDocument::Memories memories;
+    if (!SchematicFile::load(s, path, &error, &board, &memories)) {
         QMessageBox::warning(this, tr("Não foi possível abrir"), error);
         return false;
     }
-    openInEditor(std::move(s), path);
+    openInEditor(std::move(s), path, {}, std::move(board), std::move(memories));
     RecentProjects::add(path);
     return true;
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    finishRun();
     for (int i = 0; i < circuitCount(); ++i) {
         if (!circuits_[i].doc->isModified()) continue;
         activateCircuit(i); // the user sees what the question is about
@@ -1465,8 +1764,9 @@ void MainWindow::onDocumentChanged() {
             stopAction_->setEnabled(true);
             startRun();
         });
-    } else if (!simulating_) {
+    } else if (!simulating_ && !doc_->circuitKept()) {
         // The drawing changed: the old results no longer match it.
+        plotPage_ = -1;
         view_->setPlotPicking(false);
     }
     // The multimeter panel appears by itself when a lead is on the drawing.
@@ -1475,12 +1775,16 @@ void MainWindow::onDocumentChanged() {
         for (const auto& pr : doc_->schematic().probes()) leads |= !isScopeChannel(pr.kind);
         if (leads && !multimeterAction_->isChecked()) multimeterAction_->setChecked(true);
     }
+    checkCircuit();
+}
+
+void MainWindow::checkCircuit() {
     // Assembly warnings, shown live. They never block the simulation.
-    auto built = doc_->schematic().buildCircuit();
+    auto built = doc_->circuit().buildCircuit();
     Diagnostics d;
     built.circuit->resolveNets(d);
     if (d.items().empty()) {
-        warningLabel_->setText(doc_->schematic().empty() ? QString() : tr("sem avisos"));
+        warningLabel_->setText(doc_->circuit().empty() ? QString() : tr("sem avisos"));
         warningLabel_->setToolTip({});
     } else {
         QStringList lines;
@@ -1496,14 +1800,22 @@ void MainWindow::onDocumentChanged() {
         warningLabel_->setToolTip(lines.join('\n'));
     }
     QStringList sources;
-    for (const auto& p : doc_->schematic().parts())
+    for (const auto& p : doc_->circuit().parts())
         if (dynamic_cast<const IndependentSource*>(p.component.get()))
             sources << QString::fromStdString(p.component->reference());
     analysisPanel_->setSources(sources);
     bool hasDigital = false;
-    for (const auto& p : doc_->schematic().parts()) hasDigital |= p.component->isDigital();
+    for (const auto& p : doc_->circuit().parts()) hasDigital |= p.component->isDigital();
     analysisPanel_->setHasDigital(hasDigital);
     fitTopBar();
+}
+
+void MainWindow::onPageChanged() {
+    checkCircuit();
+    if (simulating_ && !doc_->pageInCircuit())
+        statusLabel_->setText(tr("Esta folha não está ligada à que está rodando: ela fica parada."));
+    // The curves are of the sheets that ran.
+    if (!simulating_ && plotPage_ >= 0) view_->setPlotPicking(doc_->schematic().linked(plotPage_, doc_->page()));
 }
 
 void MainWindow::showDiagnostics(const Diagnostics& d) {
@@ -1557,14 +1869,14 @@ void MainWindow::fillSignalChooser(const SimulationResult& r) {
                                  [&](const std::string& k) { return std::find(keys.begin(), keys.end(), k) == keys.end(); }),
                   chosen_.end());
     if (chosen_.empty()) {
-        for (const auto& l : doc_->schematic().labels()) {
+        for (const auto& l : doc_->circuit().labels()) {
             const std::string k = "v:" + sanitizeNodeName(l.text);
             if (std::find(keys.begin(), keys.end(), k) != keys.end() &&
                 std::find(chosen_.begin(), chosen_.end(), k) == chosen_.end())
                 chosen_.push_back(k);
         }
         for (const auto& k : keys)
-            if (chosen_.empty() || (chosen_.size() < 4 && doc_->schematic().labels().empty() && k[0] == 'v' &&
+            if (chosen_.empty() || (chosen_.size() < 4 && doc_->circuit().labels().empty() && k[0] == 'v' &&
                                     std::find(chosen_.begin(), chosen_.end(), k) == chosen_.end()))
                 chosen_.push_back(k);
     }
@@ -1617,7 +1929,11 @@ void MainWindow::onInstrumentActivated(ItemRef item) {
         return;
     }
     if (const Part* p = s.part(item.id)) {
-        if (p->component->isDigital()) showTab(logic_);
+        const auto* box = dynamic_cast<const BoxPart*>(p->component.get());
+        if (box && box->isMicrocontroller()) {
+            serialAction_->setChecked(true);
+            serial_->showChip(QString::fromStdString(box->reference()));
+        } else if (p->component->isDigital()) showTab(logic_);
         else if (p->component->isInstrument()) showTab(wave_->parentWidget());
     }
 }
@@ -1627,17 +1943,18 @@ void MainWindow::setSimulating(bool on) {
     if (!on && simStart_) {
         // Parar: switches, buttons and potentiometers go back to how they
         // were before Rodar.
-        // The probes placed during the run stay.
+        // The probes placed during the run stay, and keep their ids: the
+        // results that are about to arrive go by them.
         Schematic back = *simStart_;
-        std::vector<int> old;
-        for (const auto& pr : back.probes()) old.push_back(pr.id);
-        for (int id : old) back.remove({ItemType::Probe, id});
-        for (const auto& pr : doc_->schematic().probes()) back.addProbe(pr);
+        back.takeProbes(doc_->schematic());
         doc_->restoreLive(back);
         simStart_.reset();
     }
+    if (on && !simulating_) runPage_ = doc_->page();
     simulating_ = on;
+    doc_->holdCircuit(on);
     view_->setSimulating(on);
+    pageBar_->setSimulating(on);
     if (!on) view_->setPinLevels({});
     view_->setNotice({});
     // While simulating only the inputs can change; Parar unlocks the rest.
@@ -1646,16 +1963,21 @@ void MainWindow::setSimulating(bool on) {
     analysisPanel_->setEnabled(!on);
     library_->setSimulating(on);
     quickParts_->setSimulating(on);
+    sheetAction_->setEnabled(!on);
     runAction_->setEnabled(!on);
     stopAction_->setEnabled(on);
     if (!on) {
         rerunPending_ = false;
+        reloaded_.clear();
+        programs_->clear();
         timeLabel_->setText(tr("editando · simulação parada"));
     }
 }
 
 void MainWindow::onInputChanged() {
     if (!simulating_) return; // edited outside a simulation: nothing to redo
+    if (!doc_->pageInCircuit()) return; // on a sheet that is not running
+    reloaded_.clear(); // said already
     if (liveRun_ && eventSim_ && runner_.isRunning()) {
         // The logic keeps running (and counting) with the switch moved.
         for (const auto& p : doc_->schematic().parts())
@@ -1715,7 +2037,7 @@ void MainWindow::startRun() {
         setSimulating(false);
         return;
     }
-    const Schematic& s = doc_->schematic();
+    const Schematic& s = doc_->circuit();
     auto built = s.buildCircuit();
 
     // AC needs a small-signal input. Use the AC sources; if there are
@@ -1906,7 +2228,7 @@ void MainWindow::startRun() {
     for (const auto& l : s.labels()) netName_[sanitizeNodeName(l.text)] = QString::fromStdString(l.text);
     const QString title = doc_->filePath().isEmpty() ? QStringLiteral("sem_nome") : QFileInfo(doc_->filePath()).baseName();
 
-    // Microcontrollers: co-simulation with simavr or QEMU (docs/co-simulacao.md).
+    // Microcontrollers: co-simulation with our AVR simulator or QEMU (docs/co-simulacao.md).
     std::vector<BoxPart*> mcus;
     for (const auto& c : built.circuit->components())
         if (auto* b = dynamic_cast<BoxPart*>(c.get()); b && b->isMicrocontroller()) mcus.push_back(b);
@@ -1916,7 +2238,11 @@ void MainWindow::startRun() {
     // buttons, also runs live, with the same engine and no chip. Meters, the ohmmeter and Monte Carlo need whole runs.
     const bool hasMeters = std::any_of(s.parts().begin(), s.parts().end(), [](const Part& p) { return p.component->isInstrument(); });
     const bool hasSmartDisplay = std::any_of(s.parts().begin(), s.parts().end(), [](const Part& p) { return isSmartDisplayKind(p.component->kindId()); });
-    const bool digitalLive = (hasDigital || hasSmartDisplay) && transient && !spiceMode() && !hasMeters && !ohmTest && mcRuns_ <= 1;
+    const bool hasSensor = std::any_of(s.parts().begin(), s.parts().end(), [](const Part& p) { return isSensorKind(p.component->kindId()) || isBusModuleKind(p.component->kindId()) || isSdCardKind(p.component->kindId()); });
+    const bool digitalLive = (hasDigital || hasSmartDisplay || hasSensor) && transient && !spiceMode() && !hasMeters && !ohmTest && mcRuns_ <= 1;
+    // Before the free pins: with the internal oscillator, the pins of the
+    // crystal are like the others.
+    const auto clocks = prepareClocks(*built.circuit, nets, diag, [](const BoxDefinition& d) { return mcu::programLowFuse(d.program); });
     if (!mcus.empty() || digitalLive) {
         // Free pins get no driver (much faster); nets a probe reads count as wired.
         std::set<std::string> keep;
@@ -1965,28 +2291,47 @@ void MainWindow::startRun() {
             });
         }
         if (auto* tran = std::get_if<TranAnalysis>(&runAnalysis)) {
-            // Interactive: it keeps running until Parar. The program of a chip
-            // stops after 60 s; logic alone, after an hour (or at kMaxStored).
-            const double limit = mcus.empty() ? 3600.0 : 60.0;
-            if (!spiceMode() && tran->stop < limit) {
-                tran->stop = limit;
+            // Interactive: it keeps running until Parar, and keeps for the
+            // graphs only what is recent.
+            if (!spiceMode()) {
+                cosim->setWindow(mcus.empty() ? 3600.0 : 60.0);
+                tran->stop = kLiveLimit;
                 tran->step = 0.01;
                 tran->start = 0.0;
             }
             // ngspice may take larger steps where no pin changes (McuCoSim
             // still lands on every change); the print step stays as chosen.
             tran->maxStep = tran->maxStep > 0 ? std::min(tran->maxStep, 20 * step) : 20 * step;
-            // Every point is kept for the graphs. With nobody measuring, a
-            // finer step would only fill the memory (the run would end by
-            // itself in seconds) and make the screen fall behind the clock on
-            // the wall. With probes, as fine as a run of 60 s allows.
+            // The points are kept for the graphs. With nobody measuring, a
+            // finer step would only fill the memory and make the screen fall
+            // behind the clock on the wall. With probes, as fine as lets the
+            // last 60 s fit, with room for the points at the changes of pins.
             if (!spiceMode()) {
                 const double perPoint = 2.0 * double(nets.netNames().size() + built.circuit->components().size());
-                const double finest = !probeVector_.empty() || !keep.empty() ? 60.0 * perPoint / kMaxStored : step;
+                const double finest = !probeVector_.empty() || !keep.empty() ? 60.0 * perPoint / (0.8 * NgspiceEngine::kMaxValues) : step;
                 tran->maxStep = std::max(tran->maxStep, finest);
             }
         }
     }
+    if (cosim)
+        for (const auto& c : built.circuit->components()) {
+            if (c->kindId() == "resistor") cosim->addResistor(nets.netOf(c->pin(0)), nets.netOf(c->pin(1)), c->parameter("value").value_or(0.0));
+            if (!isSensorKind(c->kindId()) && !isKeypadKind(c->kindId()) && !isBusModuleKind(c->kindId()) && !isSdCardKind(c->kindId())) continue;
+            // In the SPICE mode a sensor keeps its values, but still answers.
+            if (c->liveSource().empty() && isSensorKind(c->kindId())) {
+                std::string name = "vmod_";
+                for (char ch : c->reference()) name += std::isalnum(static_cast<unsigned char>(ch)) ? char(std::tolower(static_cast<unsigned char>(ch))) : '_';
+                c->setLiveSource(name);
+            }
+            std::vector<std::string> nodes;
+            for (int i = 0; i < c->pinCount(); ++i) nodes.push_back(nets.netOf(c->pin(i)));
+            if (isSensorKind(c->kindId())) cosim->addSensor(*c, nodes);
+            else if (isKeypadKind(c->kindId())) cosim->addKeypad(*c, nodes);
+            else for (const auto& [partId, compId] : built.partToComponent)
+                if (compId != c->id()) continue;
+                else if (isSdCardKind(c->kindId())) cosim->addSdCard(*c, nodes, doc_->memory(partId));
+                else cosim->addBusModule(*c, nodes, doc_->memory(partId));
+        }
     // After the free pins are known: they change the names of the nets.
     boardLeds_.clear();
     for (const auto& [partId, compId] : built.partToComponent) {
@@ -2016,7 +2361,11 @@ void MainWindow::startRun() {
         displayParts_.push_back({partId, std::move(nodes), std::shared_ptr<Component>(c->clone()), bool(cosim)});
     }
     Netlist nl = NetlistGenerator::generate(*built.circuit, runAnalysis, diag, title.toStdString(), currents, liveRun_);
+    programs_->clear();
     if (cosim) {
+        memoryRun_ = {cosim, doc_, doc_->generation(), {}};
+        for (const auto& [partId, compId] : built.partToComponent)
+            if (const Component* c = built.circuit->find(compId)) memoryRun_.parts[c->reference()] = partId;
         for (auto* m : mcus) {
             std::vector<std::string> nodes;
             for (int i = 0; i < m->pinCount(); ++i) nodes.push_back(nl.nets.netOf(m->pin(i)));
@@ -2024,13 +2373,39 @@ void MainWindow::startRun() {
             const BoxDefinition& d = m->definition();
             if (d.program.empty()) {
                 diag.warn(DiagCode::NoProgram, m->reference());
+            } else if (const ChipClock& clock = clocks.at(m->reference()); !clock.runs) {
+                // The warning says what its clock is missing.
+                if (!spiceMode()) programs_->add(QString::fromStdString(d.program), QString::fromStdString(m->reference()));
             } else {
                 std::string error;
-                backend = mcu::createBackend(d.chip, d.clock, d.program, error);
+                if (!spiceMode()) {
+                    const QString file = QString::fromStdString(d.program), reference = QString::fromStdString(m->reference());
+                    // For the ESP32, what runs is the .bin next to the .elf.
+                    const QFileInfo info(file);
+                    const bool elf = mcu::espChip(d.chip) && info.suffix().compare(QLatin1String("elf"), Qt::CaseInsensitive) == 0;
+                    programs_->add(elf ? info.path() + '/' + info.completeBaseName() + QStringLiteral(".bin") : file, reference);
+                }
+                backend = mcu::createBackend(d.chip, clock.oscillator, d.program, error, doc_->memory(memoryRun_.parts[m->reference()]), clock.divideBy8);
                 if (!backend) diag.warn(DiagCode::ProgramError, m->reference(), error);
             }
             cosim->addChip(*m, nodes, std::move(backend));
         }
+        QStringList chips;
+        for (const auto* m : mcus) chips << QString::fromStdString(m->reference());
+        chips.sort();
+        serial_->begin(chips, !spiceMode());
+        if (!spiceMode()) talking_ = cosim;
+        cosim->setSerialCallback([self = QPointer<MainWindow>(this), run = ++serialRun_](const std::vector<McuCoSim::SerialPiece>& pieces) {
+            QMetaObject::invokeMethod(qApp, [self, run, pieces] {
+                if (!self || self->serialRun_ != run) return;
+                const bool first = !self->serial_->hasText();
+                for (const auto& p : pieces) self->serial_->receive(QString::fromStdString(p.reference), p.time, p.text);
+                // It does not open by itself, to leave the drawing its room.
+                if (first && self->serial_->hasText() && !self->serialAction_->isChecked() && self->simulating_ && self->reloaded_.isEmpty())
+                    self->statusLabel_->setText(tr("O programa de %1 está escrevendo na serial. Ctrl+6 abre o Monitor serial.")
+                                                    .arg(QString::fromStdString(pieces.front().reference)));
+            }, Qt::QueuedConnection);
+        });
         if (!spiceMode()) {
             cosim->setRealTime(true);
             QPointer<MainWindow> self(this);
@@ -2039,12 +2414,11 @@ void MainWindow::startRun() {
                     if (self && self->simulating_) self->showDisplays(frames);
                 }, Qt::QueuedConnection);
             });
-            cosim->setLiveCallback([self, sim = cosim.get()](double t, const std::map<std::string, double>& volts) {
-                const bool full = sim->storedValues() > kMaxStored;
-                QMetaObject::invokeMethod(qApp, [self, t, volts, full] {
+            cosim->setLiveCallback([self](double t, const std::map<std::string, double>& volts) {
+                QMetaObject::invokeMethod(qApp, [self, t, volts] {
                     if (!self) return;
                     self->showLive(t, volts);
-                    if (full && self->simulating_) self->runner_.stop(); // the notice says that it ended
+                    if (self->simulating_ && NgspiceEngine::instance().full()) self->runner_.stop(); // the notice says that it ended
                 }, Qt::QueuedConnection);
             });
         }
@@ -2064,7 +2438,8 @@ void MainWindow::startRun() {
         // drawing, and do not cover it with "rodando".
         QStringList notRunning;
         for (const auto& item : diag.items())
-            if (item.code == DiagCode::NoProgram || item.code == DiagCode::ProgramError)
+            if (item.code == DiagCode::NoProgram || item.code == DiagCode::ProgramError || item.code == DiagCode::McuCrystalWiring ||
+                item.code == DiagCode::McuWrongCrystal || item.code == DiagCode::McuBadFuse)
                 notRunning << DiagnosticText::describe(item);
         if (!notRunning.isEmpty()) {
             view_->setNotice(notRunning.join('\n'), true);
@@ -2073,6 +2448,7 @@ void MainWindow::startRun() {
         } else statusLabel_->setText(spiceMode() ? tr("Simulando com o microcontrolador…")
                                           : switched ? tr("Passei para o modo Preciso: o Rápido não simula botão, resistor nem LED de verdade. Parar encerra.")
                                           : mcus.empty() ? tr("Circuito digital rodando em tempo real. Parar encerra.")
+                                          : !reloaded_.isEmpty() ? tr("O programa de %1 foi compilado de novo: recomecei com a versão nova.").arg(reloaded_)
                                           : tr("Microcontrolador rodando em tempo real. Parar encerra."));
         runner_.startJob([nl, cosim] { return NgspiceEngine::instance().run(nl, {}, cosim.get()); });
         return;
@@ -2129,10 +2505,41 @@ void MainWindow::stopSimulation() {
     setSimulating(false);
 }
 
+void MainWindow::keepMemories() {
+    const MemoryRun run = std::exchange(memoryRun_, {});
+    // The tab may be closed by now, or have another circuit in it.
+    if (!run.sim || !run.doc || run.doc->generation() != run.generation) return;
+    for (auto& [reference, memory] : run.sim->memories())
+        if (const auto it = run.parts.find(reference); it != run.parts.end()) run.doc->setMemory(it->second, std::move(memory));
+}
+
+void MainWindow::restartRun() {
+    if (runner_.isRunning()) {
+        rerunPending_ = true;
+        runner_.stop();
+    } else {
+        startRun();
+    }
+}
+
+void MainWindow::finishRun() {
+    if (!memoryRun_.sim || !runner_.isRunning()) return;
+    stopSimulation();
+    QElapsedTimer waiting;
+    waiting.start();
+    while (runner_.isRunning() && waiting.elapsed() < 3000) QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 20);
+}
+
+void MainWindow::onProgramsChanged(const QStringList& references) {
+    if (!simulating_ || spiceMode()) return;
+    reloaded_ = references.join(QStringLiteral(", "));
+    restartRun();
+}
+
 void MainWindow::onStarted() {
     awaitingResult_ = true;
     progress_->setValue(0);
-    progress_->setVisible(!(liveRun_ && eventSim_)); // the fast mode has no end to reach
+    progress_->setVisible(!liveRun_); // it has no end to reach
     timeLabel_->setText(tr("simulando…"));
 }
 
@@ -2147,6 +2554,9 @@ void MainWindow::onFinished(ResultPtr r) {
         QTimer::singleShot(0, this, &MainWindow::startRun);
     }
     awaitingResult_ = false;
+    keepMemories();
+    talking_.reset();
+    serial_->end();
     if (std::exchange(dropResult_, false)) {
         eventSim_.reset();
         timeLabel_->setText(tr("editando · simulação parada"));
@@ -2184,7 +2594,9 @@ void MainWindow::onFinished(ResultPtr r) {
     fillSignalChooser(*r);
     showWaveforms(*r, true);
     // SPICE mode: clicks on the drawing now plot (until the next edit).
-    view_->setPlotPicking(spiceMode() && r->kind != AnalysisKind::Op);
+    const bool pick = spiceMode() && r->kind != AnalysisKind::Op;
+    plotPage_ = pick ? runPage_ : -1;
+    view_->setPlotPicking(pick && doc_->schematic().linked(runPage_, doc_->page()));
     // A program is over: say that the drawing stands still, and why.
     if (r->kind == AnalysisKind::Tran && (!r->serial.empty() || (liveRun_ && !eventSim_)) && !view_->noticeIsProblem()) {
         const auto* t = r->find("time");
@@ -2192,7 +2604,7 @@ void MainWindow::onFinished(ResultPtr r) {
         if (spiceMode())
             view_->setNotice(tr("Terminou em %1: o desenho mostra o último instante · Para ver ao vivo, use Modo interativo").arg(end));
         else if (simulating_ && !rerunPending_)
-            view_->setNotice(tr("Terminou em %1, o limite do modo interativo · Aperte Parar e Rodar para recomeçar").arg(end), true);
+            view_->setNotice(tr("Terminou em %1, o limite do modo interativo · Aperte Parar e Rodar para recomeçar").arg(UiText::duration(t && !t->real.empty() ? t->real.back() : 0.0)), true);
     }
 }
 
@@ -2203,7 +2615,7 @@ void MainWindow::showWaveforms(const SimulationResult& result, bool fresh) {
     struct Signal { QString name; QString unit; const SimVector* v; int probeId; bool ground; };
     std::vector<Signal> signalList;
     int channel = 1;
-    for (const auto& pr : doc_->schematic().probes()) {
+    for (const auto& pr : doc_->circuit().probes()) {
         if (!isScopeChannel(pr.kind)) continue;
         const auto it = probeVector_.find(pr.id);
         const int ch = channel++;
@@ -2231,7 +2643,7 @@ void MainWindow::showWaveforms(const SimulationResult& result, bool fresh) {
     }
     if (signalList.empty() && !spiceMode()) {
         std::vector<std::string> nets;
-        for (const auto& l : doc_->schematic().labels()) {
+        for (const auto& l : doc_->circuit().labels()) {
             const std::string n = sanitizeNodeName(l.text);
             if (n != "0" && std::find(nets.begin(), nets.end(), n) == nets.end()) nets.push_back(n);
         }
@@ -2249,7 +2661,7 @@ void MainWindow::showWaveforms(const SimulationResult& result, bool fresh) {
     // LEDs and probe readings already show on the drawing; Ctrl+3 opens the
     // panel at any time.
     bool scopeProbes = false;
-    for (const auto& pr : doc_->schematic().probes()) scopeProbes |= isScopeChannel(pr.kind);
+    for (const auto& pr : doc_->circuit().probes()) scopeProbes |= isScopeChannel(pr.kind);
     const bool wantsResults = scopeProbes || r->kind != AnalysisKind::Tran;
     if (fresh && (wantsResults || spiceMode()) && !resultsAction_->isChecked()) resultsAction_->setChecked(true);
 
@@ -2384,10 +2796,14 @@ void MainWindow::showWaveforms(const SimulationResult& result, bool fresh) {
     // Digital circuit without probes: the logic analyzer says more.
     const bool showLogic = !r->digital.empty() && !logic_->rows().isEmpty() && !scopeProbes;
     tabs_->setCurrentWidget(showLogic ? static_cast<QWidget*>(logic_) : wave_->parentWidget());
-    if (r->kind == AnalysisKind::Tran)
-        timeLabel_->setText(tr("t = %1 · %2 amostras").arg(UiText::format(scale->real.back(), "s")).arg(scale->real.size()));
-    else
+    if (r->kind == AnalysisKind::Tran) {
+        const double first = scale->real.front(), last = scale->real.back();
+        if (liveRun_ && first > 0.0) // a long run kept only its end
+            timeLabel_->setText(tr("t = %1 · gráfico: últimos %2").arg(UiText::duration(last), UiText::duration(std::round(last - first))));
+        else timeLabel_->setText(tr("t = %1 · %2 amostras").arg(UiText::format(last, "s")).arg(scale->real.size()));
+    } else {
         timeLabel_->setText(ac ? tr("resposta em frequência calculada") : tr("varredura DC calculada"));
+    }
 }
 
 void MainWindow::showMotors(const SimulationResult& r) {
@@ -2537,7 +2953,7 @@ void MainWindow::showLive(double time, const std::map<std::string, double>& volt
         view_->setNotice({});
     }
     if (!motors_.empty()) updateMotors(now);
-    timeLabel_->setText(tr("t = %1").arg(UiText::format(time, "s", 3)));
+    timeLabel_->setText(tr("t = %1").arg(UiText::duration(time)));
 }
 
 void MainWindow::updateLights(const std::function<std::optional<double>(const std::string&)>& volts) {
@@ -2613,7 +3029,7 @@ void MainWindow::showLiveDigital(double time, const std::map<std::string, Logic>
                 readings[probe] = tr("nível %1").arg(QChar(toChar(*l)));
         view_->setProbeReadings(readings);
     }
-    timeLabel_->setText(tr("t = %1").arg(UiText::format(time, "s", 3)));
+    timeLabel_->setText(tr("t = %1").arg(UiText::duration(time)));
 }
 
 void MainWindow::showAnalyzer(const std::map<std::string, LogicTrace>& traces, double start, double stop) {

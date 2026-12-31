@@ -10,6 +10,7 @@
 
 #include "simc/core/GenericParts.h"
 #include "simc/core/Displays.h"
+#include "simc/core/Modules.h"
 #include "simc/core/SignalWave.h"
 #include "simc/core/Units.h"
 
@@ -67,6 +68,8 @@ std::vector<GenericPart::Spec> buildSpecs() {
 
     // --- Analog ICs (ideal, behavioural) ---
     // Op-amp: gain with one pole (GBW), output limited to the supply pins.
+    // What leaves the output comes in by V+, and what enters goes out by V-:
+    // the supply sees the load.
     s.push_back({"opamp", "U", {"+", "-", "OUT", "V+", "V-"},
                  {{"gain", "", 1e5, 1.0, 1e9}, {"gbw", "Hz", 1e6, 1.0, 1e11}, {"rout", "Ω", 1.0, 0.0, 1e4}}, nullptr,
                  [](const V& v) {
@@ -75,12 +78,15 @@ std::vector<GenericPart::Spec> buildSpecs() {
                             "B1 a 0 V=max(min(" + n(v[0]) + "*V(p1,p2), V(p4)+1), V(p5)-1)\n"
                             "R1 a b 1k\nC1 b 0 " + n(c) + "\n"
                             "B2 c 0 V=max(min(V(b), V(p4)), V(p5))\n"
-                            "Ro c p3 " + n(std::max(v[2], 1e-3)) + "\n";
+                            "Ro c p3 " + n(std::max(v[2], 1e-3)) + "\n"
+                            "B3 p4 0 I=max(V(c,p3), 0)/" + n(std::max(v[2], 1e-3)) + "\n"
+                            "B4 0 p5 I=max(V(p3,c), 0)/" + n(std::max(v[2], 1e-3)) + "\n";
                  }});
+    // Linear regulator: the current of the load comes in by IN.
     s.push_back({"regulator", "U", {"IN", "GND", "OUT"},
                  {{"vout", "V", 5.0, 0.1, 100.0}, {"dropout", "V", 2.0, 0.0, 20.0}}, nullptr, [](const V& v) {
                      return "Rq p1 p2 100k\nB1 a p2 V=max(min(" + n(v[0]) + ", V(p1,p2)-" + n(v[1]) +
-                            "), 0)\nRo a p3 0.01\n";
+                            "), 0)\nRo a p3 0.01\nB2 p1 p2 I=max(V(a,p3), 0)/0.01\n";
                  }});
 
     // --- Passives ---
@@ -101,6 +107,11 @@ std::vector<GenericPart::Spec> buildSpecs() {
                      return name + " " + nd[0] + " " + nd[1] + " " + n(v[0] * v[0] / v[1]);
                  },
                  nullptr, 'R'});
+    // Quartz crystal. The chip takes its frequency from the drawing: in the
+    // circuit it is only the capacitance between its two plates, because a
+    // real one would make ngspice follow each of its millions of cycles.
+    s.push_back({"crystal", "Y", {"1", "2"}, {{"frequency", "Hz", 16e6, 1e4, 1e8}}, nullptr,
+                 [](const V&) { return std::string("C1 p1 p2 5p\nR1 p1 p2 100Meg\n"); }});
     // Changeover switch: C goes to A (state 0) or to B (state 1).
     s.push_back({"spdt", "S", {"C", "A", "B"}, {{"state", "", 0.0, 0.0, 1.0}},
                  [](const std::string& name, const std::vector<std::string>& nd, const V& v) {
@@ -109,6 +120,7 @@ std::vector<GenericPart::Spec> buildSpecs() {
                             nd[0] + " " + nd[2] + " " + n(b ? 1e-3 : 1e9);
                  },
                  nullptr, 'R'});
+    s.back().live = {"state"};
 
     // --- Motors (electrical + mechanical model in one subcircuit) ---
     // The shaft speed is the voltage of internal node "w" (rad/s); the
@@ -254,6 +266,7 @@ std::vector<GenericPart::Spec> buildSpecs() {
     controlled("cccs", "F", 'F', "", 10.0, true);
     controlled("ccvs", "H", 'H', "Ω", 1e3, true);
     for (auto& display : displaySpecs()) s.push_back(std::move(display));
+    for (auto& module : moduleSpecs()) s.push_back(std::move(module));
     return s;
 }
 
@@ -304,7 +317,7 @@ bool GenericPart::setParameter(const std::string& key, double value) {
         const Param& p = spec_->params[i];
         if (key != p.key) continue;
         if (value < p.min || value > p.max) return false;
-        if ((!p.choices.empty() || key == "state") && value != std::floor(value)) return false;
+        if ((!p.choices.empty() || key == "state" || key == "keys") && value != std::floor(value)) return false;
         values_[i] = value;
         return true;
     }
@@ -346,7 +359,7 @@ std::string GenericPart::subcktName() const {
 }
 
 std::string GenericPart::spiceLine(const std::vector<std::string>& nodes) const {
-    if (!liveSource().empty() && supportsLiveControl()) {
+    if (!liveSource().empty() && spec_->kind == "spdt") {
         // Changeover switch operated by the external source: 0 = C-A, 1 = C-B.
         const std::string c = liveSource().substr(1);
         const auto side = [&](const char* suffix, const std::string& node, const std::string& closed) {
@@ -357,6 +370,9 @@ std::string GenericPart::spiceLine(const std::vector<std::string>& nodes) const 
                side("b", nodes[2], "V(" + c + ")");
     }
     if (spec_->element) return spec_->element(spiceName(), nodes, values_);
+    const bool live = !liveSource().empty();
+    // The keys are switches worked from outside; nothing else is in a keypad.
+    if (live && isKeypadKind(spec_->kind)) return "* " + reference() + liveModuleLines(spec_->kind, spiceName(), nodes, liveSource());
     std::string line = spiceName();
     for (const auto& node : nodes) line += " " + node;
     line += " " + subcktName();
@@ -377,7 +393,18 @@ std::string GenericPart::spiceLine(const std::vector<std::string>& nodes) const 
         }
         line += "\n.model " + n + "_sw sw(vt=0.5 vh=0.1 ron=500 roff=1e9)";
     }
+    if (live && isSensorKind(spec_->kind)) line += liveModuleLines(spec_->kind, spiceName(), nodes, liveSource());
     return line;
+}
+
+std::vector<double> GenericPart::liveValues() const {
+    std::vector<double> out;
+    if (isKeypadKind(spec_->kind)) {
+        for (int i = 0; i < 16; ++i) out.push_back(unsigned(values_[0]) >> i & 1 ? 1.0 : 0.0);
+        return out;
+    }
+    for (const auto& key : spec_->live) out.push_back(parameter(key).value_or(0.0));
+    return out;
 }
 
 std::vector<std::string> GenericPart::spiceModelLines() const {

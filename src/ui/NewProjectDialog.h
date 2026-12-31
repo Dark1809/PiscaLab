@@ -14,6 +14,7 @@
 
 #include <QDialog>
 
+class QCheckBox;
 class QLabel;
 class QLineEdit;
 class QListWidget;
@@ -29,7 +30,8 @@ public:
 
     QString name() const;
     QString folder() const;
-    // The empty drawing or the example picked as the starting point.
+    // The empty drawing or the example picked as the starting point, on a
+    // sheet when asked.
     Schematic startingCircuit() const;
     bool startsLive() const; // the example is one to see in interactive mode
 
@@ -40,6 +42,7 @@ private:
     QLineEdit* name_ = nullptr;
     QLineEdit* folder_ = nullptr;
     QListWidget* start_ = nullptr;
+    QCheckBox* sheet_ = nullptr;
     QLabel* message_ = nullptr;
     QPushButton* create_ = nullptr;
 };

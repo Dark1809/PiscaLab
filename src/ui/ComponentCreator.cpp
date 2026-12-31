@@ -9,6 +9,14 @@
 // file for details.
 
 #include "ComponentCreator.h"
+
+#include "BoardText.h"
+#include "FootprintDialog.h"
+#include "FootprintPicker.h"
+#include "FootprintView.h"
+#include "SymbolEditor.h"
+
+#include "simc/pcb/KicadFootprint.h"
 #include "Language.h"
 #include "ScreenFit.h"
 #include "Theme.h"
@@ -26,6 +34,7 @@
 #include "simc/importer/Importer.h"
 #include "simc/sim/McuCoSim.h"
 #include "simc/sim/NgspiceEngine.h"
+#include "simc/core/AvrClock.h"
 #include "simc/mcu/BackendFactory.h"
 
 #include <QApplication>
@@ -129,13 +138,11 @@ void BoxPreview::paintEvent(QPaintEvent*) {
     p.drawRect(rect().adjusted(0, 0, -1, -1));
     BoxPart part("U1", def_);
     const SymbolShape s = boxShape(def_);
-    double w = 2 * (s.bodyMax.x + 3), h = 2 * (s.bodyMax.y + 3);
-    for (const auto& pin : s.pins) {
-        w = std::max(w, 2.0 * std::abs(pin.x) + 2);
-        h = std::max(h, 2.0 * std::abs(pin.y) + 2);
-    }
-    const double u = std::min(16.0, std::min(width() / w, height() / h));
-    p.translate(rect().center());
+    QRectF all(QPointF(s.bodyMin.x, s.bodyMin.y), QPointF(s.bodyMax.x, s.bodyMax.y));
+    for (const auto& pin : s.pins) all = all.united(QRectF(pin.x - 0.5, pin.y - 0.5, 1, 1));
+    all.adjust(-1, -1, 1, 1);
+    const double u = std::min(16.0, std::min(width() / all.width(), height() / all.height()));
+    p.translate(QRectF(rect()).center() - all.center() * u);
     p.setPen(QPen(themed(0x7fa8f5), std::max(1.2, u / 9)));
     SymbolPainter::draw(p, part.kindId(), u, &part, false);
 }
@@ -145,6 +152,7 @@ void BoxPreview::paintEvent(QPaintEvent*) {
 ComponentCreator::ComponentCreator(library::LibraryManager* libs, const Schematic* drawing, QWidget* parent)
     : QDialog(parent), libs_(libs), drawing_(drawing) {
     setWindowTitle(tr("Criar componente"));
+    if (libs_) own_.setFolder(OwnFootprints::standardFolder(libs_->paths()));
     buildUi();
     BoxDefinition d = atmega328pDefinition();
     d.title.clear();
@@ -172,7 +180,7 @@ void ComponentCreator::buildUi() {
     // The five steps of telas/Imagem 8.
     auto* steps = new QHBoxLayout;
     const QStringList names{tr("Identificação"), tr("Pinos e símbolo"), tr("Comportamento"),
-                            tr("PCB (pode ficar pra depois)"), tr("Verificar e salvar")};
+                            tr("Placa (pode ficar pra depois)"), tr("Verificar e salvar")};
     for (int i = 0; i < names.size(); ++i) {
         auto* n = new QLabel(QString::number(i + 1));
         n->setObjectName("number");
@@ -182,7 +190,7 @@ void ComponentCreator::buildUi() {
         auto* l = new QLabel(names[i]);
         if (i == 3) {
             l->setObjectName("help");
-            l->setToolTip(tr("O editor de PCB vem numa fase futura. O campo do footprint já existe no formato."));
+            l->setToolTip(tr("Onde cada pino é soldado na placa. Sem isso, a peça simula igual, e dá para escolher depois."));
         }
         steps->addWidget(l);
         steps->addSpacing(16);
@@ -278,7 +286,27 @@ QWidget* ComponentCreator::buildIdentity() {
     l->addWidget(panelTitle(tr("Símbolo")));
     preview_ = new BoxPreview;
     l->addWidget(preview_, 1);
-    auto* tg = new QGridLayout;
+    auto* symbolRow = new QHBoxLayout;
+    auto* draw = new QPushButton(tr("Desenhar o símbolo…"));
+    draw->setObjectName("drawSymbol");
+    draw->setToolTip(tr("Desenhe a peça do seu jeito e ponha cada pino onde quiser."));
+    connect(draw, &QPushButton::clicked, this, &ComponentCreator::drawSymbol);
+    symbolRow->addWidget(draw);
+    backToBox_ = new QPushButton(tr("Voltar para a caixa"));
+    backToBox_->setToolTip(tr("Tira o desenho e volta para a caixa automática."));
+    connect(backToBox_, &QPushButton::clicked, this, [this] {
+        BoxDefinition d = definition();
+        d.ownSymbol = false;
+        d.drawing.clear();
+        for (auto& p : d.pins) p.at.reset();
+        setSymbol(d);
+    });
+    symbolRow->addWidget(backToBox_);
+    symbolRow->addStretch();
+    l->addLayout(symbolRow);
+    boxTexts_ = new QWidget;
+    auto* tg = new QGridLayout(boxTexts_);
+    tg->setContentsMargins(0, 0, 0, 0);
     tg->addWidget(fieldLabel(tr("Texto")), 0, 0);
     title_ = new QLineEdit;
     title_->setPlaceholderText(tr("igual ao nome"));
@@ -286,11 +314,10 @@ QWidget* ComponentCreator::buildIdentity() {
     tg->addWidget(fieldLabel(tr("Embaixo")), 1, 0);
     subtitle_ = new QLineEdit;
     tg->addWidget(subtitle_, 1, 1);
-    l->addLayout(tg);
-    auto* hint = fieldLabel(tr("Cada pino fica no lado escolhido na tabela (coluna Lado). O símbolo é uma caixa; "
-                               "dá para mudar os lados e os nomes como quiser."));
-    hint->setWordWrap(true);
-    l->addWidget(hint);
+    l->addWidget(boxTexts_);
+    symbolHint_ = fieldLabel({});
+    symbolHint_->setWordWrap(true);
+    l->addWidget(symbolHint_);
 
     connect(name_, &QLineEdit::textChanged, this, [this] {
         refreshTrademark();
@@ -453,8 +480,8 @@ QWidget* ComponentCreator::buildBehavior() {
         chip_ = new QComboBox;
         for (const auto& c : supportedChips())
             chip_->addItem(QString::fromStdString(c.label), QString::fromStdString(c.id));
-        chip_->setToolTip(tr("Só os chips que o app realmente simula: os AVR da Microchip (com o simavr) e o ESP32 (com o QEMU). "
-                             "O ATmega328PB não existe no simavr 1.6."));
+        chip_->setToolTip(tr("Só os chips que o app realmente simula: os AVR da Microchip, o ESP32 e o STM32F103. "
+                             "O ATmega328PB tem periféricos diferentes e ainda não é simulado."));
         pl->addWidget(chip_, 1, 0, 1, 2);
         pl->addWidget(fieldLabel(tr("Clock")), 2, 0);
         pl->addWidget(fieldLabel(tr("Programa inicial")), 2, 1);
@@ -501,11 +528,20 @@ QWidget* ComponentCreator::buildBehavior() {
         pages_->addWidget(p);
     }
     l->addWidget(pages_);
+    // Only as tall as the page that shows.
+    auto shrink = [this] {
+        for (int i = 0; i < pages_->count(); ++i)
+            pages_->widget(i)->setSizePolicy(QSizePolicy::Preferred, i == pages_->currentIndex() ? QSizePolicy::Preferred : QSizePolicy::Ignored);
+        pages_->updateGeometry();
+    };
+    connect(pages_, &QStackedWidget::currentChanged, this, shrink);
+    shrink();
     connect(behaviors_, &QButtonGroup::idClicked, this, [this](int id) { setBehavior(Behavior(id)); });
 
-    // 4 · Verificar
     l->addSpacing(6);
-    l->addWidget(panelTitle(tr("4 · Verificar")));
+    buildFootprint(l);
+    l->addSpacing(6);
+    l->addWidget(panelTitle(tr("5 · Verificar")));
     checks_ = new QLabel;
     checks_->setTextFormat(Qt::RichText);
     checks_->setWordWrap(true);
@@ -526,6 +562,101 @@ QWidget* ComponentCreator::buildBehavior() {
     connect(testButton_, &QPushButton::clicked, this, [this] { runTest(); });
 
     return w;
+}
+
+void ComponentCreator::buildFootprint(QVBoxLayout* l) {
+    l->addWidget(panelTitle(tr("4 · Placa (PCB)")));
+    auto* note = fieldLabel(tr("Os pads onde a peça é soldada. O Nº do pino na tabela é o número do pad."));
+    note->setWordWrap(true);
+    l->addWidget(note);
+    footprintBox_ = new QComboBox;
+    footprintBox_->setObjectName("creatorFootprint");
+    footprintBox_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    l->addWidget(footprintBox_);
+    footprintView_ = new FootprintView;
+    footprintView_->setMinimumSize(200, 170);
+    l->addWidget(footprintView_);
+    footprintNote_ = new QLabel;
+    footprintNote_->setWordWrap(true);
+    footprintNote_->setStyleSheet(themedCss(QStringLiteral("color: #f2c46d")));
+    l->addWidget(footprintNote_);
+    connect(footprintBox_, &QComboBox::activated, this, [this](int i) {
+        const QString id = footprintBox_->itemData(i).toString();
+        if (id == QLatin1String("?other")) {
+            if (const std::string other = FootprintPicker::pick(this, own_, footprint_); !other.empty()) return setFootprint(other);
+        } else if (id == QLatin1String("?make")) {
+            return makeFootprintHere();
+        } else {
+            return setFootprint(id.toStdString());
+        }
+        fillFootprints();
+    });
+}
+
+void ComponentCreator::setFootprint(const std::string& text) {
+    footprint_ = pcb::footprintId(text);
+    footprintPins_.clear();
+    refresh();
+}
+
+void ComponentCreator::makeFootprintHere() {
+    const BoxPart part("U1", definition());
+    auto now = pcb::makeFootprint(footprint_);
+    if (!now) {
+        const auto usual = pcb::footprintChoices(part);
+        now = pcb::makeFootprint(usual.empty() ? "HEADER-1" : usual.front().footprint);
+    }
+    const QString name = name_->text().trimmed();
+    FootprintDialog dialog(name.isEmpty() ? tr("sem nome") : name, part.pinCount(), *now, this);
+    if (dialog.exec() != QDialog::Accepted) return fillFootprints();
+    const pcb::Footprint f = dialog.footprint();
+    QString error;
+    if (dialog.keep()) own_.save(f, &error);
+    setFootprint(pcb::registerFootprint(f));
+    if (!error.isEmpty()) QMessageBox::warning(this, tr("4 · Placa (PCB)"), error);
+}
+
+void ComponentCreator::fillFootprints() {
+    const BoxPart part("U1", definition());
+    const auto now = pcb::makeFootprint(footprint_);
+    const QSignalBlocker quiet(footprintBox_);
+    footprintBox_->clear();
+    footprintBox_->addItem(tr("Escolher depois, na placa"), QString());
+    std::set<std::string> listed;
+    auto offer = [&](const std::string& id, const QString& name) {
+        if (listed.insert(id).second) footprintBox_->addItem(name, QString::fromStdString(id));
+    };
+    for (const auto& c : pcb::footprintChoices(part)) offer(c.footprint, BoardWords::footprint(c.footprint));
+    for (const auto& id : own_.ids())
+        if (int(pcb::makeFootprint(id)->padNumbers().size()) >= part.pinCount()) offer(id, tr("%1 (meu)").arg(BoardWords::footprint(id)));
+    if (now) offer(footprint_, BoardWords::footprint(footprint_));
+    footprintBox_->addItem(tr("Outro…"), QStringLiteral("?other"));
+    footprintBox_->addItem(tr("Criar ou importar…"), QStringLiteral("?make"));
+    footprintBox_->setCurrentIndex(std::max(0, footprintBox_->findData(QString::fromStdString(now ? footprint_ : std::string()))));
+    footprintView_->setVisible(now.has_value());
+    if (now) footprintView_->set(*now);
+    // Pins that no pad takes.
+    const int missing = now ? part.pinCount() - int(pcb::pinsInOrder(part, *now).size()) : 0;
+    footprintNote_->setVisible(missing > 0);
+    footprintNote_->setText(tr("%n pino(s) ficam sem pad nesse encapsulamento.", nullptr, missing));
+}
+
+void ComponentCreator::drawSymbol() {
+    SymbolEditor editor(definition(), this);
+    if (editor.exec() == QDialog::Accepted) setSymbol(editor.definition());
+}
+
+void ComponentCreator::setSymbol(const BoxDefinition& d) {
+    updating_ = true;
+    ownSymbol_ = d.ownSymbol;
+    strokes_ = d.drawing;
+    showPinNames_ = d.showPinNames;
+    showPinNumbers_ = d.showPinNumbers;
+    pins_->setRowCount(0);
+    for (const auto& p : d.pins)
+        addPin(QString::fromStdString(p.name), Language::libraryText(p.function), QString::fromStdString(p.target), p.side, p.number, p.mayFloat, p.at);
+    updating_ = false;
+    refresh();
 }
 
 void ComponentCreator::editPart(const BoxDefinition& d, const QString& name) {
@@ -557,13 +688,15 @@ void ComponentCreator::setTargetCell(int row, const QString& target) {
     connect(combo, &QComboBox::currentTextChanged, this, [this] { refresh(); });
 }
 
-void ComponentCreator::addPin(const QString& name, const QString& function, const QString& target, char side, int number, bool mayFloat) {
+void ComponentCreator::addPin(const QString& name, const QString& function, const QString& target, char side, int number, bool mayFloat, std::optional<GridPoint> at) {
     const bool was = updating_;
     updating_ = true;
     const int r = pins_->rowCount();
     pins_->insertRow(r);
     pins_->setItem(r, kColNumber, new QTableWidgetItem(number > 0 ? QString::number(number) : QString()));
-    pins_->setItem(r, kColName, new QTableWidgetItem(name));
+    auto* nameItem = new QTableWidgetItem(name);
+    if (at) nameItem->setData(Qt::UserRole, QPoint(at->x, at->y));
+    pins_->setItem(r, kColName, nameItem);
     pins_->setItem(r, kColFunction, new QTableWidgetItem(function));
     setTargetCell(r, target);
     auto* loose = new QTableWidgetItem;
@@ -576,7 +709,11 @@ void ComponentCreator::addPin(const QString& name, const QString& function, cons
     for (char s : kSides) sideBox->addItem(tr(sideName(s)), QChar(s));
     sideBox->setCurrentIndex(std::max(0, sideBox->findData(QChar(side))));
     pins_->setCellWidget(r, kColSide, sideBox);
-    connect(sideBox, &QComboBox::currentIndexChanged, this, [this] { refresh(); });
+    connect(sideBox, &QComboBox::currentIndexChanged, this, [this, nameItem] {
+        // On a drawn symbol it goes to a free place of that side.
+        if (!updating_) nameItem->setData(Qt::UserRole, QVariant());
+        refresh();
+    });
     updating_ = was;
     refresh();
 }
@@ -588,8 +725,8 @@ void ComponentCreator::fillPins(Preset p) {
         for (const auto& pin : chipDefinition(currentChip()).pins)
             addPin(QString::fromStdString(pin.name), Language::libraryText(pin.function), QString::fromStdString(pin.target), pin.side,
                    pin.number);
-    } else if (const std::string id = espBoardOf(currentChip()); !id.empty()) {
-        const BoxDefinition board = espBoardDefinition(id);
+    } else if (const std::string id = boardOf(currentChip()); !id.empty()) {
+        const BoxDefinition board = boardDefinition(id);
         for (const auto& pin : board.pins)
             addPin(QString::fromStdString(pin.name), Language::libraryText(pin.function), QString::fromStdString(pin.target), pin.side);
         regulator_->setChecked(true);
@@ -796,6 +933,8 @@ void ComponentCreator::setDefinition(const BoxDefinition& d) {
     fillLedKinds();
     chipTexts();
     clock_->setValue(d.clock);
+    lowFuse_ = d.lowFuse;
+    fuseChip_ = d.chip;
     programPath_ = QString::fromStdString(d.program);
     program_->setText(programPath_.isEmpty() ? tr("nenhum (o usuário escolhe o arquivo)") : QFileInfo(programPath_).fileName());
     led_->setChecked(!d.boardLed.empty());
@@ -808,12 +947,11 @@ void ComponentCreator::setDefinition(const BoxDefinition& d) {
     pages_->setCurrentIndex(d.behavior == BoxDefinition::Behavior::Microcontroller ? 2 : 0);
     digitalNote_->hide();
     pins_->setColumnHidden(kColLoose, d.behavior == BoxDefinition::Behavior::Microcontroller);
-    pins_->setRowCount(0);
-    for (const auto& p : d.pins)
-        addPin(QString::fromStdString(p.name), Language::libraryText(p.function), QString::fromStdString(p.target), p.side,
-               p.number, p.mayFloat);
-    updating_ = false;
-    refresh();
+    pins_->horizontalHeaderItem(kColTarget)->setText(d.behavior == BoxDefinition::Behavior::Microcontroller ? tr("Liga no chip") : tr("Nó do modelo"));
+    if (!d.modelText.empty()) modelInfo_->setText(tr("O modelo %1 já está dentro do componente.").arg(QString::fromStdString(d.modelName)));
+    footprint_ = pcb::footprintId(d.footprint);
+    footprintPins_ = d.footprintPins;
+    setSymbol(d);
 }
 
 BoxDefinition ComponentCreator::definition() const {
@@ -826,16 +964,25 @@ BoxDefinition ComponentCreator::definition() const {
         BoxPinDef p;
         if (auto* it = pins_->item(r, kColNumber)) p.number = std::max(0, it->text().trimmed().toInt());
         if (auto* it = pins_->item(r, kColName)) p.name = it->text().trimmed().toStdString();
+        if (auto* it = pins_->item(r, kColName); it && ownSymbol_ && it->data(Qt::UserRole).isValid())
+            p.at = GridPoint{it->data(Qt::UserRole).toPoint().x(), it->data(Qt::UserRole).toPoint().y()};
         if (auto* it = pins_->item(r, kColFunction)) p.function = it->text().trimmed().toStdString();
         if (auto* c = qobject_cast<QComboBox*>(pins_->cellWidget(r, kColTarget))) p.target = c->currentText().trimmed().toStdString();
         if (auto* c = qobject_cast<QComboBox*>(pins_->cellWidget(r, kColSide))) p.side = c->currentData().toChar().toLatin1();
         if (auto* it = pins_->item(r, kColLoose)) p.mayFloat = d.behavior == BoxDefinition::Behavior::Subcircuit && it->checkState() == Qt::Checked;
         d.pins.push_back(p);
     }
+    d.ownSymbol = ownSymbol_;
+    d.drawing = strokes_;
+    d.showPinNames = showPinNames_;
+    d.showPinNumbers = showPinNumbers_;
+    d.footprint = pcb::footprintText(footprint_);
+    d.footprintPins = footprintPins_;
     if (d.behavior == BoxDefinition::Behavior::Microcontroller) {
         d.chip = chip_->currentData().toString().toStdString();
         d.clock = clock_->value().value_or(16e6);
         d.program = programPath_.toStdString();
+        if (d.chip == fuseChip_) setLowFuse(d, lowFuse_);
         d.boardLed = led_->isChecked() ? ledPin_->currentData().toString().toStdString() : std::string();
         if (led_->isChecked()) d.boardLedKind = BoxDefinition::LedKind(ledKind_->currentData().toInt());
         d.regulator = regulator_->isChecked();
@@ -872,6 +1019,11 @@ void ComponentCreator::refresh() {
     if (updating_) return;
     const BoxDefinition d = definition();
     preview_->setDefinition(d);
+    backToBox_->setVisible(ownSymbol_);
+    boxTexts_->setVisible(!ownSymbol_);
+    symbolHint_->setText(ownSymbol_ ? tr("Símbolo desenhado por você. Mudar o Lado na tabela leva o pino para um lugar livre daquele lado.")
+                                    : tr("Cada pino fica no lado escolhido na tabela (coluna Lado). Para um símbolo com a cara da peça, use Desenhar o símbolo."));
+    fillFootprints();
     crumb_->setText(tr("%1 › %2 (novo)").arg(saveIn_ && saveIn_->count() ? saveIn_->currentText() : tr("Minha biblioteca"),
                                              name_->text().trimmed().isEmpty() ? tr("sem nome") : name_->text().trimmed()));
 
@@ -897,7 +1049,10 @@ void ComponentCreator::refresh() {
         case BoxCheck::ModelMissing: text = tr("Falta o modelo: escolha o arquivo ou use o circuito do editor"); break;
         case BoxCheck::NodeWithoutPin: text = tr("O nó %1 do modelo não tem pino (fica aberto)").arg(x); break;
         case BoxCheck::NoPins: text = tr("O componente não tem pinos"); break;
-        case BoxCheck::FootprintMissing: text = tr("PCB (footprint) não definido. Pode ficar pra depois."); break;
+        case BoxCheck::FootprintMissing: text = tr("Sem encapsulamento: escolha no passo 4, ou depois na placa (F6)"); break;
+        case BoxCheck::PinsTogether:
+            text = tr("Os pinos %1 e %2 estão no mesmo ponto do símbolo").arg(x.section(QLatin1Char('|'), 0, 0), x.section(QLatin1Char('|'), 1));
+            break;
         }
         lines << (c.ok ? themedCss(QStringLiteral("<span style='color:#6fdc9a'>✓</span> ")) : themedCss(QStringLiteral("<span style='color:#f2c46d'>!</span> "))) +
                      text.toHtmlEscaped();
@@ -1057,6 +1212,7 @@ library::ComponentDef ComponentCreator::makeComponent() const {
     v.id = "padrao";
     v.isDefault = true;
     if (mcu) v.parameters = {{"clock", d.clock}, {"sync", d.syncStep}};
+    library::setFootprint(v, d.footprint, d.footprintPins);
     def.variants = {v};
     return def;
 }

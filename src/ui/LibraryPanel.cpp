@@ -165,6 +165,9 @@ void LibraryPanel::refreshCircuitList() {
         auto* item = new QTreeWidgetItem(g, {text});
         item->setData(0, kTypeRole, static_cast<int>(ref.type));
         item->setData(0, kIdRole, ref.id);
+        if (s.pages().size() > 1)
+            for (int i = 0; i < int(s.pages().size()); ++i)
+                if (s.pages()[i].slot == s.slotOf(ref)) item->setToolTip(0, tr("Está na folha %1").arg(UiText::pageName(s, i)));
     };
     for (const auto& p : s.parts()) {
         const Component& c = *p.component;

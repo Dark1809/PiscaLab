@@ -13,6 +13,8 @@
 #include "simc/core/Circuit.h"
 #include "simc/core/Component.h"
 #include "simc/core/Diagnostics.h"
+#include "simc/core/Note.h"
+#include "simc/core/Sheet.h"
 
 #include <map>
 #include <memory>
@@ -83,7 +85,7 @@ struct Probe {
     std::string partReference; // current probes only
 };
 
-enum class ItemType { Part, Wire, Label, Probe };
+enum class ItemType { Part, Wire, Label, Probe, Note };
 // True for probes that sit on a net (voltage probe and multimeter leads).
 inline bool onNet(ProbeKind k) { return k != ProbeKind::Current; }
 // True for oscilloscope channels (CH1, CH2...).
@@ -106,6 +108,19 @@ struct Connectivity {
     std::map<GridPoint, int> pointGroup; // every pin, wire end and wire vertex
 };
 
+// One sheet of the project. All of them live in the same drawing, side by
+// side and very far from each other, each one in its own area ("slot"): what
+// is near a point is always on the same sheet, and nothing else in the
+// program needs to know about them. Sheets with the same group are linked:
+// they are one circuit, joined by the labels with the same name.
+struct SchematicPage {
+    int slot = 0;
+    std::string name; // empty: not named yet
+    int group = 0;
+    DrawingSheet sheet;
+    bool operator==(const SchematicPage& o) const { return slot == o.slot && name == o.name && group == o.group && sheet == o.sheet; }
+};
+
 // The schematic document: placed symbols, wires, labels and probes. It is
 // copyable (deep copy), which the editor uses for undo snapshots.
 class Schematic {
@@ -120,6 +135,9 @@ public:
     int addWire(std::vector<GridPoint> points);
     int addLabel(GridPoint pos, std::string text, int rotation = 0);
     int addProbe(Probe probe);
+    int addNote(Note note);
+    // The probes of another version of this drawing, with their ids.
+    void takeProbes(const Schematic& from);
     bool remove(ItemRef item);
     void clear();
 
@@ -127,14 +145,47 @@ public:
     const std::vector<Wire>& wires() const { return wires_; }
     const std::vector<NetLabel>& labels() const { return labels_; }
     const std::vector<Probe>& probes() const { return probes_; }
+    // Rectangles and texts; they are not part of the circuit.
+    const std::vector<Note>& notes() const { return notes_; }
+
+    // The sheets, in order; there is always one.
+    static constexpr int kPageSpan = 200000; // grid steps from one to the next
+    static int slotOf(int x);
+    static int originX(int slot) { return slot * kPageSpan; }
+    const std::vector<SchematicPage>& pages() const { return pages_; }
+    const SchematicPage* page(int slot) const;
+    // Of an item; the first page for an item that does not exist.
+    int slotOf(ItemRef item) const;
+    int addPage(std::string name, DrawingSheet sheet = {}); // not linked; returns its slot
+    bool removePage(int slot);                              // with all that is on it; the last one stays
+    bool movePage(int from, int to);                        // positions in pages()
+    bool renamePage(int slot, std::string name);
+    bool linked(int a, int b) const;
+    // Linking joins the groups of both; unlinking leaves `b` on its own.
+    bool setLinked(int a, int b, bool on);
+    void setPages(std::vector<SchematicPage> pages);
+    // The drawing with some of the sheets only, everything with its id.
+    Schematic only(const std::set<int>& slots) const;
+    Schematic linkedWith(int slot) const;
+    // The name of the net of a label: its text, but for one that is also on
+    // a sheet that is not linked with this one.
+    std::string netName(const NetLabel& l) const;
+
+    // The page around the drawing, by default the first one; it is not part
+    // of the circuit.
+    DrawingSheet sheet(int slot = -1) const;
+    void setSheet(DrawingSheet s, int slot = -1);
+
     Part* part(int id);
     const Part* part(int id) const;
     const Part* partByReference(const std::string& ref) const;
     Wire* wire(int id);
     NetLabel* label(int id);
     Probe* probe(int id);
+    Note* note(int id);
+    const Note* note(int id) const;
     bool contains(ItemRef item) const;
-    bool empty() const { return parts_.empty() && wires_.empty() && labels_.empty() && probes_.empty(); }
+    bool empty() const { return parts_.empty() && wires_.empty() && labels_.empty() && probes_.empty() && notes_.empty(); }
 
     std::vector<GridPoint> pinPositions(const Part& p) const;
     // First unused reference for a prefix: "R" -> "R3".
@@ -176,6 +227,8 @@ private:
     std::vector<Wire> wires_;
     std::vector<NetLabel> labels_;
     std::vector<Probe> probes_;
+    std::vector<Note> notes_;
+    std::vector<SchematicPage> pages_{SchematicPage{}};
     int nextId_ = 1;
 };
 

@@ -22,10 +22,12 @@
 #include "UiText.h"
 #include "WavePreview.h"
 
+#include "simc/core/Connectors.h"
 #include "simc/core/BoxPart.h"
 #include "simc/core/Component.h"
 #include "simc/core/Digital.h"
 #include "simc/core/Displays.h"
+#include "simc/core/Modules.h"
 #include "simc/core/GenericParts.h"
 #include "simc/core/Schematic.h"
 
@@ -73,7 +75,29 @@ QColor blend(const QColor& from, const QColor& to, double k) {
 
 // One digit of 7 segments and its dot, centred at `at`; `light`: brightness
 // of a, b, c, d, e, f, g, dp.
-void drawDigit(QPainter& p, QPointF at, double height, const double* light, const QColor& colour) {
+// The symbol of a mirrored part is mirrored, but its text still reads: it is
+// turned over inside its box. `upright`: text that goes up, along a pin.
+void writeText(QPainter& p, const QRectF& box, int align, const QString& text, bool upright = false) {
+    if (p.transform().determinant() >= 0) {
+        p.drawText(box, align, text);
+        return;
+    }
+    p.save();
+    p.translate(box.center());
+    if (upright) {
+        p.scale(1, -1);
+    } else {
+        p.scale(-1, 1);
+        const int side = align & (Qt::AlignLeft | Qt::AlignRight);
+        if (side == Qt::AlignLeft || side == Qt::AlignRight) align ^= Qt::AlignLeft | Qt::AlignRight;
+    }
+    p.drawText(QRectF(-box.width() / 2, -box.height() / 2, box.width(), box.height()), align, text);
+    p.restore();
+}
+
+// With `names`, the letter of each segment is written on it, never turned or
+// mirrored: a "b" upside down would read as a "q".
+void drawDigit(QPainter& p, QPointF at, double height, const double* light, const QColor& colour, bool names = false) {
     const double h = height / 2, w = height * 0.27, t = height * 0.055;
     const auto bar = [&](QPointF a, QPointF b, double level) {
         // A bar from a to b with pointed ends, a little slanted as in the real ones.
@@ -83,7 +107,7 @@ void drawDigit(QPainter& p, QPointF at, double height, const double* light, cons
         b -= along * t * 0.35;
         QPolygonF shape{a, a + along * t + side, b - along * t + side, b, b - along * t - side, a + along * t - side};
         for (QPointF& q : shape) q = at + QPointF(q.x() - q.y() * 0.09, q.y());
-        p.setBrush(blend(QColor(0x2b, 0x2e, 0x36), colour, level));
+        p.setBrush(onPaper(blend(QColor(0x2b, 0x2e, 0x36), colour, level)));
         p.drawPolygon(shape);
     };
     p.setPen(Qt::NoPen);
@@ -95,8 +119,34 @@ void drawDigit(QPainter& p, QPointF at, double height, const double* light, cons
     bar(ml, bl, light[4]);
     bar(tl, ml, light[5]);
     bar(ml, mr, light[6]);
-    p.setBrush(blend(QColor(0x2b, 0x2e, 0x36), colour, light[7]));
-    p.drawEllipse(at + QPointF(w * 1.32 - h * 0.08, h - t), t * 1.1, t * 1.1);
+    p.setBrush(onPaper(blend(QColor(0x2b, 0x2e, 0x36), colour, light[7])));
+    const QPointF point = at + QPointF(w * 1.32 - h * 0.08, h - t);
+    p.drawEllipse(point, t * 1.1, t * 1.1);
+    if (!names) return;
+
+    const QTransform w0 = p.transform();
+    const double scale = std::sqrt(std::abs(w0.determinant()));
+    if (scale <= 0) return;
+    const QTransform upright = QTransform(w0.m11() / scale, w0.m12() / scale, w0.m21() / scale, w0.m22() / scale, 0, 0).inverted();
+    const QPointF middles[] = {(tl + tr) / 2, (tr + mr) / 2, (mr + br) / 2, (bl + br) / 2, (ml + bl) / 2, (tl + ml) / 2, (ml + mr) / 2};
+    static const char* const kNames[] = {"a", "b", "c", "d", "e", "f", "g", "dp"};
+    for (int i = 0; i < 8; ++i) {
+        const QColor under = onPaper(blend(QColor(0x2b, 0x2e, 0x36), colour, light[i]));
+        const QPointF centre = i == 7 ? point : at + QPointF(middles[i].x() - middles[i].y() * 0.09, middles[i].y());
+        QFont f = p.font();
+        f.setBold(true);
+        f.setPixelSize(std::max(1, int(t * (i == 7 ? 1.25 : 1.75))));
+        p.save();
+        p.setFont(f);
+        p.setPen(qGray(under.rgb()) > 105 ? QColor(0x08, 0x0a, 0x0e) : QColor(0xe6, 0xec, 0xf5));
+        p.translate(centre);
+        p.setTransform(upright, true);
+        // Centred by its ink: the line of the font would leave "a" low and "g" lower.
+        const QString name = QLatin1String(kNames[i]);
+        const QRectF ink = QFontMetricsF(f).tightBoundingRect(name);
+        p.drawText(-ink.center(), name);
+        p.restore();
+    }
 }
 
 void drawImage(QPainter& p, const QRectF& to, const QImage& image) {
@@ -107,6 +157,100 @@ void drawImage(QPainter& p, const QRectF& to, const QImage& image) {
     p.restore();
 }
 } // namespace
+
+void SymbolPainter::strokes(QPainter& p, const std::vector<SymbolStroke>& drawing, double u) {
+    p.save();
+    const QPen pen = p.pen();
+    QColor inside = pen.color();
+    inside.setAlphaF(inside.alphaF() * 0.35);
+    for (const auto& s : drawing) {
+        const auto& q = s.points;
+        if (q.empty()) continue;
+        p.setBrush(s.filled ? QBrush(inside) : QBrush(Qt::NoBrush));
+        auto at = [&](size_t i) { return P(q[i].x, q[i].y, u); };
+        switch (s.kind) {
+        case SymbolStroke::Kind::Line: {
+            QPolygonF line;
+            for (size_t i = 0; i < q.size(); ++i) line << at(i);
+            if (s.filled || (q.size() > 2 && q.front() == q.back())) p.drawPolygon(line);
+            else p.drawPolyline(line);
+            break;
+        }
+        case SymbolStroke::Kind::Rect:
+            if (q.size() == 2) p.drawRect(QRectF(at(0), at(1)).normalized());
+            break;
+        case SymbolStroke::Kind::Ellipse:
+            if (q.size() == 2) p.drawEllipse(QRectF(at(0), at(1)).normalized());
+            break;
+        case SymbolStroke::Kind::Arc: {
+            if (q.size() != 3) break;
+            // The circle through the three points.
+            const QPointF a = at(0), m = at(1), b = at(2);
+            const double d = 2 * (a.x() * (m.y() - b.y()) + m.x() * (b.y() - a.y()) + b.x() * (a.y() - m.y()));
+            if (std::abs(d) < 1e-6) {
+                p.drawPolyline(QPolygonF{a, m, b});
+                break;
+            }
+            const double aa = QPointF::dotProduct(a, a), mm = QPointF::dotProduct(m, m), bb = QPointF::dotProduct(b, b);
+            const QPointF c((aa * (m.y() - b.y()) + mm * (b.y() - a.y()) + bb * (a.y() - m.y())) / d,
+                            (aa * (b.x() - m.x()) + mm * (a.x() - b.x()) + bb * (m.x() - a.x())) / d);
+            const double r = QLineF(c, a).length();
+            auto angle = [&](QPointF w) { return QLineF(c, w).angle(); }; // counterclockwise, in degrees
+            const double from = angle(a);
+            const double to = std::fmod(angle(b) - from + 720, 360), way = std::fmod(angle(m) - from + 720, 360);
+            QPainterPath path;
+            const QRectF box(c - QPointF(r, r), c + QPointF(r, r));
+            path.arcMoveTo(box, from);
+            path.arcTo(box, from, way <= to ? to : to - 360);
+            p.drawPath(path);
+            break;
+        }
+        case SymbolStroke::Kind::Text: {
+            QFont f = p.font();
+            f.setBold(false);
+            f.setPixelSize(std::max(1, int(std::lround(s.size * u))));
+            p.setFont(f);
+            writeText(p, QRectF(at(0) - QPointF(40 * u, 2 * s.size * u), at(0) + QPointF(40 * u, 2 * s.size * u)), Qt::AlignCenter, QString::fromStdString(s.text));
+            break;
+        }
+        }
+    }
+    p.restore();
+}
+
+int KeypadShape::keyAt(double px, double py) {
+    const int column = int(std::lround((px - x) / stepX)), row = int(std::lround((py - y) / stepY));
+    if (column < 0 || column > 3 || row < 0 || row > 3) return -1;
+    const bool inside = std::abs(px - x - stepX * column) <= half && std::abs(py - y - stepY * row) <= half;
+    return inside ? row * 4 + column : -1;
+}
+
+std::vector<SymbolSlider> symbolSliders(const std::string& kindId) {
+    if (kindId == "hcsr04") return {{"distance", -7.5, 7.5, 2.4, 2.0, 410.0}};
+    if (kindId == "dht11") return {{"celsius", -3.8, 3.8, 0.6, 0.0, 50.0}, {"humidity", -3.8, 3.8, 3.5, 20.0, 90.0}};
+    if (kindId == "bmp280") return {{"ambient", -4.6, 4.6, 0.2, -40.0, 85.0}, {"pressure", -4.6, 4.6, 3.7, 300.0, 1100.0}};
+    if (kindId == "mpu6050") return {{"roll", -4.6, 4.6, 0.2, -90.0, 90.0}, {"pitch", -4.6, 4.6, 3.7, -90.0, 90.0}};
+    if (kindId == "bh1750") return {{"lux", -4.6, 4.6, 3.2, 0.0, 50000.0, true}};
+    return {};
+}
+
+double SymbolSlider::place(double value) const {
+    const double v = std::clamp(value, min, max);
+    return x0 + (x1 - x0) * (logarithmic ? std::log1p(v - min) / std::log1p(max - min) : (v - min) / (max - min));
+}
+
+double SymbolSlider::valueAt(double x) const {
+    const double f = std::clamp((x - x0) / (x1 - x0), 0.0, 1.0);
+    if (!logarithmic) return std::round(min + f * (max - min));
+    const double v = min + std::expm1(f * std::log1p(max - min));
+    const double unit = std::pow(10.0, std::max(0.0, std::floor(std::log10(std::max(v, 1.0))) - 1)); // two digits are enough
+    return std::clamp(std::round(v / unit) * unit, min, max);
+}
+
+double SymbolSlider::step(double value, bool up) const {
+    const double by = logarithmic ? std::max(1.0, std::round(std::abs(value) * 0.1)) : 1.0;
+    return std::clamp(value + (up ? by : -by), min, max);
+}
 
 void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Component* comp, bool lit,
                          const QColor& light, const DisplayFrame* frame) {
@@ -124,7 +268,7 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
         // Many fonts lose the combining overline of Q\u0305: draw the bar.
         const bool bar = t.endsWith(QChar(0x0305));
         const QString shown = bar ? t.chopped(1) : t;
-        p.drawText(box, align | Qt::AlignVCenter, shown);
+        writeText(p, box, align | Qt::AlignVCenter, shown);
         if (bar) {
             const QRectF over = p.boundingRect(box, align | Qt::AlignVCenter, shown);
             const double top = over.center().y() - 0.55 * f.pixelSize();
@@ -137,7 +281,27 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
         const BoxDefinition& d = *comp->boxDefinition();
         const SymbolShape s = boxShape(d);
         const bool dip = isDipLayout(d);
-        if (dip) {
+        if (d.ownSymbol) {
+            strokes(p, d.drawing, u);
+            for (size_t i = 0; i < d.pins.size() && i < s.pins.size(); ++i) {
+                const GridPoint at = s.pins[i];
+                const char side = d.pins[i].side;
+                const int dx = side == 'R' ? -1 : side == 'T' || side == 'B' ? 0 : 1, dy = side == 'T' ? 1 : side == 'B' ? -1 : 0;
+                const double x = at.x + dx * kOwnPinLength, y = at.y + dy * kOwnPinLength;
+                line(at.x, at.y, x, y);
+                const QString name = QString::fromStdString(d.pins[i].name);
+                const int align = dx > 0 ? Qt::AlignLeft : dx < 0 ? Qt::AlignRight : Qt::AlignHCenter;
+                if (d.showPinNames) text(x + 0.3 * dx, y + 0.6 * dy, name, align, 0.7);
+                if (d.showPinNumbers && d.pins[i].number > 0) {
+                    const QPen keep = p.pen();
+                    p.setPen(keep.color().darker(135));
+                    const QString number = QString::number(d.pins[i].number);
+                    if (dx) text(at.x + dx * 1.0, y - 0.55, number, Qt::AlignHCenter, 0.6);
+                    else text(x + 0.25, at.y + dy * 1.0, number, Qt::AlignLeft, 0.6);
+                    p.setPen(keep);
+                }
+            }
+        } else if (dip) {
             // Like the chip seen from above: notch on the top edge marks pin 1's end.
             QPainterPath body(P(s.bodyMin.x, s.bodyMin.y, u));
             body.lineTo(P(-1, s.bodyMin.y, u));
@@ -162,10 +326,10 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
             p.translate(P(x, y, u));
             p.rotate(-90);
             const QRectF box = fromTop ? QRectF(-6 * u, -0.5 * u, 6 * u, u) : QRectF(0, -0.5 * u, 6 * u, u);
-            p.drawText(box, (fromTop ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter, t);
+            writeText(p, box, (fromTop ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter, t, true);
             p.restore();
         };
-        for (size_t i = 0; i < d.pins.size() && i < s.pins.size(); ++i) {
+        for (size_t i = 0; !d.ownSymbol && i < d.pins.size() && i < s.pins.size(); ++i) {
             const GridPoint pp = s.pins[i];
             const QString name = QString::fromStdString(d.pins[i].name);
             if (d.pins[i].number > 0) {
@@ -202,15 +366,17 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
                 break;
             }
         }
-        QFont f = p.font();
-        f.setBold(true);
-        f.setPixelSize(std::max(8, int(1.0 * u)));
-        p.setFont(f);
-        p.drawText(QRectF(P(s.bodyMin.x + 0.5, -1.4, u), P(s.bodyMax.x - 0.5, 0.2, u)), Qt::AlignCenter,
-                   Language::libraryText(d.title));
-        f.setBold(false);
-        p.setFont(f);
-        text(0, 0.9, Language::libraryText(d.subtitle), Qt::AlignHCenter, 0.7);
+        if (!d.ownSymbol) {
+            QFont f = p.font();
+            f.setBold(true);
+            f.setPixelSize(std::max(8, int(1.0 * u)));
+            p.setFont(f);
+            writeText(p, QRectF(P(s.bodyMin.x + 0.5, -1.4, u), P(s.bodyMax.x - 0.5, 0.2, u)), Qt::AlignCenter,
+                       Language::libraryText(d.title));
+            f.setBold(false);
+            p.setFont(f);
+            text(0, 0.9, Language::libraryText(d.subtitle), Qt::AlignHCenter, 0.7);
+        }
         if (!d.boardLed.empty()) {
             // The LED of the board (LED L): lit while its pin is high.
             // Inside the box, left of the names of the right-hand pins.
@@ -354,13 +520,13 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
     if (k == "lhex" && comp) {
         const SymbolShape s = symbolShape(k);
         const QPen outline = p.pen();
-        p.setBrush(QColor(0x15, 0x17, 0x1c));
+        p.setBrush(onPaper(QColor(0x15, 0x17, 0x1c)));
         p.drawRect(QRectF(P(s.bodyMin.x, s.bodyMin.y, u), P(s.bodyMax.x, s.bodyMax.y, u)));
         p.setBrush(Qt::NoBrush);
         for (size_t i = 0; i < s.pins.size(); ++i) {
             p.setPen(outline);
             line(s.pins[i].x, s.pins[i].y, s.pins[i].x, s.bodyMax.y);
-            p.setPen(QColor(0xc9, 0xd3, 0xe2));
+            p.setPen(onPaper(QColor(0xc9, 0xd3, 0xe2)));
             text(s.pins[i].x, s.bodyMax.y - 0.7, QString::fromStdString(comp->pins()[i].name), Qt::AlignHCenter, 0.7);
         }
         const std::vector<double> none(8, 0.0);
@@ -621,6 +787,14 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
         line(-0.9, 0.9, 0.9, -0.9);
         return;
     }
+    if (k == "crystal") { // the slice of quartz between its two plates
+        line(-3, 0, -0.9, 0);
+        line(0.9, 0, 3, 0);
+        line(-0.9, -1.2, -0.9, 1.2);
+        line(0.9, -1.2, 0.9, 1.2);
+        p.drawRect(QRectF(P(-0.45, -1.5, u), P(0.45, 1.5, u)));
+        return;
+    }
     if (k == "spdt") {
         const bool toB = comp && comp->parameter("state").value_or(0) == 1.0;
         line(-3, 0, -1.2, 0);
@@ -648,8 +822,11 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
         const SymbolShape s = symbolShape(k);
         const QPen outline = p.pen();
         const QRectF body(P(s.bodyMin.x, s.bodyMin.y, u), P(s.bodyMax.x, s.bodyMax.y, u));
-        const int look = std::max(0, int(comp->parameter(isSegmentKind(k) ? "color" : "screen").value_or(0)));
-        p.setBrush(isSegmentKind(k) ? QColor(0x15, 0x17, 0x1c) : QColor(0x10, 0x3a, 0x33));
+        const bool leds = isSegmentKind(k) || isLedMatrixKind(k);
+        const int look = std::max(0, int(comp->parameter(leds ? "color" : "screen").value_or(0)));
+        static const QColor kLedColours[] = {QColor(0xff, 0x3b, 0x30), QColor(0x3d, 0xf0, 0x6a), QColor(0x4c, 0x9b, 0xff),
+                                             QColor(0xff, 0xd0, 0x2e), QColor(0xf4, 0xf7, 0xff)};
+        p.setBrush(onPaper(leds ? QColor(0x15, 0x17, 0x1c) : QColor(0x10, 0x3a, 0x33)));
         p.drawRect(body);
         p.setBrush(Qt::NoBrush);
         const auto& pins = comp->pins();
@@ -659,22 +836,60 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
             p.setPen(outline);
             if (pp.x < s.bodyMin.x) line(pp.x, pp.y, s.bodyMin.x, pp.y);
             else line(pp.x, pp.y, pp.x, pp.y < 0 ? s.bodyMin.y : s.bodyMax.y);
-            p.setPen(QColor(0xc9, 0xd3, 0xe2));
+            p.setPen(onPaper(QColor(0xc9, 0xd3, 0xe2)));
             if (pp.x < s.bodyMin.x) text(s.bodyMin.x + 0.25, pp.y, name, Qt::AlignLeft, 0.7);
             else text(pp.x, pp.y < 0 ? s.bodyMin.y + 0.7 : s.bodyMax.y - 0.7, name, Qt::AlignHCenter, 0.7);
         }
         if (isSegmentKind(k)) {
-            static const QColor colours[] = {QColor(0xff, 0x3b, 0x30), QColor(0x3d, 0xf0, 0x6a), QColor(0x4c, 0x9b, 0xff),
-                                             QColor(0xff, 0xd0, 0x2e), QColor(0xf4, 0xf7, 0xff)};
             const int digits = k == "seg7" ? 1 : 4;
             const std::vector<double> none(size_t(digits) * 8, 0.0);
             const auto& levels = frame && frame->segments.size() == none.size() ? frame->segments : none;
             for (int d = 0; d < digits; ++d)
-                drawDigit(p, P(digits == 1 ? 0 : -10.5 + 7.0 * d, 0, u), 9.4 * u, &levels[size_t(d) * 8], colours[std::min(look, 4)]);
-        } else if (k == "oled12864") {
+                drawDigit(p, P(digits == 1 ? 0 : -10.5 + 7.0 * d, 0, u), 8.4 * u, &levels[size_t(d) * 8], kLedColours[std::min(look, 4)], true);
+        } else if (isLedMatrixKind(k)) {
+            const int modules = k == "matrix8x8" ? 1 : 4, columns = 8 * modules;
+            const double dot = (modules == 1 ? 1.5 : 1.15) * u;
+            const QPointF middle = P((s.bodyMin.x + s.bodyMax.x) / 2.0 + 1.0, 0, u);
+            const QRectF face(middle - QPointF(columns * dot / 2, 4 * dot), QSizeF(columns * dot, 8 * dot));
+            p.setPen(Qt::NoPen);
+            p.setBrush(onPaper(QColor(0x05, 0x06, 0x08)));
+            p.drawRect(face);
+            const QColor dark = onPaper(QColor(0x2a, 0x2d, 0x33)), on = kLedColours[std::min(look, 4)];
+            const bool some = frame && frame->width == columns && frame->dots.size() == size_t(columns * 8);
+            for (int y = 0; y < 8; ++y)
+                for (int x = 0; x < columns; ++x) {
+                    const int light = some ? frame->dots[size_t(y * columns + x)] : 0;
+                    p.setBrush(light ? blend(dark, on, light / 255.0) : dark);
+                    p.drawEllipse(face.topLeft() + QPointF((x + 0.5) * dot, (y + 0.5) * dot), 0.41 * dot, 0.41 * dot);
+                }
+            p.setPen(QPen(onPaper(QColor(0x3a, 0x3e, 0x46)), 0.06 * u));
+            for (int m = 1; m < modules; ++m) p.drawLine(face.topLeft() + QPointF(8 * m * dot, 0), face.bottomLeft() + QPointF(8 * m * dot, 0));
+        } else if (const auto [columns, rows] = colourSize(k); columns > 0) {
+            const QRectF glass = body.adjusted(1.0 * u, 2.0 * u, -1.0 * u, -1.0 * u);
+            const double dot = std::min(glass.width() / columns, glass.height() / rows);
+            const QRectF face(glass.center() - QPointF(columns * dot / 2, rows * dot / 2), QSizeF(columns * dot, rows * dot));
+            p.setPen(Qt::NoPen);
+            const QColor off = onPaper(QColor(0x0b, 0x0c, 0x0f));
+            p.setBrush(off);
+            p.drawRect(glass);
+            if (frame && frame->colours && frame->width == columns && frame->height == rows && frame->backlight > 0) {
+                const int light = int(std::lround(std::sqrt(frame->backlight) * 256));
+                QImage image(columns, rows, QImage::Format_RGB32);
+                for (int y = 0; y < rows; ++y) {
+                    auto* row = reinterpret_cast<QRgb*>(image.scanLine(y));
+                    const std::uint32_t* from = &(*frame->colours)[size_t(y) * size_t(columns)];
+                    for (int x = 0; x < columns; ++x) {
+                        const auto part = [&](int shift, int least) { return least + (int(from[x] >> shift & 255) - least) * light / 256; };
+                        row[x] = light >= 256 ? 0xFF000000u | from[x]
+                                              : qRgb(std::max(0, part(16, off.red())), std::max(0, part(8, off.green())), std::max(0, part(0, off.blue())));
+                    }
+                }
+                drawImage(p, face, image);
+            }
+        } else if (k == "oled12864" || k == "oled12864spi") {
             const QRectF glass(P(-13, -7, u), P(13, 7, u));
             p.setPen(Qt::NoPen);
-            p.setBrush(QColor(0x05, 0x06, 0x08));
+            p.setBrush(onPaper(QColor(0x05, 0x06, 0x08)));
             p.drawRect(glass);
             if (frame && frame->width > 0) {
                 const QColor on = look == 0 ? QColor(0xf2, 0xf8, 0xff) : QColor(0x5a, 0xc0, 0xff);
@@ -695,8 +910,8 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
             const QRectF text(middle - QPointF(w * dot / 2, h * dot / 2), QSizeF(w * dot, h * dot));
             // Blue: light text on blue. Green: dark text on green.
             const double light = frame ? frame->backlight : 0.0;
-            const QColor back = look == 0 ? blend(QColor(0x14, 0x20, 0x4a), QColor(0x1f, 0x45, 0xe0), light)
-                                          : blend(QColor(0x5d, 0x6b, 0x3a), QColor(0xa6, 0xcf, 0x33), light);
+            const QColor back = onPaper(look == 0 ? blend(QColor(0x14, 0x20, 0x4a), QColor(0x1f, 0x45, 0xe0), light)
+                                                  : blend(QColor(0x5d, 0x6b, 0x3a), QColor(0xa6, 0xcf, 0x33), light));
             const QColor ink = look == 0 ? blend(QColor(0x5f, 0x6f, 0x9a), QColor(0xf4, 0xf8, 0xff), light)
                                          : blend(QColor(0x1b, 0x22, 0x14), QColor(0x18, 0x26, 0x0a), light);
             p.setPen(Qt::NoPen);
@@ -772,6 +987,190 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
                           0.4 * u, 0.4 * u);
         p.restore();
         text(J::buttonX, J::buttonY, QCoreApplication::translate("SymbolPainter", "botão"), Qt::AlignHCenter, 0.75);
+        return;
+    }
+    if (const ConnectorSpec* conn = Connector::spec(k); conn && comp) {
+        const SymbolShape s = symbolShape(*comp);
+        const auto& pins = comp->pins();
+        const auto name = [&](size_t i) { return QString::fromStdString(pins[i].name); };
+        const QRectF body(P(s.bodyMin.x, s.bodyMin.y, u), P(s.bodyMax.x, s.bodyMax.y, u));
+        const QColor ink = p.pen().color();
+        QColor soft = ink;
+        soft.setAlphaF(soft.alphaF() * 0.14);
+        p.save();
+        p.setBrush(soft);
+        p.drawRoundedRect(body, 0.45 * u, 0.45 * u);
+        p.restore();
+        const bool special = conn->supply || k == "conn-audio";
+        for (size_t i = 0; i < pins.size() && i < s.pins.size(); ++i) {
+            const double x = s.pins[i].x, y = s.pins[i].y;
+            if (special) { // pins on the right
+                if (k == "conn-audio") continue;
+                line(x, y, s.bodyMax.x, y);
+                text(s.bodyMax.x - 0.35, y, name(i) == QLatin1String("-") ? QStringLiteral("−") : name(i), Qt::AlignRight, 0.8);
+                continue;
+            }
+            // Towards the inside of the body: +1 on the left, -1 on the right.
+            const double in = x <= s.bodyMin.x ? 1 : -1, edge = in > 0 ? s.bodyMin.x : s.bodyMax.x;
+            if (k == "conn-socket" || k == "conn-socket2") {
+                // A cup, open towards the pin that comes in.
+                line(x, y, edge + in * 0.55, y);
+                const double middle = edge + in * 1.15;
+                p.drawArc(QRectF(P(middle - 0.6, y - 0.6, u), P(middle + 0.6, y + 0.6, u)), (in > 0 ? 90 : -90) * 16, 180 * 16);
+            } else if (k == "conn-screw") {
+                line(x, y, edge + in * 0.35, y);
+                p.drawEllipse(P(edge + in, y, u), 0.65 * u, 0.65 * u);
+                line(edge + in - 0.4, y + 0.4, edge + in + 0.4, y - 0.4);
+            } else {
+                line(x, y, edge + in * 0.4, y);
+                p.save();
+                p.setBrush(ink);
+                p.drawRoundedRect(QRectF(P(edge + in * 0.4, y - 0.22, u), P(edge + in * 1.4, y + 0.22, u)).normalized(), 0.2 * u, 0.2 * u);
+                p.restore();
+            }
+            if (k == "conn-icsp") text(edge + in * 1.7, y, name(i), in > 0 ? Qt::AlignLeft : Qt::AlignRight, 0.8);
+            // Number of the pin, over its wire.
+            text(edge - in * 1.0, y - 0.5, QString::fromStdString(pins[i].number), Qt::AlignHCenter, 0.65);
+        }
+        if (k == "conn-jst") { // the wall with the openings for the key
+            const double wall = s.bodyMax.x - 0.35;
+            line(wall, s.bodyMin.y + 0.5, wall, s.bodyMax.y - 0.5);
+        }
+        if (k == "conn-dc") { // the jack as the plug sees it
+            p.drawEllipse(P(-1.9, 0, u), 1.45 * u, 1.45 * u);
+            p.save();
+            p.setBrush(ink);
+            p.drawEllipse(P(-1.9, 0, u), 0.45 * u, 0.45 * u);
+            p.restore();
+        }
+        if (k == "conn-usbc") {
+            p.drawRoundedRect(QRectF(P(-3.1, -2.3, u), P(-1.3, 2.3, u)), 0.9 * u, 0.9 * u);
+            p.save();
+            p.setBrush(ink);
+            p.drawRoundedRect(QRectF(P(-2.4, -1.4, u), P(-2.0, 1.4, u)), 0.2 * u, 0.2 * u);
+            p.restore();
+        }
+        if (k == "conn-audio") {
+            // Tip and ring touch the plug with a spring; the sleeve is the frame.
+            p.drawPolyline(QPolygonF{P(4, -2, u), P(-1.7, -2, u), P(-2.3, -1.2, u), P(-2.9, -2, u)});
+            p.drawPolyline(QPolygonF{P(4, 0, u), P(0.1, 0, u), P(-0.5, -0.8, u), P(-1.1, 0, u)});
+            p.drawPolyline(QPolygonF{P(4, 2, u), P(-3.1, 2, u), P(-3.1, 0.6, u)});
+            for (int i = 0; i < 3; ++i) text(2.6, s.pins[size_t(i)].y - 0.55, name(size_t(i)), Qt::AlignRight, 0.75);
+        }
+        return;
+    }
+    if ((isKeypadKind(k) || isSensorKind(k) || isBusModuleKind(k) || isSdCardKind(k)) && comp) {
+        const SymbolShape s = symbolShape(k);
+        const QPen outline = p.pen();
+        QPen thin = outline;
+        thin.setWidthF(outline.widthF() * 0.6);
+        QColor soft = outline.color();
+        soft.setAlpha(soft.alpha() / 5);
+        p.drawRoundedRect(QRectF(P(s.bodyMin.x, s.bodyMin.y, u), P(s.bodyMax.x, s.bodyMax.y, u)), 0.5 * u, 0.5 * u);
+        const auto& pins = comp->pins();
+        for (size_t i = 0; i < pins.size() && i < s.pins.size(); ++i) {
+            const GridPoint pp = s.pins[i];
+            const QString name = QString::fromStdString(pins[i].name);
+            if (pp.x < s.bodyMin.x) {
+                line(pp.x, pp.y, s.bodyMin.x, pp.y);
+                text(s.bodyMin.x + 0.3, pp.y, name, Qt::AlignLeft, 0.7);
+            } else {
+                line(pp.x, pp.y, pp.x, s.bodyMax.y);
+                text(pp.x, s.bodyMax.y - 0.7, name, Qt::AlignHCenter, 0.6);
+            }
+        }
+        p.save();
+        p.setPen(thin);
+        if (isKeypadKind(k)) {
+            using K = KeypadShape;
+            const auto down = unsigned(comp->parameter("keys").value_or(0));
+            for (int i = 0; i < 16; ++i) {
+                const double x = K::x + K::stepX * (i % 4), y = K::y + K::stepY * (i / 4);
+                QColor fill = outline.color();
+                fill.setAlpha(down >> i & 1 ? fill.alpha() * 3 / 5 : fill.alpha() / 8);
+                p.setBrush(fill);
+                p.drawRoundedRect(QRectF(P(x - K::half, y - K::half, u), P(x + K::half, y + K::half, u)), 0.4 * u, 0.4 * u);
+                text(x, y, QString::fromStdString(keypadLabels()[size_t(i)]), Qt::AlignHCenter, 1.3);
+            }
+        } else if (k == "hcsr04") {
+            // The two transducers, with their mesh.
+            for (const double x : {-5.6, 5.6}) {
+                p.setBrush(soft);
+                p.drawEllipse(P(x, -1.7, u), 2.6 * u, 2.6 * u);
+                p.setBrush(Qt::NoBrush);
+                p.drawEllipse(P(x, -1.7, u), 1.9 * u, 1.9 * u);
+                p.drawEllipse(P(x, -1.7, u), 0.9 * u, 0.9 * u);
+            }
+        } else if (k == "mpu6050") {
+            // A level: the board as the values tilt it.
+            const double roll = comp->parameter("roll").value_or(0) * 3.14159265358979 / 180, up = comp->parameter("pitch").value_or(0) / 90 * 1.2;
+            p.setBrush(soft);
+            p.drawEllipse(P(0, -4.3, u), 1.9 * u, 1.9 * u);
+            const double c = 1.9 * std::cos(roll), s2 = 1.9 * std::sin(roll);
+            line(-c, -4.3 - up - s2, c, -4.3 - up + s2);
+            line(0, -4.6, 0, -4.0);
+            line(-0.3, -4.3, 0.3, -4.3);
+        } else if (k == "bmp280") {
+            p.setBrush(soft);
+            p.drawRoundedRect(QRectF(P(-1.6, -6.1, u), P(1.6, -2.9, u)), 0.3 * u, 0.3 * u);
+            p.drawEllipse(P(0.8, -5.2, u), 0.3 * u, 0.3 * u);
+        } else if (k == "bh1750") {
+            p.setBrush(soft);
+            p.drawEllipse(P(0, -3.4, u), 1.3 * u, 1.3 * u);
+            for (int i = 0; i < 8; ++i) {
+                const double a = i * 3.14159265358979 / 4;
+                line(1.8 * std::cos(a), -3.4 + 1.8 * std::sin(a), 2.5 * std::cos(a), -3.4 + 2.5 * std::sin(a));
+            }
+        } else if (k == "ds3231") {
+            p.setBrush(soft);
+            p.drawEllipse(P(0, -1.6, u), 3.2 * u, 3.2 * u);
+            line(0, -1.6, 0, -3.9);
+            line(0, -1.6, 1.6, -0.7);
+            for (int i = 0; i < 12; ++i) {
+                const double a = i * 3.14159265358979 / 6;
+                line(2.7 * std::cos(a), -1.6 + 2.7 * std::sin(a), 3.2 * std::cos(a), -1.6 + 3.2 * std::sin(a));
+            }
+        } else if (isSdCardKind(k)) {
+            // The card, with its cut corner and contacts.
+            p.setBrush(soft);
+            p.drawPolygon(QPolygonF{P(-3.2, 3.6, u), P(-3.2, -5.8, u), P(1.8, -5.8, u), P(3.2, -4.4, u), P(3.2, 3.6, u)});
+            for (int i = 0; i < 6; ++i) line(-2.4 + 0.8 * i, -5.2, -2.4 + 0.8 * i, -3.6);
+            text(0, -0.6, QStringLiteral("SD"), Qt::AlignHCenter, 1.8);
+            text(0, 1.8, QStringLiteral("64 MB"), Qt::AlignHCenter, 0.95);
+        } else if (k == "eeprom24c32") {
+            // The chip, with its eight pins.
+            p.setBrush(soft);
+            p.drawRect(QRectF(P(-2.6, -4.2, u), P(2.6, 0.6, u)));
+            p.drawEllipse(P(-1.9, -3.5, u), 0.3 * u, 0.3 * u);
+            for (int i = 0; i < 4; ++i) {
+                line(-3.4, -3.6 + 1.2 * i, -2.6, -3.6 + 1.2 * i);
+                line(2.6, -3.6 + 1.2 * i, 3.4, -3.6 + 1.2 * i);
+            }
+        } else {
+            // The grille.
+            p.setBrush(soft);
+            p.drawRoundedRect(QRectF(P(-3.6, -6.1, u), P(3.6, -2.1, u)), 0.3 * u, 0.3 * u);
+            for (int row = 0; row < 3; ++row)
+                for (int column = 0; column < 5; ++column) {
+                    const double x = -2.8 + 1.4 * column, y = -5.3 + 1.2 * row;
+                    p.drawRect(QRectF(P(x - 0.45, y - 0.35, u), P(x + 0.45, y + 0.35, u)));
+                }
+        }
+        for (const auto& slider : symbolSliders(k)) {
+            const double value = comp->parameter(slider.key).value_or(slider.min);
+            const double at = slider.place(value);
+            p.setPen(thin);
+            line(slider.x0, slider.y, slider.x1, slider.y);
+            p.setPen(outline);
+            line(slider.x0, slider.y, at, slider.y);
+            p.setBrush(outline.color());
+            p.drawEllipse(P(at, slider.y, u), 0.5 * u, 0.5 * u);
+            p.setBrush(Qt::NoBrush);
+            text(0, k == "hcsr04" ? -1.7 : slider.y - 1.1, UiText::sensorValue(slider.key, value), Qt::AlignHCenter, k == "hcsr04" ? 0.9 : 0.95);
+        }
+        if (k == "ds3231") text(0, 3.4, QStringLiteral("DS3231"), Qt::AlignHCenter, 0.95);
+        if (k == "eeprom24c32") text(0, 2.6, QStringLiteral("24C32"), Qt::AlignHCenter, 0.95);
+        p.restore();
         return;
     }
     if (k == "battery") {
@@ -989,7 +1388,7 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
         if (wave == "dc" && supplyVolts(comp) >= 0) p.drawLine(c - QPointF(0, arm), c + QPointF(0, arm));
         p.setFont(supplyFont(u));
         p.setPen(themed(0xe6eaf2));
-        p.drawText(QRectF(QPointF(cell.right(), r.top()), r.bottomRight()), Qt::AlignCenter, supplyText(comp));
+        writeText(p, QRectF(QPointF(cell.right(), r.top()), r.bottomRight()), Qt::AlignCenter, supplyText(comp));
         p.restore();
     } else if (k == "ground") {
         line(0, 0, 0, 0.8);
@@ -1041,6 +1440,26 @@ void SymbolPainter::draw(QPainter& p, const std::string& k, double u, const Comp
     } else {
         p.drawRect(QRectF(P(-2, -1, u), P(2, 1, u)));
     }
+}
+
+void SymbolPainter::segmentNames(QPainter& p, const std::string& k, double u, QPointF centre, int rotation, const QString& reference,
+                                 const QString& value) {
+    const SymbolShape s = symbolShape(k);
+    const bool turned = rotation % 2 != 0; // the body lies on its side
+    // Upright: between the pin names and the digits. Turned: at the free ends
+    // of one digit, or past the first and the last of four.
+    const double y = !turned ? 5.05 : k == "seg7" ? 4.0 : 14.0;
+    const double half = !turned ? s.bodyMax.x - 0.4 : 5.0;
+    QFont f(QStringLiteral("monospace"));
+    f.setPixelSize(std::max(1, int(0.75 * u)));
+    p.setFont(f);
+    p.setPen(onPaper(QColor(0xe6, 0xec, 0xf5)));
+    const auto write = [&](double at, const QString& t) {
+        const QRectF r(centre + QPointF(-half * u, (at - 0.6) * u), QSizeF(2 * half * u, 1.2 * u));
+        p.drawText(r, Qt::AlignCenter, p.fontMetrics().elidedText(t, Qt::ElideRight, int(r.width())));
+    };
+    write(-y, reference);
+    write(y, value);
 }
 
 QRectF SymbolPainter::supplyLabel(const Component* component, QPointF up) {

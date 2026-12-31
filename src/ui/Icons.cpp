@@ -52,6 +52,24 @@ QIcon lineIcon(const QString& name) {
         t.moveTo(8, 16); t.lineTo(32, 16); t.lineTo(42, 24); t.lineTo(32, 32); t.lineTo(8, 32); t.closeSubpath();
         p.drawPath(t);
         p.drawLine(QPointF(14, 24), QPointF(26, 24));
+    } else if (name == "box") {
+        QPen dashed = p.pen();
+        dashed.setDashPattern({2.6, 2.0});
+        dashed.setCapStyle(Qt::FlatCap);
+        p.setPen(dashed);
+        p.drawRect(QRectF(7, 11, 34, 26));
+    } else if (name == "link") {
+        // Two rings of a chain.
+        p.save();
+        p.translate(24, 24);
+        p.rotate(-45);
+        p.drawRoundedRect(QRectF(-19, -6.5, 22, 13), 6.5, 6.5);
+        p.drawRoundedRect(QRectF(-3, -6.5, 22, 13), 6.5, 6.5);
+        p.restore();
+    } else if (name == "text") {
+        p.drawPolyline(QPolygonF{QPointF(11, 16), QPointF(11, 10), QPointF(37, 10), QPointF(37, 16)});
+        p.drawLine(QPointF(24, 10), QPointF(24, 39));
+        p.drawLine(QPointF(18, 39), QPointF(30, 39));
     } else if (name == "move") {
         p.drawLine(QPointF(24, 6), QPointF(24, 42));
         p.drawLine(QPointF(6, 24), QPointF(42, 24));
@@ -126,6 +144,10 @@ QIcon lineIcon(const QString& name) {
         p.drawRect(QRectF(15, 9, 18, 9));
         p.drawEllipse(QPointF(24, 30), 6, 6);
         p.drawLine(QPointF(24, 30), QPointF(27, 26));
+    } else if (name == "serial") { // a terminal: the prompt and the line to type
+        p.drawRoundedRect(QRectF(6, 9, 36, 30), 3, 3);
+        p.drawPolyline(QPolygonF{QPointF(13, 18), QPointF(19, 24), QPointF(13, 30)});
+        p.drawLine(QPointF(24, 30), QPointF(34, 30));
     } else if (name == "grip") {
         p.setBrush(c);
         p.setPen(Qt::NoPen);
@@ -146,6 +168,75 @@ QIcon lineIcon(const QString& name) {
         for (int y : {14, 24, 34}) {
             p.drawLine(QPointF(7, y), QPointF(14, y));
             p.drawLine(QPointF(34, y), QPointF(41, y));
+        }
+    } else if (name.startsWith("outline")) { // the edge of a board: what is drawn, and its points
+        const QColor mark = themed(0xf2c46d);
+        const auto dots = [&](std::initializer_list<QPointF> at) {
+            p.setPen(Qt::NoPen);
+            p.setBrush(mark);
+            for (const QPointF& q : at) p.drawEllipse(q, 4.6, 4.6);
+        };
+        const auto soft = [&] { p.setPen(QPen(QColor(c.red(), c.green(), c.blue(), 110), 2.6, Qt::DashLine)); };
+        const auto strong = [&] { p.setPen(QPen(mark, 3.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)); };
+        if (name == "outline") {
+            QPainterPath b;
+            b.moveTo(8, 10); b.lineTo(28, 10); b.arcTo(QRectF(20, 10, 20, 20), 90, -90); b.lineTo(40, 38); b.lineTo(22, 38); b.lineTo(22, 28); b.lineTo(8, 28); b.closeSubpath();
+            p.drawPath(b);
+            dots({{8, 10}, {40, 38}});
+        } else if (name == "outline-line") {
+            p.drawPolyline(QPolygonF{QPointF(8, 38), QPointF(18, 12), QPointF(40, 26)});
+            dots({{8, 38}, {18, 12}, {40, 26}});
+        } else if (name == "outline-arc") {
+            p.drawArc(QRectF(9, 12, 60, 60), 90 * 16, 90 * 16);
+            dots({{9, 41}, {39, 12}});
+        } else if (name == "outline-rectangle") {
+            p.drawRect(QRectF(8, 13, 32, 22));
+            dots({{8, 35}, {40, 13}});
+        } else if (name == "outline-circle") {
+            p.drawEllipse(QRectF(8, 8, 32, 32));
+            strong();
+            p.drawLine(QPointF(24, 24), QPointF(35, 13));
+            dots({{24, 24}});
+        } else if (name == "outline-scale") {
+            soft();
+            p.drawRect(QRectF(8, 8, 32, 32));
+            p.setPen(QPen(c, 3.4));
+            p.drawRect(QRectF(8, 24, 16, 16));
+            strong();
+            p.drawLine(QPointF(27, 21), QPointF(36, 12));
+            arrowHead({36, 12}, {27, 21});
+        } else if (name == "outline-fillet" || name == "outline-chamfer") {
+            soft();
+            p.drawPolyline(QPolygonF{QPointF(26, 10), QPointF(38, 10), QPointF(38, 22)});
+            p.setPen(QPen(c, 3.4, Qt::SolidLine, Qt::RoundCap));
+            p.drawLine(QPointF(8, 10), QPointF(18, 10));
+            p.drawLine(QPointF(38, 30), QPointF(38, 40));
+            strong();
+            if (name == "outline-fillet") p.drawArc(QRectF(-2, 10, 40, 40), 0, 90 * 16);
+            else p.drawLine(QPointF(18, 10), QPointF(38, 30));
+        } else if (name == "outline-erase") { // a rubber over a line
+            p.drawLine(QPointF(8, 40), QPointF(18, 40));
+            soft();
+            p.drawLine(QPointF(22, 40), QPointF(42, 40));
+            p.setPen(QPen(themed(0xff7b72), 3.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            p.drawPolygon(QPolygonF{QPointF(12, 25), QPointF(28, 8), QPointF(40, 19), QPointF(24, 36)});
+            p.drawLine(QPointF(19, 18), QPointF(31, 29));
+        } else if (name == "outline-trim") { // what passes the crossing goes
+            p.drawLine(QPointF(27, 6), QPointF(27, 42));
+            strong();
+            p.drawLine(QPointF(6, 24), QPointF(27, 24));
+            p.setPen(QPen(themed(0xff7b72), 3.4, Qt::DotLine, Qt::RoundCap));
+            p.drawLine(QPointF(33, 24), QPointF(43, 24));
+        } else if (name == "outline-extend") {
+            p.drawLine(QPointF(39, 6), QPointF(39, 42));
+            strong();
+            p.drawLine(QPointF(6, 24), QPointF(17, 24));
+            p.setPen(QPen(themed(0x3ddc84), 3.4, Qt::SolidLine, Qt::RoundCap));
+            p.drawLine(QPointF(22, 24), QPointF(33, 24));
+            p.drawPolyline(QPolygonF{QPointF(27, 17), QPointF(34, 24), QPointF(27, 31)});
+        } else if (name == "outline-close") {
+            p.setPen(QPen(themed(0x3ddc84), 4.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            p.drawPolyline(QPolygonF{QPointF(10, 25), QPointF(20, 35), QPointF(39, 13)});
         }
     } else if (name == "home") {
         p.drawPolyline(QPolygonF{QPointF(6, 24), QPointF(24, 8), QPointF(42, 24)});

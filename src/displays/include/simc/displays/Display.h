@@ -59,6 +59,17 @@ public:
     virtual void busStart() {}
     virtual void busByte(std::uint8_t) {}
 
+    // SPI displays: pins of the clock and the data. The bits may come one by
+    // one through line() or, when the program uses the SPI controller of its
+    // chip, all together here: first bit in the top bit of the first byte.
+    struct Spi {
+        int clock, data;
+    };
+    virtual std::optional<Spi> spi() const { return std::nullopt; }
+    virtual void bits(const std::uint8_t* /*bytes*/, int /*count*/) {}
+    // Highest voltage on a signal pin that takes less than it gets; 0: fine.
+    virtual double tooHigh() const { return 0.0; }
+
     // `volts`: every pin, in order. `driven`: pins whose level comes from
     // line() now. `dt`: time since the last call.
     virtual void circuit(double dt, const std::vector<double>& volts, const std::vector<bool>& driven) = 0;

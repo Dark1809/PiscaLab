@@ -17,9 +17,11 @@
 
 namespace simc::mcu {
 
-// The simulator of `chip` (ESP32 family: QEMU; the others: simavr) with
-// `program` loaded, or nullptr with the reason in `error`.
+// The simulator of `chip` (ESP32 family: QEMU; the others: our own, src/avr) with
+// `program` loaded, or nullptr with the reason in `error`. `kept`: what an
+// earlier run left in the memory of the chip. `divideBy8`: the CKDIV8 fuse of
+// an AVR, which starts with an eighth of `clock`.
 std::unique_ptr<McuBackend> createBackend(const std::string& chip, double clock, const std::string& program,
-                                          std::string& error);
+                                          std::string& error, const ChipMemory* kept = nullptr, bool divideBy8 = false);
 
 } // namespace simc::mcu

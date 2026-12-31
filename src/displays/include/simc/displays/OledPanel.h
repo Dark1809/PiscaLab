@@ -28,6 +28,8 @@ public:
     void reset() { *this = OledPanel(); }
     void start();                  // the module was addressed for writing
     void byte(std::uint8_t value); // and got this
+    // With SPI a wire says which of the two it is, not the bytes.
+    void byte(bool drawing, std::uint8_t value) { drawing ? data(value) : command(value); }
     // True once a program turned the screen on.
     bool ready() const { return seenOn_; }
     void draw(DisplayFrame& frame) const;

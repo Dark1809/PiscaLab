@@ -76,6 +76,17 @@ depende de Qt, para poder ser testado sem interface.
   esses sinais a um objeto da thread da interface (ou passe um objeto de
   contexto) para recebê-los enfileirados. A interface nunca bloqueia.
 
+## pcb
+
+Sem Qt. `Board` guarda a placa em micrômetros inteiros. `syncBoard` traz peças e
+ligações do esquema, `arrangeParts` arruma, `autoRoute` faz as trilhas,
+`computeFill` faz o plano de terra (Clipper), `findLinks` diz o que está ligado
+pelo cobre e `checkBoard` dá os avisos. `fabricationFiles` escreve Gerber e
+furos. Na `ui`: `BoardView` (desenho e mouse), `BoardPage` (tela, com o trabalho
+automático em outra thread), `BoardFile` (JSON) e `BoardExport`. A vista 3D é
+`boardModel` (formas, sem Qt), `Renderer3D` e `Board3DWindow`. A placa vive no
+`EditorDocument`, com histórico próprio. Detalhes em [pcb.md](pcb.md).
+
 ## Digital (core + sim-digital)
 
 - `Logic.h`: lógica de 4 níveis (0, 1, Z, X). Duas saídas diferentes no mesmo
@@ -142,8 +153,11 @@ depende de Qt, para poder ser testado sem interface.
 
 ## mcu
 
-`McuBackend` é a interface comum dos microcontroladores; `SimavrBackend`
-implementa o ATmega328P (código da `fase1/`, agora com namespace e testes).
+`McuBackend` é a interface comum dos microcontroladores; `AvrBackend`
+implementa os AVR com o simulador do projeto, que fica no módulo `avr` (`src/avr`,
+sem Qt e sem dependências; [avr.md](avr.md)). `Stm32Backend` faz o mesmo com o
+STM32F103 (`src/stm32`, [stm32.md](stm32.md)), e o que os dois têm em comum está em
+`PortBackend`.
 Na Fase 8 ele foi ligado ao circuito: `BoxPart` (núcleo) é a peça em caixa
 (microcontrolador, placa ou `.subckt`) e `McuCoSim` (sim-analog) roda o chip
 junto com a libngspice por fontes `external`, com passo de sincronização fixo
@@ -180,12 +194,19 @@ como alvos do CMake, só com o cabeçalho que marca a fase em que entram.
 | `test_core` | unidades, nós, rótulos, avisos, mapeamento de pinos, texto da netlist |
 | `test_sim_analog` | aceite da Fase 1 (RC), OP, AC, DC, netlist com erro, parar simulação; cada peça nova da biblioteca básica (LED, zener, SCR, TRIAC, DIAC, amp-op, regulador, transformador, gerador de funções, fontes controladas) |
 | `test_runner` | simulação em thread com sinais chegando na thread do Qt |
-| `test_mcu` | `blink.hex` no simavr faz o D13 alternar |
+| `test_avr` | o simulador de AVR contra as fórmulas do datasheet: instruções, timers, serial, SPI, I²C, ADC, EEPROM, watchdog, dormir |
+| `test_serial` | Monitor serial: os números de cada linha, os códigos que não vão para a tela, e digitar para um AVR e um ESP32 que estão rodando |
+| `test_memory` | a memória que fica: EEPROM do AVR, página do STM32 e `Preferences` nos três ESP32, de uma simulação para a outra |
+| `test_wires` | dois AVR ligados por fios: serial de 9600 a 2 milhões de bits por segundo, com resistor no fio, velocidades diferentes, paridade, nono bit e bytes perdidos; e I²C entre dois AVR, com e sem pull-up |
+| `test_bus` | os módulos I²C (BMP280, MPU6050, BH1750, DS3231, 24C32) lidos por um AVR, e os avisos de ligação errada |
+| `test_card` | o cartão SD (comandos, FAT16, arquivo gravado por um AVR) e de dois a seis chips no mesmo fio de serial, I²C e SPI |
+| `test_mcu` | `blink.hex` faz o D13 alternar |
 | `test_core` (esquema) | ligações por geometria, junções, mover/girar com fios, cópia |
 | `test_editor` | aceite da Fase 2: monta o RC com mouse e teclado simulados, desfaz e refaz tudo, simula; aceite da Fase 7 pela tela (contador e LED nos dois modos) |
 | `test_instruments` | aceite da Fase 3: os 4 casos da Imagem 2, fusível, medidas do osciloscópio |
 | `test_library` | aceite da Fase 4: biblioteca básica, prioridade, TOML, `.zip` (sem sobrescrever, sem sair da pasta), sobrevive a reinstalar, hashes intactos |
-| `test_phase8` | aceite da Fase 8: núcleos do simavr, caixa, verificações, `.subckt`, blink pisca o LED, chip sem alimentação, passo de sincronização, botão e ADC ao vivo |
+| `test_stm32` | o simulador de STM32: instruções sorteadas, periféricos pela HAL, FreeRTOS, arquivos de programa, a Blue Pill no circuito |
+| `test_phase8` | aceite da Fase 8: os 13 AVR, caixa, verificações, `.subckt`, blink pisca o LED, chip sem alimentação, passo de sincronização, botão e ADC ao vivo |
 | `test_esp32` | arquivos de programa do ESP32; com o simulador compilado: pisca a cada 250 ms, LED no circuito, botão com pull-up, ADC e PWM na placa, avisos de tensão; C3 e S3: LED, cor do LED RGB, programa do chip errado |
 | `test_blocks` | cada bloco digital contra a conta que ele faz, e os dois modos comparados com entradas sorteadas |
 | `test_live` | digital ao vivo nos dois modos: ritmo do relógio, chave sem recomeçar, clock rápido demais |

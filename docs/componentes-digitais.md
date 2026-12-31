@@ -190,11 +190,10 @@ Para rodar um tempo fixo e ver o gráfico inteiro, use o **Modo SPICE**.
 
 ## Limites
 
-- No modo Preciso, a simulação ao vivo guarda os pontos do gráfico na memória e
-  para quando chega ao limite (240 MB), com um aviso laranja em cima do desenho.
-  O exemplo **Contador de 0 a 99** roda perto de meia hora. Com ponta de prova,
-  pelo menos 1 minuto. Clock rápido encurta esse tempo. O máximo é 1 hora, ou
-  60 s se houver um microcontrolador. O modo Rápido não tem fim.
+- A simulação ao vivo roda até você apertar Parar. No modo Preciso o gráfico
+  guarda a última hora, ou o último minuto se houver um microcontrolador. Um clock
+  rápido encurta esse trecho, porque ele tem um limite de memória (290 MB). O modo
+  Rápido também guarda só o fim.
 - O modo Rápido só entende lógica. Se houver botão, resistor, LED ou outra peça
   real, o Modo interativo passa sozinho para o Preciso e avisa embaixo.
 - Com voltímetro, amperímetro, pontas do multímetro ou Monte Carlo no circuito,

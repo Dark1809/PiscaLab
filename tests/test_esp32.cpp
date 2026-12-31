@@ -379,7 +379,8 @@ TEST_CASE("ESP32 family: every pin of the modules and boards exists in the chip"
     for (const auto& c : supportedChips())
         if (c.esp) all.push_back(chipDefinition(c.id));
     CHECK(all.size() == mcu::espChips().size());
-    for (const auto& b : espBoards()) all.push_back(espBoardDefinition(b));
+    for (const auto& b : readyBoards())
+        if (chipInfo(boardDefinition(b).chip)->esp) all.push_back(boardDefinition(b));
     for (const auto& d : all) {
         INFO(d.title << " " << d.subtitle);
         for (const auto& check : checkBox(d)) {
@@ -391,15 +392,15 @@ TEST_CASE("ESP32 family: every pin of the modules and boards exists in the chip"
     }
     // The modules bring out every I/O pin, and so do the boards made for them.
     for (const char* chip : {"esp32c3", "esp32s3"})
-        for (const BoxDefinition& d : {chipDefinition(chip), espBoardDefinition(espBoardOf(chip))})
+        for (const BoxDefinition& d : {chipDefinition(chip), boardDefinition(boardOf(chip))})
             for (const std::string& io : mcuIoPins(d.chip)) {
                 INFO(d.title << " " << io);
                 CHECK(std::count_if(d.pins.begin(), d.pins.end(), [&](const BoxPinDef& p) { return p.target == io; }) == 1);
             }
-    CHECK(espBoardDefinition("placa-esp32-30").pins.size() == 30);
-    CHECK(espBoardDefinition("placa-esp32-c3").pins.size() == 30);
-    CHECK(espBoardDefinition("placa-esp32-c3-mini").pins.size() == 16);
-    CHECK(espBoardDefinition("placa-esp32-s3").pins.size() == 44);
+    CHECK(boardDefinition("placa-esp32-30").pins.size() == 30);
+    CHECK(boardDefinition("placa-esp32-c3").pins.size() == 30);
+    CHECK(boardDefinition("placa-esp32-c3-mini").pins.size() == 16);
+    CHECK(boardDefinition("placa-esp32-s3").pins.size() == 44);
 }
 
 TEST_CASE("ESP32-C3 and ESP32-S3 modules blink an LED in the circuit", "[esp32][qemu]") {
@@ -426,7 +427,7 @@ TEST_CASE("ESP32-C3 and ESP32-S3 modules blink an LED in the circuit", "[esp32][
 TEST_CASE("ESP32-C3 board: the button changes the colour of the RGB LED", "[esp32][qemu]") {
     NEEDS_SIMULATOR();
     for (const bool pressed : {false, true}) {
-        Rig rig(espBoardDefinition("placa-esp32-c3"), "VIN", 5.0);
+        Rig rig(boardDefinition("placa-esp32-c3"), "VIN", 5.0);
         auto& button = rig.circuit.add<Resistor>("RB", pressed ? 0.01 : 1e9);
         rig.circuit.connect(rig.pin("GPIO4"), button.pin("1"));
         rig.circuit.connect(button.pin("2"), rig.gnd->pin(0));
@@ -438,7 +439,7 @@ TEST_CASE("ESP32-C3 board: the button changes the colour of the RGB LED", "[esp3
 
 TEST_CASE("ESP32-C3 mini board: its LED lights with the pin low", "[esp32][qemu]") {
     NEEDS_SIMULATOR();
-    Rig rig(espBoardDefinition("placa-esp32-c3-mini"), "VIN", 5.0);
+    Rig rig(boardDefinition("placa-esp32-c3-mini"), "VIN", 5.0);
     auto& probe = rig.circuit.add<Resistor>("RP", 1e6);
     rig.circuit.connect(rig.pin("GPIO8"), probe.pin("1"));
     rig.circuit.connect(probe.pin("2"), rig.gnd->pin(0));
@@ -452,7 +453,7 @@ TEST_CASE("ESP32-C3 mini board: its LED lights with the pin low", "[esp32][qemu]
 }
 
 TEST_CASE("Boards: wiring one of the GND pins is enough", "[esp32]") {
-    const BoxDefinition board = espBoardDefinition("placa-esp32-c3");
+    const BoxDefinition board = boardDefinition("placa-esp32-c3");
     std::vector<int> gnd;
     for (size_t i = 0; i < board.pins.size(); ++i)
         if (board.pins[i].target == "GND") gnd.push_back(int(i));
@@ -478,7 +479,7 @@ TEST_CASE("ESP32-S3 board: the potentiometer chooses the colour", "[esp32][qemu]
     // A third and two thirds of the way: green and blue.
     for (const auto& [volts, shift] : std::map<double, int>{{0.05, 16}, {1.1, 8}, {2.2, 0}}) {
         INFO(volts);
-        Rig rig(espBoardDefinition("placa-esp32-s3"), "VIN", 5.0);
+        Rig rig(boardDefinition("placa-esp32-s3"), "VIN", 5.0);
         rig.source("VP", "GPIO4", volts);
         const SimulationResult r = rig.run(kS3Pot, 0.4);
         const int colour = int(r.extras.at(McuCoSim::colourName("U1")));

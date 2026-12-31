@@ -1,0 +1,33 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Acelerômetro e giroscópio MPU6050"
+categoria = "Sensores"
+descricao = "Sente a inclinação e o giro, por I²C (endereço 0x68 ou 0x69). Os resistores de pull-up já vêm no módulo. Arraste a inclinação no desenho."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "mpu6050"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+roll = 0.0
+pitch = 0.0
+ambient = 25.0
+address = 0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

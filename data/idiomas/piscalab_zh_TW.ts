@@ -2,6 +2,636 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_TW" sourcelanguage="pt_BR">
     <context>
+        <name>BoardExport</name>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>無法寫入 %1：%2。</translation>
+        </message>
+        <message>
+            <source>A placa é maior que uma folha A4, então não cabe no PDF em tamanho real. Diminua a placa ou exporte para a fábrica.</source>
+            <translation>電路板比 A4 紙大，無法以實際尺寸放入 PDF。請縮小電路板，或匯出給工廠製作。</translation>
+        </message>
+        <message>
+            <source>Imprima em tamanho real (100 %, sem ajustar à página). A régua deve medir 50 mm.</source>
+            <translation>請以實際尺寸列印（100 %，不要縮放至頁面）。尺規應為 50 mm。</translation>
+        </message>
+        <message>
+            <source>Cobre de baixo, para transferência térmica (não espelhe)</source>
+            <translation>底面銅箔，熱轉印用（不要鏡像）</translation>
+        </message>
+        <message>
+            <source>Cobre de cima, para transferência térmica (já está espelhado)</source>
+            <translation>頂面銅箔，熱轉印用（已鏡像）</translation>
+        </message>
+        <message>
+            <source>Onde vai cada peça, visto de cima</source>
+            <translation>各零件的位置（俯視）</translation>
+        </message>
+        <message>
+            <source>Peças</source>
+            <translation>零件</translation>
+        </message>
+        <message>
+            <source>Quantidade</source>
+            <translation>數量</translation>
+        </message>
+        <message>
+            <source>Valor</source>
+            <translation>數值</translation>
+        </message>
+        <message>
+            <source>Encapsulamento</source>
+            <translation>封裝</translation>
+        </message>
+        <message>
+            <source>%1 - folha de teste.pdf</source>
+            <translation>%1 - 測試紙.pdf</translation>
+        </message>
+        <message>
+            <source>Folha de teste em tamanho real</source>
+            <translation>實際大小的測試紙</translation>
+        </message>
+        <message>
+            <source>PDF (*.pdf)</source>
+            <translation>PDF (*.pdf)</translation>
+        </message>
+        <message>
+            <source>Esta peça é maior que uma folha A4.</source>
+            <translation>此元件比 A4 紙還大。</translation>
+        </message>
+        <message>
+            <source>%1 em tamanho real, visto de cima</source>
+            <translation>%1，實際大小，由上往下看</translation>
+        </message>
+        <message>
+            <source>1. Imprima em 100 %, sem ajustar à página. A régua abaixo deve medir 50 mm.
+2. Espete a peça no papel, ou apoie se for SMD: as pernas têm de cair no meio dos furos e dos pads.
+3. Confira também o contorno do corpo e qual é o pino 1.</source>
+            <translation>1. 以 100% 列印，不要縮放至頁面。下方的尺應為 50 mm。
+2. 將元件插入紙中，若為 SMD 則放在紙上：接腳必須落在孔與焊盤的中央。
+3. 也請核對本體外框，以及哪一支是第 1 腳。</translation>
+        </message>
+    </context>
+    <context>
+        <name>BoardWords</name>
+        <message>
+            <source>Cima</source>
+            <translation>頂面</translation>
+        </message>
+        <message>
+            <source>Baixo</source>
+            <translation>底面</translation>
+        </message>
+        <message>
+            <source>nenhum</source>
+            <translation>無</translation>
+        </message>
+        <message>
+            <source>Com pernas, deitado (furos a 10,16 mm)</source>
+            <translation>插件式，臥式（孔距 10.16 mm）</translation>
+        </message>
+        <message>
+            <source>SMD 0805 (2,0 × 1,25 mm)</source>
+            <translation>SMD 0805（2.0 × 1.25 mm）</translation>
+        </message>
+        <message>
+            <source>SMD 1206 (3,2 × 1,6 mm)</source>
+            <translation>SMD 1206（3.2 × 1.6 mm）</translation>
+        </message>
+        <message>
+            <source>Disco com pernas (furos a 5 mm)</source>
+            <translation>插件式圓片（孔距 5 mm）</translation>
+        </message>
+        <message>
+            <source>Redondo de 5 mm (furos a 2 mm)</source>
+            <translation>圓形 5 mm（孔距 2 mm）</translation>
+        </message>
+        <message>
+            <source>Redondo de 6,3 mm (furos a 2,5 mm)</source>
+            <translation>圓形 6.3 mm（孔距 2.5 mm）</translation>
+        </message>
+        <message>
+            <source>Redondo de 8 mm (furos a 3,5 mm)</source>
+            <translation>圓形 8 mm（孔距 3.5 mm）</translation>
+        </message>
+        <message>
+            <source>Redondo de 10 mm (furos a 5 mm)</source>
+            <translation>圓形 10 mm（孔距 5 mm）</translation>
+        </message>
+        <message>
+            <source>Bobina redonda de 8,7 mm (furos a 5 mm)</source>
+            <translation>圓形線圈 8.7 mm（孔距 5 mm）</translation>
+        </message>
+        <message>
+            <source>SOD-123 (SMD)</source>
+            <translation>SOD-123（SMD）</translation>
+        </message>
+        <message>
+            <source>LED de 5 mm</source>
+            <translation>5 mm LED</translation>
+        </message>
+        <message>
+            <source>LED de 3 mm</source>
+            <translation>3 mm LED</translation>
+        </message>
+        <message>
+            <source>LED SMD 0805</source>
+            <translation>0805 SMD LED</translation>
+        </message>
+        <message>
+            <source>TO-92, pequeno de plástico</source>
+            <translation>TO-92，小型塑膠封裝</translation>
+        </message>
+        <message>
+            <source>TO-220, com aba de metal</source>
+            <translation>TO-220，附金屬散熱片</translation>
+        </message>
+        <message>
+            <source>SOT-23 (SMD)</source>
+            <translation>SOT-23（SMD）</translation>
+        </message>
+        <message>
+            <source>SOT-223 (SMD)</source>
+            <translation>SOT-223（SMD）</translation>
+        </message>
+        <message>
+            <source>Ponte KBP, 4 pernas em linha</source>
+            <translation>KBP 橋式整流器，4 腳單列</translation>
+        </message>
+        <message>
+            <source>Botão 6 × 6 mm, 4 pernas</source>
+            <translation>6 × 6 mm 按鈕，4 腳</translation>
+        </message>
+        <message>
+            <source>Chave deslizante, 3 pernas</source>
+            <translation>滑動開關，3 腳</translation>
+        </message>
+        <message>
+            <source>Trimpot 3296 (ajuste com chave de fenda)</source>
+            <translation>3296 微調電阻（用螺絲起子調整）</translation>
+        </message>
+        <message>
+            <source>Display de 1 dígito (0,56&quot;)</source>
+            <translation>1 位數顯示器（0.56&quot;）</translation>
+        </message>
+        <message>
+            <source>Display de 4 dígitos (0,56&quot;)</source>
+            <translation>4 位數顯示器（0.56&quot;）</translation>
+        </message>
+        <message>
+            <source>TQFP-100 (SMD, pernas a 0,5 mm)</source>
+            <translation>TQFP-100（SMD，腳距 0.5 mm）</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-WROOM-32 (SMD)</source>
+            <translation>ESP32-WROOM-32 模組（SMD）</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-S3-WROOM-1 (SMD)</source>
+            <translation>ESP32-S3-WROOM-1 模組（SMD）</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-C3-WROOM-02 (SMD)</source>
+            <translation>ESP32-C3-WROOM-02 模組（SMD）</translation>
+        </message>
+        <message>
+            <source>Furo de 3,2 mm para parafuso M3</source>
+            <translation>3.2 mm 孔，用於 M3 螺絲</translation>
+        </message>
+        <message>
+            <source>%1, chip largo com pernas (15,24 mm)</source>
+            <translation>%1，寬型插件晶片（15.24 mm）</translation>
+        </message>
+        <message>
+            <source>%1, chip com pernas (7,62 mm)</source>
+            <translation>%1，插件晶片（7.62 mm）</translation>
+        </message>
+        <message>
+            <source>%1, chip SMD</source>
+            <translation>%1，SMD 晶片</translation>
+        </message>
+        <message numerus="yes">
+            <source>Barra de %n pino(s) (2,54 mm)</source>
+            <translation>
+                <numerusform>%n 腳排針（2.54 mm）</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Borne de parafuso, %n via(s)</source>
+            <translation>
+                <numerusform>%n 位螺絲端子台</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Placa pronta, 2 × %1 pinos, fileiras a %2 mm</source>
+            <translation>現成模組板，2 × %1 腳，排距 %2 mm</translation>
+        </message>
+        <message>
+            <source>Curto: %1 encosta em %2. Afaste ou apague a trilha.</source>
+            <translation>短路：%1 碰到 %2。請移開或刪除走線。</translation>
+        </message>
+        <message>
+            <source>%1 está a %3 de %2, e o mínimo é %4. Afaste um do outro.</source>
+            <translation>%1 與 %2 相距 %3，最小值為 %4。請拉開距離。</translation>
+        </message>
+        <message>
+            <source>%1 está perto demais da borda, ou fora da placa. Afaste ou aumente a placa.</source>
+            <translation>%1 太靠近板邊，或在電路板外。請移開或加大電路板。</translation>
+        </message>
+        <message numerus="yes">
+            <source>Falta(m) %n ligação(ões) em %1. Use Trilha ou Rotear.</source>
+            <translation>
+                <numerusform>%1 還缺 %n 條連線。請使用「走線」或「佈線」。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1 e %2 estão uma em cima da outra. Afaste as peças.</source>
+            <translation>%1 與 %2 重疊。請將零件分開。</translation>
+        </message>
+        <message>
+            <source>%1 está fora da placa. Arraste para dentro.</source>
+            <translation>%1 在電路板外。請拖曳到板內。</translation>
+        </message>
+        <message>
+            <source>Trilha de %1 com só %2 de largura. Aumente a largura.</source>
+            <translation>%1 的走線只有 %2 寬。請加寬。</translation>
+        </message>
+        <message>
+            <source>Os furos de %1 e %2 estão quase juntos, e a broca pode quebrar. Afaste.</source>
+            <translation>%1 與 %2 的孔幾乎相連，鑽頭可能折斷。請拉開距離。</translation>
+        </message>
+        <message>
+            <source>Tem cobre embaixo da antena de %1, e o Wi-Fi fica fraco. Tire as trilhas de lá.</source>
+            <translation>%1 的天線下方有銅箔，會使 Wi-Fi 變弱。請移走那裡的走線。</translation>
+        </message>
+        <message>
+            <source>%1 não tem footprint. Clique na peça e escolha um.</source>
+            <translation>%1 沒有封裝。請點選零件並選擇一個。</translation>
+        </message>
+        <message>
+            <source>%1 não chega a nenhum conector, então a placa fica sem alimentação. Use Conector para pôr um.</source>
+            <translation>%1 沒有接到任何連接器，電路板沒有電源。請用「連接器」新增一個。</translation>
+        </message>
+        <message>
+            <source>A placa é de uma face e há trilhas em cima. Passe para baixo ou use duas faces.</source>
+            <translation>電路板為單面，但頂面有走線。請移到底面或改用雙面。</translation>
+        </message>
+        <message>
+            <source>%1 é SMD e está em cima, mas o cobre fica só embaixo. Vire a peça (F).</source>
+            <translation>%1 是 SMD 且在頂面，但銅箔只在底面。請翻面（F）。</translation>
+        </message>
+        <message>
+            <source>desenho seu, sem nome</source>
+            <translation>您自己的圖，未命名</translation>
+        </message>
+        <message>
+            <source>Os pads %1 e %2 encostam ou quase. Diminua os pads ou confira a distância entre as pernas.</source>
+            <translation>焊盤 %1 與 %2 相碰或幾乎相碰。請縮小焊盤，或核對接腳間距。</translation>
+        </message>
+        <message>
+            <source>O pad %1 quase não tem cobre em volta do furo. Aumente o pad.</source>
+            <translation>焊盤 %1 的孔周圍幾乎沒有銅。請加大焊盤。</translation>
+        </message>
+        <message>
+            <source>O furo do pad %1 tem menos de 0,3 mm. Muitas fábricas não fazem.</source>
+            <translation>焊盤 %1 的孔小於 0.3 mm。許多工廠無法製作。</translation>
+        </message>
+        <message>
+            <source>Há um pad sem número, então nenhum pino chega nele.</source>
+            <translation>有一個焊盤沒有編號，因此沒有任何接腳會連到它。</translation>
+        </message>
+        <message numerus="yes">
+            <source>Faltam %n pad(s) para os pinos desta peça.</source>
+            <translation>
+                <numerusform>此元件的接腳還缺 %n 個焊盤。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Jack P4 para plugue de 5,5 mm (DC-005)</source>
+            <translation>5.5 mm 插頭用 DC 插座（DC-005）</translation>
+        </message>
+        <message>
+            <source>Jack P2 estéreo de 3,5 mm (SJ1-3523N)</source>
+            <translation>3.5 mm 立體聲插座（SJ1-3523N）</translation>
+        </message>
+        <message>
+            <source>USB-C de energia, 6 contatos (SMD)</source>
+            <translation>僅供電 USB-C，6 接點（SMD）</translation>
+        </message>
+        <message numerus="yes">
+            <source>Barra fêmea de %n pino(s) (2,54 mm)</source>
+            <translation>
+                <numerusform>%n 腳排母（2.54 mm）</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Barra de pinos dupla, 2 × %1 (2,54 mm)</source>
+            <translation>雙排針，2 × %1（2.54 mm）</translation>
+        </message>
+        <message>
+            <source>Barra fêmea dupla, 2 × %1 (2,54 mm)</source>
+            <translation>雙排母，2 × %1（2.54 mm）</translation>
+        </message>
+        <message numerus="yes">
+            <source>JST XH, %n via(s) (2,5 mm)</source>
+            <translation>
+                <numerusform>JST XH，%n 位（2.5 mm）</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>JST PH, %n via(s) (2 mm)</source>
+            <translation>
+                <numerusform>JST PH，%n 位（2 mm）</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>A trilha de %1 tem %2 e a corrente pede %3. Ela pode esquentar demais. Aumente a largura ou refaça as trilhas.</source>
+            <translation>%1 的走線寬 %2，但電流需要 %3，可能會過熱。請加寬或重新佈線。</translation>
+        </message>
+        <message>
+            <source>O cobre fica só em cima e há trilhas embaixo. Passe para cima ou use duas faces.</source>
+            <translation>銅箔只在頂層，但底層有走線。請移到頂層或使用雙面。</translation>
+        </message>
+        <message>
+            <source>%1 é SMD e está embaixo, mas o cobre fica só em cima. Vire a peça (F).</source>
+            <translation>%1 是 SMD 且位於底層，但銅箔只在頂層。請翻轉元件 (F)。</translation>
+        </message>
+        <message>
+            <source>O contorno da placa cruza a si mesmo, e a fábrica não aceita. Mova um dos cantos.</source>
+            <translation>電路板外框自我交叉，工廠無法接受。請移動其中一個角。</translation>
+        </message>
+        <message>
+            <source>A placa tem %1 × %2 e passou do tamanho máximo que você pediu. Aproxime as peças, use duas faces ou aumente o máximo.</source>
+            <translation>電路板為 %1 × %2，超過你要求的最大尺寸。請拉近零件、使用雙面或提高上限。</translation>
+        </message>
+        <message>
+            <source>A placa está sem contorno, e ninguém sabe onde cortar. Desenhe um no botão Contorno, ou use Fazer a placa.</source>
+            <translation>電路板沒有外框，無法得知裁切位置。請用「外框」按鈕繪製，或使用「製作電路板」。</translation>
+        </message>
+        <message numerus="yes">
+            <source>Há %n figura(s) ou linha(s) fora do contorno, que não vai(vão) para a fábrica. No Contorno, use Cortar, Estender ou Apagar.</source>
+            <translation>
+                <numerusform>外框之外有 %n 個圖形或線條，不會送到工廠。請在「外框」中使用修剪、延伸或刪除。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Botão 12 × 12 mm, com tampa colorida</source>
+            <translation>12 × 12 mm 按鈕，附彩色鍵帽</translation>
+        </message>
+        <message>
+            <source>Chave de alavanca (MTS-102)</source>
+            <translation>撥桿開關（MTS-102）</translation>
+        </message>
+        <message>
+            <source>Poliéster, caixinha (furos a 5 mm)</source>
+            <translation>聚酯電容，方盒形（孔距 5 mm）</translation>
+        </message>
+        <message>
+            <source>Potenciômetro redondo de 16 mm, eixo para cima</source>
+            <translation>16 mm 圓形電位器，軸朝上</translation>
+        </message>
+        <message>
+            <source>Potenciômetro redondo de 16 mm, em pé, eixo para fora da placa</source>
+            <translation>16 mm 圓形電位器，直立，軸朝板外</translation>
+        </message>
+        <message>
+            <source>Potenciômetro pequeno de 9 mm (RK09)</source>
+            <translation>9 mm 小型電位器（RK09）</translation>
+        </message>
+        <message>
+            <source>Potenciômetro deslizante de 45 mm</source>
+            <translation>45 mm 滑動電位器</translation>
+        </message>
+        <message>
+            <source>Trimpot quadrado de uma volta (3386P)</source>
+            <translation>方形單圈微調電位器（3386P）</translation>
+        </message>
+        <message>
+            <source>Trimpot redondo de 6 mm (RM-065)</source>
+            <translation>6 mm 圓形微調電位器（RM-065）</translation>
+        </message>
+        <message>
+            <source>Pequeno, deitado (furos a 7,62 mm)</source>
+            <translation>小型臥式(孔距 7.62 mm)</translation>
+        </message>
+        <message>
+            <source>Grande, deitado (furos a 15,24 mm)</source>
+            <translation>大型臥式(孔距 15.24 mm)</translation>
+        </message>
+        <message>
+            <source>De cerâmica, potência (furos a 25,4 mm)</source>
+            <translation>陶瓷功率型(孔距 25.4 mm)</translation>
+        </message>
+        <message>
+            <source>SMD 0603 (1,6 × 0,8 mm)</source>
+            <translation>SMD 0603(1.6 × 0.8 mm)</translation>
+        </message>
+        <message>
+            <source>SMD 2512 (6,3 × 3,2 mm)</source>
+            <translation>SMD 2512(6.3 × 3.2 mm)</translation>
+        </message>
+        <message>
+            <source>Disco azul, alta tensão (furos a 5 mm)</source>
+            <translation>藍色圓片,高壓(孔距 5 mm)</translation>
+        </message>
+        <message>
+            <source>Cerâmico amarelo, multicamada (furos a 2,54 mm)</source>
+            <translation>黃色積層陶瓷(孔距 2.54 mm)</translation>
+        </message>
+        <message>
+            <source>Redondo de 13 mm (furos a 5 mm)</source>
+            <translation>圓形 13 mm(孔距 5 mm)</translation>
+        </message>
+        <message>
+            <source>Redondo de 16 mm (furos a 7,5 mm)</source>
+            <translation>圓形 16 mm(孔距 7.5 mm)</translation>
+        </message>
+        <message>
+            <source>Eletrolítico SMD de 6,3 mm</source>
+            <translation>SMD 電解電容 6.3 mm</translation>
+        </message>
+        <message>
+            <source>Eletrolítico SMD de 10 mm</source>
+            <translation>SMD 電解電容 10 mm</translation>
+        </message>
+        <message>
+            <source>Tântalo, gota (furos a 2,5 mm)</source>
+            <translation>水滴形鉭質(孔距 2.5 mm)</translation>
+        </message>
+        <message>
+            <source>Tântalo SMD, tamanho A (3216)</source>
+            <translation>SMD 鉭質,A 尺寸(3216)</translation>
+        </message>
+        <message>
+            <source>Tântalo SMD, tamanho B (3528)</source>
+            <translation>SMD 鉭質,B 尺寸(3528)</translation>
+        </message>
+        <message>
+            <source>Toroide em pé, 14 mm (furos a 5,3 mm)</source>
+            <translation>立式環形 14 mm(孔距 5.3 mm)</translation>
+        </message>
+        <message>
+            <source>Indutor SMD blindado, 7 × 7 mm</source>
+            <translation>屏蔽型 SMD 電感 7 × 7 mm</translation>
+        </message>
+        <message>
+            <source>Indutor SMD blindado, 12 × 12 mm</source>
+            <translation>屏蔽型 SMD 電感 12 × 12 mm</translation>
+        </message>
+        <message>
+            <source>DO-201, grosso, 3 A</source>
+            <translation>DO-201,粗型,3 A</translation>
+        </message>
+        <message>
+            <source>SMA (SMD)</source>
+            <translation>SMA(SMD)</translation>
+        </message>
+        <message>
+            <source>SMB (SMD)</source>
+            <translation>SMB(SMD)</translation>
+        </message>
+        <message>
+            <source>MiniMELF, vidro (SMD)</source>
+            <translation>MiniMELF,玻璃(SMD)</translation>
+        </message>
+        <message>
+            <source>LED de 8 mm</source>
+            <translation>8 mm LED</translation>
+        </message>
+        <message>
+            <source>LED de 10 mm</source>
+            <translation>10 mm LED</translation>
+        </message>
+        <message>
+            <source>LED retangular, 5 × 2 mm</source>
+            <translation>方形 LED 5 × 2 mm</translation>
+        </message>
+        <message>
+            <source>LED SMD 1206</source>
+            <translation>SMD LED 1206</translation>
+        </message>
+        <message>
+            <source>LED SMD 3020</source>
+            <translation>SMD LED 3020</translation>
+        </message>
+        <message>
+            <source>TO-126, médio com furo</source>
+            <translation>TO-126,中型帶孔</translation>
+        </message>
+        <message>
+            <source>TO-247, grande com furo</source>
+            <translation>TO-247,大型帶孔</translation>
+        </message>
+        <message>
+            <source>TO-220 deitado, parafusado na placa</source>
+            <translation>TO-220 平放,用螺絲固定在電路板上</translation>
+        </message>
+        <message>
+            <source>TO-3, lata de metal com dois parafusos</source>
+            <translation>TO-3,金屬殼,兩顆螺絲</translation>
+        </message>
+        <message>
+            <source>DPAK, TO-252 (SMD)</source>
+            <translation>DPAK,TO-252(SMD)</translation>
+        </message>
+        <message>
+            <source>D2PAK, TO-263 (SMD)</source>
+            <translation>D2PAK,TO-263(SMD)</translation>
+        </message>
+        <message>
+            <source>SOT-89 (SMD)</source>
+            <translation>SOT-89(SMD)</translation>
+        </message>
+        <message>
+            <source>SOT-23-5 (SMD, 5 pernas)</source>
+            <translation>SOT-23-5(SMD,5 支腳)</translation>
+        </message>
+        <message>
+            <source>Ponte GBU, 4 pernas em linha, grande</source>
+            <translation>GBU 橋式整流器,4 腳一排,大型</translation>
+        </message>
+        <message>
+            <source>Ponte redonda, 4 pernas em quadrado</source>
+            <translation>圓形橋式整流器,4 腳方形排列</translation>
+        </message>
+        <message>
+            <source>Ponte DIP de 4 pernas</source>
+            <translation>4 腳 DIP 橋式整流器</translation>
+        </message>
+        <message>
+            <source>Botão 6 × 6 mm, haste comprida (13 mm)</source>
+            <translation>6 × 6 mm 按鈕,長柄(13 mm)</translation>
+        </message>
+        <message>
+            <source>Botão 6 × 6 mm (SMD)</source>
+            <translation>6 × 6 mm 按鈕(SMD)</translation>
+        </message>
+        <message>
+            <source>Chave DIP de 1 tecla</source>
+            <translation>1 位指撥開關</translation>
+        </message>
+        <message>
+            <source>Suporte de moeda CR2032 (SMD)</source>
+            <translation>CR2032 鈕扣電池座(SMD)</translation>
+        </message>
+        <message>
+            <source>Suporte de 1 pilha AAA</source>
+            <translation>1 顆 AAA 電池座</translation>
+        </message>
+        <message>
+            <source>Suporte de 1 bateria 18650</source>
+            <translation>1 顆 18650 電池座</translation>
+        </message>
+        <message>
+            <source>Transformador de placa EI30</source>
+            <translation>EI30 電路板用變壓器</translation>
+        </message>
+        <message>
+            <source>TQFP-32 (SMD, pernas a 0,8 mm)</source>
+            <translation>TQFP-32(SMD,腳距 0.8 mm)</translation>
+        </message>
+        <message>
+            <source>TQFP-44 (SMD, pernas a 0,8 mm)</source>
+            <translation>TQFP-44(SMD,腳距 0.8 mm)</translation>
+        </message>
+        <message>
+            <source>DO-35, vidro pequeno</source>
+            <translation>DO-35,小型玻璃</translation>
+        </message>
+        <message>
+            <source>DO-41, o comum de 1 A</source>
+            <translation>DO-41,常見的 1 A 型</translation>
+        </message>
+        <message>
+            <source>%1 com soquete</source>
+            <translation>%1 含插座</translation>
+        </message>
+        <message numerus="yes">
+            <source>Barra de %n pino(s) deitada, para a borda</source>
+            <translation>
+                <numerusform>%n 針彎角排針,放在板邊</numerusform>
+            </translation>
+        </message>
+        <message numerus="yes">
+            <source>Borne pequeno, %n via(s) (3,5 mm)</source>
+            <translation>
+                <numerusform>小型接線端子 %n 位(3.5 mm)</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1, chip SMD largo</source>
+            <translation>%1,寬型 SMD 晶片</translation>
+        </message>
+        <message>
+            <source>Cristal HC-49, alto (furos a 4,88 mm)</source>
+            <translation>HC-49 石英晶體，高型（孔距 4.88 mm）</translation>
+        </message>
+        <message>
+            <source>Cristal HC-49/S, baixo (furos a 4,88 mm)</source>
+            <translation>HC-49/S 石英晶體，矮型（孔距 4.88 mm）</translation>
+        </message>
+    </context>
+    <context>
         <name>Brand</name>
         <message>
             <source>Simulador de circuitos eletrônicos e embarcados</source>
@@ -73,10 +703,6 @@
         <message>
             <source>erro ao extrair.</source>
             <translation>解壓縮時發生錯誤。</translation>
-        </message>
-        <message>
-            <source>este app foi compilado sem o simavr; instale libsimavr-dev e compile de novo (make deps)</source>
-            <translation>此程式編譯時未包含 simavr；請安裝 libsimavr-dev 後重新編譯（make deps）</translation>
         </message>
         <message>
             <source>outro chip (código %1)</source>
@@ -187,8 +813,8 @@
             <translation>程式大於任何晶片的記憶體。</translation>
         </message>
         <message>
-            <source>O simavr não conhece o %1.</source>
-            <translation>simavr 不支援 %1。</translation>
+            <source>O simulador de AVR não conhece o %1.</source>
+            <translation>AVR 模擬器不支援 %1。</translation>
         </message>
         <message>
             <source>O programa (%1 KB) não cabe nos %2 KB de memória do %3.</source>
@@ -245,6 +871,30 @@
         <message>
             <source>o simulador do %1 ainda não foi compilado neste computador; feche o app, rode &quot;make esp32&quot; de novo na pasta do projeto e abra outra vez</source>
             <translation>此電腦尚未編譯 %1 模擬器；請關閉應用程式，在專案資料夾再次執行「make esp32」，然後重新開啟</translation>
+        </message>
+        <message>
+            <source>este programa foi compilado para outro tipo de chip.</source>
+            <translation>這個程式是為另一種晶片編譯的。</translation>
+        </message>
+        <message>
+            <source>Não consegui usar o .elf: %1</source>
+            <translation>無法使用這個 .elf：%1</translation>
+        </message>
+        <message>
+            <source>O programa não está no começo da memória: ele foi compilado para trabalhar com um bootloader. Compile de novo sem bootloader (endereço 0x08000000).</source>
+            <translation>程式不在記憶體的開頭：它是配合開機載入程式（bootloader）編譯的。請改為不使用 bootloader 重新編譯（位址 0x08000000）。</translation>
+        </message>
+        <message>
+            <source>Este arquivo não é um programa para o %1. Confira se o projeto foi compilado para esse chip.</source>
+            <translation>這個檔案不是 %1 的程式。請確認專案是為這個晶片編譯的。</translation>
+        </message>
+        <message>
+            <source>O programa usa mais memória RAM do que os %1 KB do %2. Confira o chip escolhido no projeto.</source>
+            <translation>程式使用的 RAM 超過 %2 的 %1 KB。請確認專案中選擇的晶片。</translation>
+        </message>
+        <message>
+            <source>O simulador de STM32 não conhece o %1.</source>
+            <translation>STM32 模擬器不認識 %1。</translation>
         </message>
     </context>
     <context>
@@ -386,10 +1036,6 @@
             <translation>%1：SDA 和 SCL 兩條線接反了，請對調。</translation>
         </message>
         <message>
-            <source>%1: o simulador do ESP32 instalado é de antes dos displays. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
-            <translation>%1：目前安裝的 ESP32 模擬器是支援顯示器之前的版本。請關閉 PiscaLab，在原始碼資料夾執行 &quot;make esp32&quot;，然後重新開啟。</translation>
-        </message>
-        <message>
             <source>Os nomes %1 e %2 estão no mesmo fio, então todos os pontos com esses nomes ficam ligados. Se não for isso, apague um dos rótulos.</source>
             <translation>名稱 %1 和 %2 在同一條導線上，因此所有使用這兩個名稱的點都會相連。若非所需，請刪除其中一個標籤。</translation>
         </message>
@@ -400,6 +1046,78 @@
         <message>
             <source>%1: o chip ficou sem alimentação (menos de %2) e não rodou. Ligue o pino %4 numa fonte de %3 e o GND no terra.</source>
             <translation>%1：晶片沒有供電（低於 %2），因此未執行。請將 %4 接腳接到 %3 的電源，並將 GND 接地。</translation>
+        </message>
+        <message>
+            <source>%1: o simulador do ESP32 instalado é de antes do teclado, e o programa pode não ver as teclas. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1：已安裝的 ESP32 模擬器早於鍵盤功能，程式可能讀不到按鍵。請關閉 PiscaLab，在原始碼資料夾執行「make esp32」後重新開啟。</translation>
+        </message>
+        <message>
+            <source>%1: o simulador do ESP32 instalado é antigo demais para este display. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1：已安裝的 ESP32 模擬器太舊，不支援這個顯示器。請關閉 PiscaLab，在原始碼資料夾執行「make esp32」後重新開啟。</translation>
+        </message>
+        <message>
+            <source>%1: chegam %2 nos pinos de sinal, e este display é feito para 3,3 V. Na bancada isso pode estragá-lo. Alimente o chip com 3,3 V, ou ponha em cada fio um resistor de 1 kΩ, com outro de 2 kΩ do display até o GND.</source>
+            <translation>%1：訊號腳收到 %2，但這個顯示器是為 3.3 V 設計的，實際接線時可能會損壞。請以 3.3 V 為晶片供電，或在每條線上串接 1 kΩ 電阻，並從顯示器端接 2 kΩ 電阻到 GND。</translation>
+        </message>
+        <message>
+            <source>%1: o programa grava dados na flash, e o simulador do ESP32 instalado é antigo demais para ler de volta. Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1：程式會把資料寫入快閃記憶體，但已安裝的 ESP32 模擬器太舊，無法讀回。請關閉 PiscaLab，在原始碼資料夾執行「make esp32」，然後重新開啟。</translation>
+        </message>
+        <message>
+            <source>%1: o programa chama o endereço %2, mas este módulo está no %3. Mude o endereço no programa ou nas propriedades do módulo.</source>
+            <translation>%1：程式呼叫位址 %2，但此模組位於 %3。請在程式或模組屬性中更改位址。</translation>
+        </message>
+        <message>
+            <source>%1: está sem alimentação, ou com tensão baixa demais, e não responde. Ligue o VCC dele em %2 e o GND no terra.</source>
+            <translation>%1：沒有供電或電壓過低，因此沒有回應。請將其 VCC 接到 %2，GND 接地。</translation>
+        </message>
+        <message>
+            <source>%1: o cristal é de %2, e os fuses pedem um de %3 a %4. Com esse o oscilador não liga e o chip não roda. Troque o cristal ou a Fonte do clock.</source>
+            <translation>%1：石英晶體為 %2，但熔絲設定要求 %3 到 %4。用這個晶體振盪器無法起振，晶片不會執行。請更換晶體或時脈來源。</translation>
+        </message>
+        <message>
+            <source>%1: o cristal é de %2, e os fuses estão para um de %3 a %4. Aqui o chip roda, mas o de verdade pode não ligar. Ajuste a Fonte do clock nas propriedades.</source>
+            <translation>%1：石英晶體為 %2，但熔絲設定適用於 %3 到 %4。在這裡晶片會執行，但真實晶片可能無法啟動。請在屬性中調整時脈來源。</translation>
+        </message>
+        <message>
+            <source>%1: o cristal %2 pede um capacitor de cada perna até o GND, de 12 a 22 pF (o comum é 22 pF). Aqui o chip roda sem eles, mas o de verdade pode não ligar.</source>
+            <translation>%1：石英晶體 %2 的每支腳都需要一個接到 GND 的電容，12 到 22 pF（常用 22 pF）。在這裡沒有電容也會執行，但真實晶片可能無法啟動。</translation>
+        </message>
+        <message>
+            <source>%1: não consigo saber a frequência do sinal que chega em XTAL1. O chip roda em %2, o valor do campo Clock.</source>
+            <translation>%1：無法得知 XTAL1 訊號的頻率。晶片以 Clock 欄位的值 %2 執行。</translation>
+        </message>
+        <message>
+            <source>%1: o fuse baixo %2 escolhe um clock que este chip não tem ou que o PiscaLab não simula, então ele não roda. Escolha a Fonte do clock nas propriedades.</source>
+            <translation>%1：低位熔絲 %2 選擇了此晶片沒有或 PiscaLab 未模擬的時脈，所以不會執行。請在屬性中選擇時脈來源。</translation>
+        </message>
+        <message>
+            <source>%1: o clock é de %2, e o datasheet só garante este chip até %3. Aqui ele roda; o de verdade pode falhar.</source>
+            <translation>%1：時脈為 %2，但資料手冊只保證此晶片到 %3。在這裡會執行，真實晶片可能出錯。</translation>
+        </message>
+        <message>
+            <source>%1: o cristal não está ligado nos dois pinos, então o chip não roda. Ligue uma perna em XTAL1 e a outra em XTAL2, ou apague o cristal: sem ele, o chip usa o campo Clock.</source>
+            <translation>%1：石英晶體沒有接到兩個腳位，所以晶片不會執行。請將一腳接 XTAL1、另一腳接 XTAL2，或刪除石英晶體：沒有它時，晶片使用 Clock 欄位。</translation>
+        </message>
+        <message>
+            <source>%1: nenhum programa falou com este módulo. Confira se SDA e SCL vão nos pinos de I²C do chip (no ATmega328P, PC4 e PC5; no ESP32, normalmente GPIO21 e GPIO22) e se o programa o inicia.</source>
+            <translation>%1：沒有程式與此模組通訊。請確認 SDA 與 SCL 接到晶片的 I²C 腳位（ATmega328P 為 PC4 與 PC5；ESP32 通常為 GPIO21 與 GPIO22），並確認程式有初始化它。</translation>
+        </message>
+        <message>
+            <source>%1: o simulador do ESP32 instalado é de antes das comunicações por fio (serial, I²C e SPI com resposta). Feche o PiscaLab, rode &quot;make esp32&quot; na pasta do código e abra de novo.</source>
+            <translation>%1：已安裝的 ESP32 模擬器版本較舊，尚不支援經由導線通訊（序列埠，以及有回應的 I²C 與 SPI）。請關閉 PiscaLab，在原始碼資料夾執行「make esp32」，再重新開啟。</translation>
+        </message>
+        <message>
+            <source>%1: nenhum programa iniciou este cartão. Confira se o CS vai no pino que o programa usa (no Arduino, SD.begin(10) é o PB2; no ESP32, SD.begin(5) é o GPIO5) e se o programa inicia o cartão.</source>
+            <translation>%1：沒有程式初始化此記憶卡。請確認 CS 接到程式使用的腳位（Arduino 的 SD.begin(10) 為 PB2；ESP32 的 SD.begin(5) 為 GPIO5），並確認程式有初始化記憶卡。</translation>
+        </message>
+        <message>
+            <source>%1: os fios não estão nos pinos de SPI do chip. Ligue MOSI com MOSI, MISO com MISO e SCK com SCK (no ATmega328P, PB3, PB4 e PB5; no ESP32, normalmente GPIO23, GPIO19 e GPIO18).</source>
+            <translation>%1：導線沒有接到晶片的 SPI 腳位。請將 MOSI 接 MOSI、MISO 接 MISO、SCK 接 SCK（ATmega328P 為 PB3、PB4 與 PB5；ESP32 通常為 GPIO23、GPIO19 與 GPIO18）。</translation>
+        </message>
+        <message>
+            <source>%1: por enquanto o cartão SD só responde ao ESP32 e aos AVR que têm SPI, como o ATmega328P.</source>
+            <translation>%1：目前 SD 卡只回應 ESP32 與具有 SPI 的 AVR，例如 ATmega328P。</translation>
         </message>
     </context>
     <context>
@@ -580,6 +1298,213 @@
             <source>8 fios de dados (D0 a D7), e o programa também lê o LCD pelo RW</source>
             <translation>8 條資料線（D0 到 D7），程式也會透過 RW 讀取 LCD</translation>
         </message>
+        <message>
+            <source>STM32 Blue Pill piscando</source>
+            <translation>STM32 Blue Pill 閃爍</translation>
+        </message>
+        <message>
+            <source>O STM32F103 pisca o LED da própria placa</source>
+            <translation>STM32F103 讓板上的 LED 閃爍</translation>
+        </message>
+        <message>
+            <source>STM32 com potenciômetro</source>
+            <translation>STM32 與電位器</translation>
+        </message>
+        <message>
+            <source>O ADC lê o potenciômetro e o PWM muda o brilho do LED</source>
+            <translation>ADC 讀取電位器，PWM 改變 LED 的亮度</translation>
+        </message>
+        <message>
+            <source>STM32 com display OLED</source>
+            <translation>STM32 與 OLED 顯示器</translation>
+        </message>
+        <message>
+            <source>Uma bola quicando, por I²C nos pinos PB6 e PB7</source>
+            <translation>彈跳的球，經由 PB6 與 PB7 接腳的 I²C</translation>
+        </message>
+        <message>
+            <source>Monitor serial com o ATmega328P</source>
+            <translation>ATmega328P 的序列埠監控視窗</translation>
+        </message>
+        <message>
+            <source>O programa manda o potenciômetro, e você digita o limite do LED</source>
+            <translation>程式送出電位器的讀數，由你輸入 LED 的門檻</translation>
+        </message>
+        <message>
+            <source>Monitor serial com o ESP32</source>
+            <translation>ESP32 的序列埠監控視窗</translation>
+        </message>
+        <message>
+            <source>Veja o potenciômetro no gráfico e digite o limite do LED</source>
+            <translation>在圖表上看電位器，並輸入 LED 的門檻</translation>
+        </message>
+        <message>
+            <source>Placa de alimentação</source>
+            <translation>電源板</translation>
+        </message>
+        <message>
+            <source>Jack P4, regulador de 5 V e conectores, pronta para virar placa</source>
+            <translation>DC 插座、5 V 穩壓器與連接器，可直接做成電路板</translation>
+        </message>
+        <message>
+            <source>Sensor de distância HC-SR04</source>
+            <translation>HC-SR04 距離感測器</translation>
+        </message>
+        <message>
+            <source>Arraste a distância: o LED acende a menos de 10 cm</source>
+            <translation>拖曳距離：小於 10 cm 時 LED 亮起</translation>
+        </message>
+        <message>
+            <source>Termômetro com DHT11 e LCD</source>
+            <translation>DHT11 與 LCD 溫度計</translation>
+        </message>
+        <message>
+            <source>Arraste a temperatura e a umidade e veja no display</source>
+            <translation>拖曳溫度與濕度，並在顯示器上查看</translation>
+        </message>
+        <message>
+            <source>Teclado 4x4 com senha</source>
+            <translation>4x4 鍵盤密碼</translation>
+        </message>
+        <message>
+            <source>Segure as teclas 1, 2, 3, 4 e # para acender o LED</source>
+            <translation>依序按住 1、2、3、4 和 # 鍵點亮 LED</translation>
+        </message>
+        <message>
+            <source>ESP32 com HC-SR04 e DHT11</source>
+            <translation>ESP32 搭配 HC-SR04 與 DHT11</translation>
+        </message>
+        <message>
+            <source>Os dois sensores juntos, no Monitor serial (Ctrl+6)</source>
+            <translation>兩個感測器一起顯示在序列埠監控視窗（Ctrl+6）</translation>
+        </message>
+        <message>
+            <source>Letreiro com matriz de LED</source>
+            <translation>LED 點矩陣跑馬燈</translation>
+        </message>
+        <message>
+            <source>Quatro MAX7219 em SPI: um texto que corre</source>
+            <translation>四個 MAX7219 以 SPI 連接：捲動的文字</translation>
+        </message>
+        <message>
+            <source>Tela colorida com o ATmega328P</source>
+            <translation>ATmega328P 搭配彩色螢幕</translation>
+        </message>
+        <message>
+            <source>Uma bola quicando no TFT de 128x160, em SPI e 3,3 V</source>
+            <translation>128x160 TFT 上彈跳的球，使用 SPI 與 3.3 V</translation>
+        </message>
+        <message>
+            <source>ESP32 com tela colorida</source>
+            <translation>ESP32 搭配彩色螢幕</translation>
+        </message>
+        <message>
+            <source>O potenciômetro move a barra e o número no TFT de 240x320</source>
+            <translation>電位器控制 240x320 TFT 上的長條與數字</translation>
+        </message>
+        <message>
+            <source>LED que lembra (EEPROM)</source>
+            <translation>會記憶的 LED（EEPROM）</translation>
+        </message>
+        <message>
+            <source>Pare e rode de novo: o LED volta como estava</source>
+            <translation>停止後再執行：LED 會恢復原來的狀態</translation>
+        </message>
+        <message>
+            <source>ESP32 que conta as vezes que ligou</source>
+            <translation>計算開機次數的 ESP32</translation>
+        </message>
+        <message>
+            <source>Rode mais de uma vez: o LED dá uma piscada a mais em cada</source>
+            <translation>多執行幾次：每次 LED 會多閃一下</translation>
+        </message>
+        <message>
+            <source>Dois ATmega328P conversando</source>
+            <translation>兩顆 ATmega328P 互相通訊</translation>
+        </message>
+        <message>
+            <source>O potenciômetro de um muda o brilho do LED do outro, por TX e RX</source>
+            <translation>一顆的電位器透過 TX 與 RX 改變另一顆的 LED 亮度</translation>
+        </message>
+        <message>
+            <source>Dois ATmega328P no mesmo I²C</source>
+            <translation>同一 I²C 匯流排上的兩顆 ATmega328P</translation>
+        </message>
+        <message>
+            <source>Um chama o outro: manda o potenciômetro e lê o botão</source>
+            <translation>一顆呼叫另一顆：傳送電位器數值並讀取按鈕</translation>
+        </message>
+        <message>
+            <source>Relógio e estação do tempo</source>
+            <translation>時鐘與氣象站</translation>
+        </message>
+        <message>
+            <source>DS3231, BMP280 e LCD nos mesmos dois fios de I²C</source>
+            <translation>DS3231、BMP280 與 LCD 共用兩條 I²C 線</translation>
+        </message>
+        <message>
+            <source>Nível de bolha com MPU6050</source>
+            <translation>MPU6050 氣泡水平儀</translation>
+        </message>
+        <message>
+            <source>Arraste a inclinação e a bolha anda no OLED</source>
+            <translation>拖曳傾斜角度，氣泡就在 OLED 上移動</translation>
+        </message>
+        <message>
+            <source>Dois ATmega328P no SPI</source>
+            <translation>兩顆 ATmega328P 以 SPI 通訊</translation>
+        </message>
+        <message>
+            <source>Potenciômetro e botão, um byte vai enquanto outro vem</source>
+            <translation>電位器與按鈕，送出一個位元組的同時收回另一個</translation>
+        </message>
+        <message>
+            <source>Registrador no cartão SD</source>
+            <translation>SD 卡資料記錄器</translation>
+        </message>
+        <message>
+            <source>Grava a tensão num arquivo que você abre depois</source>
+            <translation>將電壓寫入檔案，之後可開啟</translation>
+        </message>
+        <message>
+            <source>ATmega328P com cristal</source>
+            <translation>ATmega328P 搭配石英晶體</translation>
+        </message>
+        <message>
+            <source>Cristal de 16 MHz, e um botão que divide o clock pelo programa</source>
+            <translation>16 MHz 石英晶體，按鈕讓程式將時脈除頻</translation>
+        </message>
+        <message>
+            <source>Dois ESP32 conversando</source>
+            <translation>兩塊 ESP32 互相通訊</translation>
+        </message>
+        <message>
+            <source>O botão de uma placa acende o LED da outra, por TX e RX</source>
+            <translation>一塊板的按鈕透過 TX 與 RX 點亮另一塊板的 LED</translation>
+        </message>
+        <message>
+            <source>ESP32 com BMP280 e cartão SD</source>
+            <translation>ESP32 搭配 BMP280 與 SD 卡</translation>
+        </message>
+        <message>
+            <source>Grava a temperatura num arquivo do cartão, uma linha por segundo</source>
+            <translation>將溫度寫入記憶卡的檔案，每秒一行</translation>
+        </message>
+    </context>
+    <context>
+        <name>FootprintPicker</name>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1（我的）</translation>
+        </message>
+        <message>
+            <source>Outro encapsulamento</source>
+            <translation>電路板（可稍後再做）</translation>
+        </message>
+        <message>
+            <source>Escolha o encapsulamento. Depois confira na tabela em que furo entra cada pino.</source>
+            <translation>其他封裝</translation>
+        </message>
     </context>
     <context>
         <name>Library</name>
@@ -624,8 +1549,8 @@
             <translation>微控制器</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-40 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
-            <translation>Microchip 8 位元 AVR 微控制器，由 simavr 模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-40 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB0 閃爍。</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-40 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
+            <translation>Microchip 8 位元 AVR 微控制器，由本程式模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-40 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB0 閃爍。</translation>
         </message>
         <message>
             <source>reset (ativo em 0)</source>
@@ -642,10 +1567,6 @@
         <message>
             <source>cristal</source>
             <translation>石英晶體</translation>
-        </message>
-        <message>
-            <source>cristal (o clock vem do parâmetro Clock)</source>
-            <translation>石英晶體（時脈由 Clock 參數決定）</translation>
         </message>
         <message>
             <source>RXD0 (serial)</source>
@@ -672,8 +1593,8 @@
             <translation>ATmega168P</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB5.</source>
-            <translation>Microchip 8 位元 AVR 微控制器，由 simavr 模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-28 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB5 閃爍。</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB5.</source>
+            <translation>Microchip 8 位元 AVR 微控制器，由本程式模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-28 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB5 閃爍。</translation>
         </message>
         <message>
             <source>PC6 · reset (ativo em 0)</source>
@@ -688,10 +1609,6 @@
             <translation>TXD（序列）</translation>
         </message>
         <message>
-            <source>PB6 · cristal (o clock vem do parâmetro Clock)</source>
-            <translation>PB6 · 石英晶體（時脈由 Clock 參數決定）</translation>
-        </message>
-        <message>
             <source>PB7 · cristal</source>
             <translation>PB7 · 石英晶體</translation>
         </message>
@@ -700,8 +1617,8 @@
             <translation>ATmega2560</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o TQFP-100 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB7.</source>
-            <translation>Microchip 8 位元 AVR 微控制器，由 simavr 模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 TQFP-100 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB7 閃爍。</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o TQFP-100 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB7.</source>
+            <translation>Microchip 8 位元 AVR 微控制器，由本程式模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 TQFP-100 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB7 閃爍。</translation>
         </message>
         <message>
             <source>ATmega32</source>
@@ -712,8 +1629,8 @@
             <translation>ATmega328P</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet; XTAL1/XTAL2 ficam no desenho, mas o clock é um parâmetro.</source>
-            <translation>8 位元 AVR 微控制器，由 simavr 模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-28 俯視圖繪製，接腳配置取自資料表；圖中有 XTAL1/XTAL2，但時脈是一個參數。</translation>
+            <source>Microcontrolador AVR de 8 bits simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-28 visto de cima, com o mapa de pinos do datasheet; XTAL1/XTAL2 ficam no desenho, mas o clock é um parâmetro.</source>
+            <translation>8 位元 AVR 微控制器，由本程式模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-28 俯視圖繪製，接腳配置取自資料表；圖中有 XTAL1/XTAL2，但時脈是一個參數。</translation>
         </message>
         <message>
             <source>ATmega644P</source>
@@ -732,8 +1649,8 @@
             <translation>ATtiny2313</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-20 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
-            <translation>Microchip 8 位元 AVR 微控制器，由 simavr 模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-20 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB0 閃爍。</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-20 visto de cima, com o mapa de pinos do datasheet. Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
+            <translation>Microchip 8 位元 AVR 微控制器，由本程式模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-20 俯視圖繪製，接腳配置取自資料表。範例：exemplos/pisca-led.hex 會讓 PB0 閃爍。</translation>
         </message>
         <message>
             <source>PA2 · reset (ativo em 0)</source>
@@ -744,8 +1661,8 @@
             <translation>ATtiny84</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-14 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB2.</source>
-            <translation>Microchip 8 位元 AVR 微控制器，由 simavr 模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-14 俯視圖繪製，接腳配置取自資料表。沒有 UART（序列）。範例：exemplos/pisca-led.hex 會讓 PB2 閃爍。</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-14 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB2.</source>
+            <translation>Microchip 8 位元 AVR 微控制器，由本程式模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-14 俯視圖繪製，接腳配置取自資料表。沒有 UART（序列）。範例：exemplos/pisca-led.hex 會讓 PB2 閃爍。</translation>
         </message>
         <message>
             <source>PB3 · reset (ativo em 0)</source>
@@ -756,8 +1673,8 @@
             <translation>ATtiny85</translation>
         </message>
         <message>
-            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo simavr. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-8 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
-            <translation>Microchip 8 位元 AVR 微控制器，由 simavr 模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-8 俯視圖繪製，接腳配置取自資料表。沒有 UART（序列）。範例：exemplos/pisca-led.hex 會讓 PB0 閃爍。</translation>
+            <source>Microcontrolador AVR de 8 bits da Microchip, simulado pelo próprio app. Escolha o programa (.hex ou .elf) no painel Propriedades. Desenhado como o PDIP-8 visto de cima, com o mapa de pinos do datasheet. Não tem UART (serial). Exemplo: exemplos/pisca-led.hex pisca o PB0.</source>
+            <translation>Microchip 8 位元 AVR 微控制器，由本程式模擬。請在屬性面板選擇程式（.hex 或 .elf）。依 PDIP-8 俯視圖繪製，接腳配置取自資料表。沒有 UART（序列）。範例：exemplos/pisca-led.hex 會讓 PB0 閃爍。</translation>
         </message>
         <message>
             <source>PB5 · reset (ativo em 0) · ADC0</source>
@@ -1548,18 +2465,6 @@
             <translation>各位數的同名段接在一起，每一位數有自己的共用腳。程式快速地輪流點亮一個位數。</translation>
         </message>
         <message>
-            <source>Módulo ESP32-C3 da Espressif: um núcleo RISC-V de 160 MHz, pequeno e barato, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO8.</source>
-            <translation>樂鑫 ESP32-C3 模組：單核 160 MHz RISC-V，體積小又便宜，3.3 V 供電，依俯視圖繪製。可用：接腳、PWM、I2C 顯示器、類比讀取（GPIO0 到 GPIO4）、中斷、計時器、序列埠與 USB 序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓 GPIO8 閃爍。</translation>
-        </message>
-        <message>
-            <source>Módulo ESP32-S3 da Espressif: dois núcleos de 240 MHz e muitos pinos, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial e USB serial. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
-            <translation>樂鑫 ESP32-S3 模組：雙核 240 MHz，接腳眾多，3.3 V 供電，依俯視圖繪製。可用：接腳、PWM、I2C 顯示器、類比讀取、中斷、計時器、序列埠與 USB 序列埠。尚未支援：Wi-Fi 與藍牙（程式開啟無線電時會停住，應用程式會提醒）、觸控（touch）、PSRAM 以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓 GPIO2 閃爍。</translation>
-        </message>
-        <message>
-            <source>Módulo ESP32 clássico da Espressif: dois núcleos de 240 MHz, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
-            <translation>樂鑫經典 ESP32 模組：雙核 240 MHz，3.3 V 供電，依俯視圖繪製。可用：接腳、PWM、I2C 顯示器、類比讀取、中斷、計時器與序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙、觸控（touch）以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓 GPIO2 閃爍。</translation>
-        </message>
-        <message>
             <source>LCD de texto 16x2</source>
             <translation>16x2 文字 LCD</translation>
         </message>
@@ -1598,26 +2503,6 @@
         <message>
             <source>Tela de desenho com 128 x 64 pontos, de 3,3 V a 5 V, com SDA e SCL. Entende os comandos do controlador SSD1306, endereço 0x3C ou 0x3D.</source>
             <translation>128 x 64 點的繪圖螢幕，3.3 V 到 5 V，使用 SDA 和 SCL。支援 SSD1306 控制器的指令，位址 0x3C 或 0x3D。</translation>
-        </message>
-        <message>
-            <source>Placa de desenvolvimento comum com o ESP32 clássico: duas fileiras de 19 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO2 (muitas placas têm; confira a sua). O número escrito no pino é o número usado no programa. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-pwm.bin controla o brilho do LED com um potenciômetro no pino 34, e exemplos/oled-i2c.bin mostra os segundos num display OLED (SDA no 21, SCL no 22).</source>
-            <translation>常見的經典 ESP32 開發板：兩排各 19 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO2 上有 LED（許多板子都有，請確認您的板子）。接腳上標示的數字就是程式中使用的數字。可用：接腳、PWM、I2C 顯示器、類比讀取、中斷、計時器與序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙、觸控（touch）以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pot-pwm.bin 用接腳 34 上的電位器控制 LED 亮度，exemplos/oled-i2c.bin 會在 OLED 顯示器上顯示秒數（SDA 接 21，SCL 接 22）。</translation>
-        </message>
-        <message>
-            <source>Placa muito comum com o ESP32 clássico, com duas fileiras de 15 pinos: regulador de 3,3 V alimentado pelo pino VIN (5 V) e LED no GPIO2. No programa use só o número: o pino D4 é o 4. Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth, toque (touch) e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Os exemplos do ESP32-WROOM-32 servem nela.</source>
-            <translation>非常常見的經典 ESP32 開發板，兩排各 15 個接腳：由 VIN 接腳（5 V）供電的 3.3 V 穩壓器，GPIO2 上有 LED。在程式中只用數字：D4 接腳就是 4。可用：接腳、PWM、I2C 顯示器、類比讀取、中斷、計時器與序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙、觸控（touch）以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。ESP32-WROOM-32 的範例也適用於此板。</translation>
-        </message>
-        <message>
-            <source>Placa de desenvolvimento com o ESP32-C3, na pinagem da DevKitM-1: duas fileiras de 15 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO8. Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial, USB serial e LED RGB. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/botao-rgb.bin troca a cor do LED com um botão no IO4.</source>
-            <translation>ESP32-C3 開發板，接腳配置同 DevKitM-1：兩排各 15 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO8 上有 RGB LED。可用：接腳、PWM、I2C 顯示器、類比讀取（GPIO0 到 GPIO4）、中斷、計時器、序列埠、USB 序列埠與 RGB LED。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/botao-rgb.bin 用 IO4 上的按鈕切換 LED 顏色。</translation>
-        </message>
-        <message>
-            <source>Placa bem pequena com o ESP32-C3 (vendida como Super Mini): duas fileiras de 8 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO8 que acende em 0 (LOW). Funcionam: pinos, PWM, displays em I2C, leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o LED da placa.</source>
-            <translation>非常小的 ESP32-C3 開發板（以 Super Mini 之名販售）：兩排各 8 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO8 上的 LED 在輸出 0（LOW）時點亮。可用：接腳、PWM、I2C 顯示器、類比讀取（GPIO0 到 GPIO4）、中斷、計時器、序列埠與 USB 序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓板上的 LED 閃爍。</translation>
-        </message>
-        <message>
-            <source>Placa de desenvolvimento com o ESP32-S3, na pinagem da DevKitC-1: duas fileiras de 22 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO48 (na versão 1.1 da placa ele fica no GPIO38). Funcionam: pinos, PWM, displays em I2C, leitura analógica, interrupções, timers, serial, USB serial e LED RGB. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch), PSRAM e peças em SPI. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-rgb.bin muda a cor do LED com um potenciômetro no pino 4.</source>
-            <translation>ESP32-S3 開發板，接腳配置同 DevKitC-1：兩排各 22 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO48 上有 RGB LED（1.1 版的板子則在 GPIO38）。可用：接腳、PWM、I2C 顯示器、類比讀取、中斷、計時器、序列埠、USB 序列埠與 RGB LED。尚未支援：Wi-Fi 與藍牙（程式開啟無線電時會停住，應用程式會提醒）、觸控（touch）、PSRAM 以及 SPI 元件。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pot-rgb.bin 用接腳 4 上的電位器改變 LED 顏色。</translation>
         </message>
         <message>
             <source>Buffer tri-state</source>
@@ -2119,6 +3004,302 @@
             <source>Gerador de sinal de dois pinos: seno, cosseno, quadrada, PWM, triangular, dente de serra, pulso, degrau, exponencial, AM, FM e ruído.</source>
             <translation>兩個接腳的訊號產生器：正弦、餘弦、方波、PWM、三角波、鋸齒波、脈衝、步階、指數、AM、FM 與雜訊。</translation>
         </message>
+        <message>
+            <source>Placa Blue Pill (STM32F103C8)</source>
+            <translation>Blue Pill 開發板（STM32F103C8）</translation>
+        </message>
+        <message>
+            <source>Placa pequena e barata com o STM32F103C8: duas fileiras de 20 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no PC13 que acende em 0 (LOW). Simulada pelo próprio app. Aceita o programa do STM32CubeIDE ou da IDE do Arduino (.bin, .hex ou .elf). Não funcionam: USB e CAN. Exemplo: exemplos/pisca-led.bin pisca o LED da placa. Guia: docs/stm32.md.</source>
+            <translation>搭載 STM32F103C8 的小型平價開發板：兩排各 20 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，PC13 上的 LED 在輸出 0（LOW）時點亮。由本程式自行模擬。可使用 STM32CubeIDE 或 Arduino IDE 產生的程式（.bin、.hex 或 .elf）。不支援：USB 與 CAN。範例：exemplos/pisca-led.bin 讓板上的 LED 閃爍。說明：docs/stm32.md。</translation>
+        </message>
+        <message>
+            <source>placa Blue Pill</source>
+            <translation>Blue Pill 開發板</translation>
+        </message>
+        <message>
+            <source>terra do ADC</source>
+            <translation>ADC 的接地</translation>
+        </message>
+        <message>
+            <source>reset</source>
+            <translation>重置</translation>
+        </message>
+        <message>
+            <source>bateria do relógio (RTC): não simulada</source>
+            <translation>時鐘（RTC）電池：未模擬</translation>
+        </message>
+        <message>
+            <source>Microcontrolador ARM Cortex-M3 de 32 bits (72 MHz, 64 KB de flash e 20 KB de RAM), simulado pelo próprio app. Escolha o programa (.bin, .hex ou .elf) no painel Propriedades. Desenhado como o LQFP-48 visto de cima. Alimente com 3,3 V. Funcionam: pinos, interrupções, timers e PWM, ADC, serial, I2C com os displays, SPI, DMA, flash, relógio e watchdog. Não funcionam: USB e CAN. Guia: docs/stm32.md.</source>
+            <translation>32 位元 ARM Cortex-M3 微控制器（72 MHz、64 KB 快閃記憶體與 20 KB RAM），由本程式自行模擬。請在「屬性」面板選擇程式（.bin、.hex 或 .elf）。依 LQFP-48 俯視圖繪製。請以 3.3 V 供電。可用：接腳、中斷、計時器與 PWM、ADC、序列埠、搭配顯示器的 I2C、SPI、DMA、快閃記憶體、時鐘與看門狗。不支援：USB 與 CAN。說明：docs/stm32.md。</translation>
+        </message>
+        <message>
+            <source>cristal de 8 MHz (já simulado)</source>
+            <translation>8 MHz 晶體（已模擬）</translation>
+        </message>
+        <message>
+            <source>alimentação e referência do ADC</source>
+            <translation>ADC 的電源與參考電壓</translation>
+        </message>
+        <message>
+            <source>simulado em 0: roda o programa da flash</source>
+            <translation>模擬為 0：執行快閃記憶體中的程式</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea</source>
+            <translation>排母</translation>
+        </message>
+        <message>
+            <source>Conectores</source>
+            <translation>連接器</translation>
+        </message>
+        <message>
+            <source>Barra onde os pinos encaixam (2,54 mm), de 1 a 40 pinos. Para pôr e tirar um módulo ou uma placa.</source>
+            <translation>供排針插入的插座（2.54 mm），1 到 40 腳。用來插拔模組或電路板。</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea dupla</source>
+            <translation>雙排母</translation>
+        </message>
+        <message>
+            <source>Duas fileiras de encaixes (2,54 mm), de 2 a 20 em cada. Os ímpares ficam de um lado e os pares do outro.</source>
+            <translation>兩排插孔（2.54 mm），每排 2 到 20 個。奇數在一側，偶數在另一側。</translation>
+        </message>
+        <message>
+            <source>Barra de pinos macho</source>
+            <translation>排針</translation>
+        </message>
+        <message>
+            <source>Barra de pinos comum (2,54 mm), de 1 a 40 pinos. Para jumpers, módulos e sensores.</source>
+            <translation>一般排針（2.54 mm），1 到 40 腳。用於杜邦線、模組與感測器。</translation>
+        </message>
+        <message>
+            <source>Barra de pinos macho dupla</source>
+            <translation>雙排針</translation>
+        </message>
+        <message>
+            <source>Duas fileiras de pinos (2,54 mm), de 2 a 20 em cada. Os ímpares ficam de um lado e os pares do outro.</source>
+            <translation>兩排針腳（2.54 mm），每排 2 到 20 支。奇數在一側，偶數在另一側。</translation>
+        </message>
+        <message>
+            <source>Borne de parafuso</source>
+            <translation>螺絲端子</translation>
+        </message>
+        <message>
+            <source>Prende fios com parafuso (5,08 mm), de 2 a 12 vias. Para alimentação, motores e lâmpadas.</source>
+            <translation>以螺絲固定導線（5.08 mm），2 到 12 位。用於電源、馬達與燈泡。</translation>
+        </message>
+        <message>
+            <source>Conector de gravação ICSP</source>
+            <translation>ICSP 燒錄接頭</translation>
+        </message>
+        <message>
+            <source>Os 6 pinos para gravar um AVR na placa pronta: MISO, VCC, SCK, MOSI, RST e GND.</source>
+            <translation>在完成的電路板上燒錄 AVR 用的 6 支腳：MISO、VCC、SCK、MOSI、RST 與 GND。</translation>
+        </message>
+        <message>
+            <source>Conector JST</source>
+            <translation>JST 連接器</translation>
+        </message>
+        <message>
+            <source>Encaixe que só entra de um lado, de 2 a 12 vias. Na placa escolha XH (2,5 mm) ou PH (2 mm, o das baterias pequenas).</source>
+            <translation>只能單方向插入的接頭，2 到 12 位。在電路板上可選 XH（2.5 mm）或 PH（2 mm，小型電池常用）。</translation>
+        </message>
+        <message>
+            <source>Jack P2 (áudio)</source>
+            <translation>3.5 mm 音訊插座</translation>
+        </message>
+        <message>
+            <source>Jack estéreo de 3,5 mm: T é a ponta (esquerdo), R é o anel (direito) e S é a manga (terra).</source>
+            <translation>3.5 mm 立體聲插座：T 為尖端（左聲道），R 為環（右聲道），S 為套筒（接地）。</translation>
+        </message>
+        <message>
+            <source>Jack P4 (energia)</source>
+            <translation>DC 插座（電源）</translation>
+        </message>
+        <message>
+            <source>Entrada para fonte de tomada, com o positivo no meio. Alimenta a simulação com a tensão escolhida. O SW encosta no − quando não há plugue.</source>
+            <translation>接變壓器的輸入，中心為正極。以所選電壓供應模擬。未插入插頭時 SW 會接觸 −。</translation>
+        </message>
+        <message>
+            <source>USB-C (só energia)</source>
+            <translation>USB-C（僅供電）</translation>
+        </message>
+        <message>
+            <source>Entrada de 5 V. Um carregador com cabo USB-C dos dois lados só liga a placa de verdade com um resistor de 5,1 kΩ do CC1 ao GND e outro do CC2 ao GND.</source>
+            <translation>5 V 輸入。使用兩端皆為 USB-C 的線與充電器時，實際電路板必須在 CC1 與 GND 之間、CC2 與 GND 之間各接一個 5.1 kΩ 電阻才會供電。</translation>
+        </message>
+        <message>
+            <source>Sensor de temperatura e umidade DHT11</source>
+            <translation>DHT11 溫濕度感測器</translation>
+        </message>
+        <message>
+            <source>Sensores</source>
+            <translation>感測器</translation>
+        </message>
+        <message>
+            <source>Mede de 0 a 50 °C e de 20 a 90 % de umidade, com um fio de dados (o resistor de pull-up já vem no módulo). Arraste os valores no desenho.</source>
+            <translation>測量 0 至 50 °C 與 20 至 90 % 濕度，使用一條資料線（模組上已有上拉電阻）。在圖上拖曳數值。</translation>
+        </message>
+        <message>
+            <source>Sensor de distância HC-SR04</source>
+            <translation>HC-SR04 距離感測器</translation>
+        </message>
+        <message>
+            <source>Sensor ultrassônico de 2 a 400 cm, com TRIG e ECHO, em 5 V. Arraste a distância no desenho durante a simulação.</source>
+            <translation>2 至 400 cm 的超音波感測器，具有 TRIG 與 ECHO，使用 5 V。模擬時在圖上拖曳距離。</translation>
+        </message>
+        <message>
+            <source>Teclado 4x4</source>
+            <translation>4x4 鍵盤</translation>
+        </message>
+        <message>
+            <source>Teclado de membrana com 16 teclas entre 4 linhas (R1 a R4) e 4 colunas (C1 a C4). Durante a simulação, segure uma tecla com o mouse.</source>
+            <translation>薄膜鍵盤，16 個按鍵位於 4 列（R1 至 R4）與 4 行（C1 至 C4）之間。模擬時用滑鼠按住按鍵。</translation>
+        </message>
+        <message>
+            <source>Display colorido IPS 240x240 (ST7789)</source>
+            <translation>240x240 IPS 彩色顯示器（ST7789）</translation>
+        </message>
+        <message>
+            <source>Tela colorida quadrada de 1,3 polegada com SPI, sem o pino CS. O programa tem de usar o modo 3 do SPI. Sinais de 3,3 V.</source>
+            <translation>1.3 吋方形彩色螢幕，使用 SPI，沒有 CS 腳。程式必須使用 SPI 模式 3。訊號為 3.3 V。</translation>
+        </message>
+        <message>
+            <source>Display OLED 128x64 SPI</source>
+            <translation>128x64 SPI OLED 顯示器</translation>
+        </message>
+        <message>
+            <source>A mesma tela do OLED I²C, na versão de 7 pinos: D0 é o clock e D1 são os dados. Mais rápida para desenhar.</source>
+            <translation>與 I²C OLED 相同的螢幕，7 腳版本：D0 是時脈，D1 是資料。繪圖更快。</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 128x160 (ST7735)</source>
+            <translation>128x160 TFT 彩色顯示器（ST7735）</translation>
+        </message>
+        <message>
+            <source>Tela colorida de 1,8 polegada com SPI. Os sinais são de 3,3 V, e o pino LED liga a luz de fundo.</source>
+            <translation>1.8 吋彩色螢幕，使用 SPI。訊號為 3.3 V，LED 腳用來點亮背光。</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 240x320 (ILI9341)</source>
+            <translation>240x320 TFT 彩色顯示器（ILI9341）</translation>
+        </message>
+        <message>
+            <source>Tela colorida de 2,4 a 3,2 polegadas com SPI. Os sinais são de 3,3 V, e o pino LED liga a luz de fundo.</source>
+            <translation>2.4 至 3.2 吋彩色螢幕，使用 SPI。訊號為 3.3 V，LED 腳用來點亮背光。</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 32x8 (4 × MAX7219)</source>
+            <translation>32x8 LED 點矩陣（4 × MAX7219）</translation>
+        </message>
+        <message>
+            <source>Quatro matrizes 8x8 em fila, cada uma com um MAX7219, em 5 V. Boa para texto que corre. Liga com DIN, CS e CLK (SPI).</source>
+            <translation>四個 8x8 點矩陣排成一列，各有一個 MAX7219，使用 5 V。適合捲動文字。以 DIN、CS、CLK（SPI）連接。</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 8x8 (MAX7219)</source>
+            <translation>8x8 LED 點矩陣（MAX7219）</translation>
+        </message>
+        <message>
+            <source>Módulo com 64 LEDs e o driver MAX7219, em 5 V. O programa manda o desenho por DIN, CS e CLK (SPI).</source>
+            <translation>具有 64 顆 LED 與 MAX7219 驅動晶片的模組，使用 5 V。程式透過 DIN、CS、CLK（SPI）傳送圖案。</translation>
+        </message>
+        <message>
+            <source>Sensor de luz BH1750</source>
+            <translation>BH1750 光線感測器</translation>
+        </message>
+        <message>
+            <source>Mede a luz em lux, por I²C (endereço 0x23 ou 0x5C). Os resistores de pull-up já vêm no módulo. Arraste a luz no desenho.</source>
+            <translation>以 I²C 測量照度（lux，位址 0x23 或 0x5C）。模組已內建上拉電阻。可在圖上拖曳光線強度。</translation>
+        </message>
+        <message>
+            <source>Sensor de pressão e temperatura BMP280</source>
+            <translation>BMP280 氣壓與溫度感測器</translation>
+        </message>
+        <message>
+            <source>Mede de 300 a 1100 hPa e de -40 a 85 °C, por I²C (endereço 0x76 ou 0x77). Os resistores de pull-up já vêm no módulo. Arraste os valores no desenho.</source>
+            <translation>以 I²C 測量 300 至 1100 hPa 與 -40 至 85 °C（位址 0x76 或 0x77）。模組已內建上拉電阻。可在圖上拖曳數值。</translation>
+        </message>
+        <message>
+            <source>Relógio com bateria DS3231</source>
+            <translation>DS3231 電池備援時鐘</translation>
+        </message>
+        <message>
+            <source>Data, hora, dois alarmes e termômetro, por I²C (endereço 0x68). Começa com a hora do computador, e o programa pode acertar.</source>
+            <translation>以 I²C 提供日期、時間、兩組鬧鐘與溫度計（位址 0x68）。以電腦時間啟動，程式可重新設定。</translation>
+        </message>
+        <message>
+            <source>Memória EEPROM 24C32 (4 KB)</source>
+            <translation>24C32 EEPROM 記憶體（4 KB）</translation>
+        </message>
+        <message>
+            <source>Guarda 4096 bytes sem energia, por I²C (endereço de 0x50 a 0x57). O que o programa grava fica no projeto.</source>
+            <translation>以 I²C 斷電保存 4096 位元組（位址 0x50 至 0x57）。程式寫入的內容會保存在專案中。</translation>
+        </message>
+        <message>
+            <source>Acelerômetro e giroscópio MPU6050</source>
+            <translation>MPU6050 加速度計與陀螺儀</translation>
+        </message>
+        <message>
+            <source>Sente a inclinação e o giro, por I²C (endereço 0x68 ou 0x69). Os resistores de pull-up já vêm no módulo. Arraste a inclinação no desenho.</source>
+            <translation>以 I²C 感測傾斜與旋轉（位址 0x68 或 0x69）。模組已內建上拉電阻。可在圖上拖曳傾斜角度。</translation>
+        </message>
+        <message>
+            <source>Cartão SD (64 MB)</source>
+            <translation>SD 卡（64 MB）</translation>
+        </message>
+        <message>
+            <source>Guarda arquivos por SPI, em FAT16. Clique no módulo para ver, pôr e tirar arquivos. O que o programa grava fica no projeto.</source>
+            <translation>以 SPI 儲存檔案（FAT16）。點選模組即可檢視、加入與移除檔案。程式寫入的內容會保存在專案中。</translation>
+        </message>
+        <message>
+            <source>cristal (veja Fonte do clock)</source>
+            <translation>石英晶體（見時脈來源）</translation>
+        </message>
+        <message>
+            <source>PB6 · cristal (veja Fonte do clock)</source>
+            <translation>PB6 · 石英晶體（見時脈來源）</translation>
+        </message>
+        <message>
+            <source>Cristal</source>
+            <translation>石英晶體</translation>
+        </message>
+        <message>
+            <source>Cristal de quartzo de dois terminais. Dá o clock de um microcontrolador, ligado em XTAL1 e XTAL2.</source>
+            <translation>雙端石英晶體。接在 XTAL1 與 XTAL2，為微控制器提供時脈。</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-C3 da Espressif: um núcleo RISC-V de 160 MHz, pequeno e barato, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funciona ainda: Bluetooth. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO8.</source>
+            <translation>樂鑫 ESP32-C3 模組：單核 160 MHz RISC-V，體積小又便宜，3.3 V 供電，依俯視圖繪製。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取（GPIO0 到 GPIO4）、中斷、計時器、序列埠與 USB 序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓 GPIO8 閃爍。</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32-S3 da Espressif: dois núcleos de 240 MHz e muitos pinos, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers, serial e USB serial. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch) e PSRAM. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
+            <translation>樂鑫 ESP32-S3 模組：雙核 240 MHz，接腳眾多，3.3 V 供電，依俯視圖繪製。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取、中斷、計時器、序列埠與 USB 序列埠。尚未支援：Wi-Fi 與藍牙（程式開啟無線電時會停住，應用程式會提醒）、觸控（touch）以及 PSRAM。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓 GPIO2 閃爍。</translation>
+        </message>
+        <message>
+            <source>Módulo ESP32 clássico da Espressif: dois núcleos de 240 MHz, alimentação de 3,3 V, desenhado como visto de cima. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o GPIO2.</source>
+            <translation>樂鑫經典 ESP32 模組：雙核 240 MHz，3.3 V 供電，依俯視圖繪製。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取、中斷、計時器與序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙與觸控（touch）。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓 GPIO2 閃爍。</translation>
+        </message>
+        <message>
+            <source>Placa de desenvolvimento comum com o ESP32 clássico: duas fileiras de 19 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO2 (muitas placas têm; confira a sua). O número escrito no pino é o número usado no programa. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-pwm.bin controla o brilho do LED com um potenciômetro no pino 34, e exemplos/oled-i2c.bin mostra os segundos num display OLED (SDA no 21, SCL no 22).</source>
+            <translation>常見的經典 ESP32 開發板：兩排各 19 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO2 上有 LED（許多板子都有，請確認您的板子）。接腳上標示的數字就是程式中使用的數字。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取、中斷、計時器與序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙與觸控（touch）。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pot-pwm.bin 用接腳 34 上的電位器控制 LED 亮度，exemplos/oled-i2c.bin 會在 OLED 顯示器上顯示秒數（SDA 接 21，SCL 接 22）。</translation>
+        </message>
+        <message>
+            <source>Placa muito comum com o ESP32 clássico, com duas fileiras de 15 pinos: regulador de 3,3 V alimentado pelo pino VIN (5 V) e LED no GPIO2. No programa use só o número: o pino D4 é o 4. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers e serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funcionam ainda: Bluetooth e toque (touch). Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Os exemplos do ESP32-WROOM-32 servem nela.</source>
+            <translation>非常常見的經典 ESP32 開發板，兩排各 15 個接腳：由 VIN 接腳（5 V）供電的 3.3 V 穩壓器，GPIO2 上有 LED。在程式中只用數字：D4 接腳就是 4。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取、中斷、計時器與序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙與觸控（touch）。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。ESP32-WROOM-32 的範例也適用於此板。</translation>
+        </message>
+        <message>
+            <source>Placa de desenvolvimento com o ESP32-C3, na pinagem da DevKitM-1: duas fileiras de 15 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO8. Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial, USB serial e LED RGB. O Wi-Fi liga, mas não acha nenhuma rede. Não funciona ainda: Bluetooth. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/botao-rgb.bin troca a cor do LED com um botão no IO4.</source>
+            <translation>ESP32-C3 開發板，接腳配置同 DevKitM-1：兩排各 15 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO8 上有 RGB LED。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取（GPIO0 到 GPIO4）、中斷、計時器、序列埠、USB 序列埠與 RGB LED。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/botao-rgb.bin 用 IO4 上的按鈕切換 LED 顏色。</translation>
+        </message>
+        <message>
+            <source>Placa bem pequena com o ESP32-C3 (vendida como Super Mini): duas fileiras de 8 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED no GPIO8 que acende em 0 (LOW). Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica (GPIO0 a GPIO4), interrupções, timers, serial e USB serial. O Wi-Fi liga, mas não acha nenhuma rede. Não funciona ainda: Bluetooth. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pisca-led.bin pisca o LED da placa.</source>
+            <translation>非常小的 ESP32-C3 開發板（以 Super Mini 之名販售）：兩排各 8 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO8 上的 LED 在輸出 0（LOW）時點亮。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取（GPIO0 到 GPIO4）、中斷、計時器、序列埠與 USB 序列埠。Wi-Fi 可以開啟，但找不到任何網路。尚未支援：藍牙。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pisca-led.bin 讓板上的 LED 閃爍。</translation>
+        </message>
+        <message>
+            <source>Placa de desenvolvimento com o ESP32-S3, na pinagem da DevKitC-1: duas fileiras de 22 pinos, regulador de 3,3 V alimentado pelo pino 5V e LED RGB no GPIO48 (na versão 1.1 da placa ele fica no GPIO38). Funcionam: pinos, PWM, I2C e SPI (displays, sensores, cartão SD e outros chips), leitura analógica, interrupções, timers, serial, USB serial e LED RGB. Não funcionam ainda: Wi-Fi e Bluetooth (o programa para quando liga o rádio, e o app avisa), toque (touch) e PSRAM. Simulado pelo QEMU num programa separado (compile uma vez com make esp32). Exemplo: exemplos/pot-rgb.bin muda a cor do LED com um potenciômetro no pino 4.</source>
+            <translation>ESP32-S3 開發板，接腳配置同 DevKitC-1：兩排各 22 個接腳，由 5V 接腳供電的 3.3 V 穩壓器，GPIO48 上有 RGB LED（1.1 版的板子則在 GPIO38）。可用：接腳、PWM、I2C 與 SPI（顯示器、感測器、SD 卡與其他晶片）、類比讀取、中斷、計時器、序列埠、USB 序列埠與 RGB LED。尚未支援：Wi-Fi 與藍牙（程式開啟無線電時會停住，應用程式會提醒）、觸控（touch）以及 PSRAM。由獨立程式 QEMU 模擬（執行一次 make esp32 編譯即可）。範例：exemplos/pot-rgb.bin 用接腳 4 上的電位器改變 LED 顏色。</translation>
+        </message>
     </context>
     <context>
         <name>LibraryPicker</name>
@@ -2208,6 +3389,37 @@
         <message>
             <source>consumo elétrico aproximado, e o display entende os comandos do programa</source>
             <translation>近似的耗電量，而且顯示器能理解程式送出的指令</translation>
+        </message>
+        <message>
+            <source>só junta fios: não muda nada na simulação</source>
+            <translation>僅連接導線：不影響模擬</translation>
+        </message>
+        <message>
+            <source>fonte ideal enquanto a fonte está ligada nele</source>
+            <translation>接上電源時為理想電源</translation>
+        </message>
+        <message>
+            <source>consumo elétrico aproximado, com os pulsos do datasheet</source>
+            <translation>近似的耗電，並採用資料表中的脈波</translation>
+        </message>
+        <message>
+            <source>responde por I²C com os registradores do datasheet</source>
+            <translation>依資料手冊的暫存器以 I²C 回應</translation>
+        </message>
+        <message>
+            <source>responde por SPI como um cartão de verdade, com arquivos</source>
+            <translation>如同真實記憶卡以 SPI 回應，並含檔案</translation>
+        </message>
+    </context>
+    <context>
+        <name>OwnFootprints</name>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>無法寫入 %1：%2。</translation>
+        </message>
+        <message>
+            <source>a pasta não pôde ser criada</source>
+            <translation>無法建立資料夾</translation>
         </message>
     </context>
     <context>
@@ -2359,6 +3571,18 @@
             <source>Próximo circuito aberto · fechar a aba</source>
             <translation>下一個開啟的電路 · 關閉分頁</translation>
         </message>
+        <message>
+            <source>Placa (PCB) · voltar ao esquema</source>
+            <translation>電路板 (PCB) · 回到電路圖</translation>
+        </message>
+        <message>
+            <source>Exportar o esquema em PDF</source>
+            <translation>將電路圖匯出為 PDF</translation>
+        </message>
+        <message>
+            <source>Retângulo · texto (só desenho)</source>
+            <translation>矩形 · 文字（僅為圖形）</translation>
+        </message>
     </context>
     <context>
         <name>QObject</name>
@@ -2453,6 +3677,48 @@
         <message>
             <source>não informado</source>
             <translation>未提供</translation>
+        </message>
+    </context>
+    <context>
+        <name>SchematicPrint</name>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>無法寫入 %1：%2。</translation>
+        </message>
+    </context>
+    <context>
+        <name>SheetPainter</name>
+        <message>
+            <source>Não consegui ler a imagem %1. Use um arquivo PNG ou JPG.</source>
+            <translation>無法讀取圖片 %1。請使用 PNG 或 JPG 檔案。</translation>
+        </message>
+        <message>
+            <source>Título</source>
+            <translation>標題</translation>
+        </message>
+        <message>
+            <source>Desenhado por</source>
+            <translation>繪圖者</translation>
+        </message>
+        <message>
+            <source>Data</source>
+            <translation>日期</translation>
+        </message>
+        <message>
+            <source>Papel</source>
+            <translation>紙張</translation>
+        </message>
+        <message>
+            <source>Número do documento</source>
+            <translation>文件編號</translation>
+        </message>
+        <message>
+            <source>Revisão</source>
+            <translation>版次</translation>
+        </message>
+        <message>
+            <source>Folha</source>
+            <translation>頁次</translation>
         </message>
     </context>
     <context>
@@ -3166,10 +4432,6 @@
         <message>
             <source>Quanto o valor real pode variar do nominal. Usado no nível avançado.</source>
             <translation>實際值與標稱值可能的差距。用於進階等級。</translation>
-        </message>
-        <message>
-            <source>Frequência do cristal do microcontrolador. O programa (.hex) precisa ter sido compilado para ela.</source>
-            <translation>微控制器的石英晶體頻率。程式（.hex）必須以此頻率編譯。</translation>
         </message>
         <message>
             <source>De quanto em quanto tempo o chip e o circuito trocam informação. Menor = mais fiel, mais lento. 50 µs serve para LEDs, botões e PWM comuns.</source>
@@ -3995,6 +5257,234 @@
             <source>%1 a %2</source>
             <translation>%1 至 %2</translation>
         </message>
+        <message>
+            <source>Barra de pinos macho</source>
+            <translation>排針</translation>
+        </message>
+        <message>
+            <source>Barra de pinos macho dupla</source>
+            <translation>雙排針</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea</source>
+            <translation>排母</translation>
+        </message>
+        <message>
+            <source>Barra de pinos fêmea dupla</source>
+            <translation>雙排母</translation>
+        </message>
+        <message>
+            <source>Borne de parafuso</source>
+            <translation>螺絲端子</translation>
+        </message>
+        <message>
+            <source>Conector JST</source>
+            <translation>JST 連接器</translation>
+        </message>
+        <message>
+            <source>Conector de gravação ICSP</source>
+            <translation>ICSP 燒錄接頭</translation>
+        </message>
+        <message>
+            <source>Jack P4 (energia)</source>
+            <translation>DC 插座（電源）</translation>
+        </message>
+        <message>
+            <source>USB-C (só energia)</source>
+            <translation>USB-C（僅供電）</translation>
+        </message>
+        <message>
+            <source>Jack P2 (áudio)</source>
+            <translation>3.5 mm 音訊插座</translation>
+        </message>
+        <message>
+            <source>Número de pinos</source>
+            <translation>腳數</translation>
+        </message>
+        <message>
+            <source>Pinos por fileira</source>
+            <translation>每排腳數</translation>
+        </message>
+        <message>
+            <source>Fonte no conector</source>
+            <translation>連接器上的電源</translation>
+        </message>
+        <message>
+            <source>O pino 1 fica no lugar e os outros entram ou saem embaixo, então os fios já feitos continuam certos.</source>
+            <translation>第 1 腳位置不變，其餘在下方增減，因此已畫好的導線仍然正確。</translation>
+        </message>
+        <message>
+            <source>Ligada: o conector alimenta o circuito, como se a fonte estivesse encaixada. Desligada: ele está vazio.</source>
+            <translation>已接上：連接器為電路供電，如同已插入電源。未接上：連接器是空的。</translation>
+        </message>
+        <message>
+            <source>ligada</source>
+            <translation>已接上</translation>
+        </message>
+        <message>
+            <source>desligada</source>
+            <translation>未接上</translation>
+        </message>
+        <message>
+            <source>sem fonte</source>
+            <translation>無電源</translation>
+        </message>
+        <message>
+            <source>2 × %1 pinos</source>
+            <translation>2 × %1 腳</translation>
+        </message>
+        <message>
+            <source>1 pino</source>
+            <translation>1 腳</translation>
+        </message>
+        <message>
+            <source>%1 pinos</source>
+            <translation>%1 腳</translation>
+        </message>
+        <message>
+            <source>Teclado 4x4</source>
+            <translation>4x4 鍵盤</translation>
+        </message>
+        <message>
+            <source>Sensor de distância HC-SR04</source>
+            <translation>HC-SR04 距離感測器</translation>
+        </message>
+        <message>
+            <source>Sensor de temperatura e umidade DHT11</source>
+            <translation>DHT11 溫濕度感測器</translation>
+        </message>
+        <message>
+            <source>Distância</source>
+            <translation>距離</translation>
+        </message>
+        <message>
+            <source>Temperatura</source>
+            <translation>溫度</translation>
+        </message>
+        <message>
+            <source>Umidade</source>
+            <translation>濕度</translation>
+        </message>
+        <message>
+            <source>Do sensor até o obstáculo. Acima de 400 cm ele não ouve o eco: é como não ter nada na frente.</source>
+            <translation>從感測器到障礙物的距離。超過 400 cm 時收不到回波，等同前方沒有東西。</translation>
+        </message>
+        <message>
+            <source>O DHT11 mede de 0 a 50 °C, em graus inteiros.</source>
+            <translation>DHT11 可測量 0 至 50 °C，以整數度為單位。</translation>
+        </message>
+        <message>
+            <source>Umidade relativa do ar. O DHT11 mede de 20 a 90 %, em números inteiros.</source>
+            <translation>空氣相對濕度。DHT11 可測量 20 至 90 %，以整數為單位。</translation>
+        </message>
+        <message>
+            <source>nada na frente</source>
+            <translation>前方無物</translation>
+        </message>
+        <message>
+            <source>Display OLED 128x64 SPI</source>
+            <translation>128x64 SPI OLED 顯示器</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 240x320 (ILI9341)</source>
+            <translation>240x320 TFT 彩色顯示器（ILI9341）</translation>
+        </message>
+        <message>
+            <source>Display colorido TFT 128x160 (ST7735)</source>
+            <translation>128x160 TFT 彩色顯示器（ST7735）</translation>
+        </message>
+        <message>
+            <source>Display colorido IPS 240x240 (ST7789)</source>
+            <translation>240x240 IPS 彩色顯示器（ST7789）</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 8x8 (MAX7219)</source>
+            <translation>8x8 LED 點矩陣（MAX7219）</translation>
+        </message>
+        <message>
+            <source>Matriz de LED 32x8 (4 × MAX7219)</source>
+            <translation>32x8 LED 點矩陣（4 × MAX7219）</translation>
+        </message>
+        <message>
+            <source>Sensor de pressão e temperatura BMP280</source>
+            <translation>BMP280 氣壓與溫度感測器</translation>
+        </message>
+        <message>
+            <source>Acelerômetro e giroscópio MPU6050</source>
+            <translation>MPU6050 加速度計與陀螺儀</translation>
+        </message>
+        <message>
+            <source>Sensor de luz BH1750</source>
+            <translation>BH1750 光線感測器</translation>
+        </message>
+        <message>
+            <source>Relógio com bateria DS3231</source>
+            <translation>DS3231 電池備援時鐘</translation>
+        </message>
+        <message>
+            <source>Memória EEPROM 24C32 (4 KB)</source>
+            <translation>24C32 EEPROM 記憶體（4 KB）</translation>
+        </message>
+        <message>
+            <source>Pressão do ar</source>
+            <translation>氣壓</translation>
+        </message>
+        <message>
+            <source>Luz</source>
+            <translation>光線</translation>
+        </message>
+        <message>
+            <source>Inclinação em X (rolagem)</source>
+            <translation>X 軸傾斜（橫滾）</translation>
+        </message>
+        <message>
+            <source>Inclinação em Y (arfagem)</source>
+            <translation>Y 軸傾斜（俯仰）</translation>
+        </message>
+        <message>
+            <source>O que o termômetro do módulo mede, de -40 a 85 °C.</source>
+            <translation>模組溫度計測得的數值，-40 至 85 °C。</translation>
+        </message>
+        <message>
+            <source>Ao nível do mar são uns 1013 hPa, e caem perto de 12 hPa a cada 100 m de altura.</source>
+            <translation>海平面約 1013 hPa，高度每增加 100 公尺約下降 12 hPa。</translation>
+        </message>
+        <message>
+            <source>Sala à noite: uns 150 lx. Dia nublado: 1000 lx. Sol direto: 50000 lx.</source>
+            <translation>夜晚客廳約 150 lx，陰天 1000 lx，陽光直射 50000 lx。</translation>
+        </message>
+        <message>
+            <source>Quanto a placa gira em volta do eixo X. Parada na mesa é 0°. O giroscópio sente enquanto você arrasta.</source>
+            <translation>電路板繞 X 軸轉動的角度。平放桌面為 0°。拖曳時陀螺儀會感測到。</translation>
+        </message>
+        <message>
+            <source>Quanto a placa gira em volta do eixo Y. Parada na mesa é 0°. O giroscópio sente enquanto você arrasta.</source>
+            <translation>電路板繞 Y 軸轉動的角度。平放桌面為 0°。拖曳時陀螺儀會感測到。</translation>
+        </message>
+        <message>
+            <source>Cartão SD (64 MB)</source>
+            <translation>SD 卡（64 MB）</translation>
+        </message>
+        <message>
+            <source>%1 × %2 passos da grade</source>
+            <translation>%1 × %2 格</translation>
+        </message>
+        <message>
+            <source>%1 × %2 mm no papel</source>
+            <translation>紙上 %1 × %2 mm</translation>
+        </message>
+        <message>
+            <source>Folha %1</source>
+            <translation>圖紙 %1</translation>
+        </message>
+        <message>
+            <source>Cristal</source>
+            <translation>石英晶體</translation>
+        </message>
+        <message>
+            <source>Velocidade em que o microcontrolador roda. O programa precisa ter sido compilado para ela (F_CPU).</source>
+            <translation>微控制器的執行速度。程式必須以此速度編譯（F_CPU）。</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::AnalysisPanel</name>
@@ -4118,6 +5608,1473 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
         </message>
     </context>
     <context>
+        <name>simc::ui::Board3DWindow</name>
+        <message>
+            <source>Placa em 3D</source>
+            <translation>3D 電路板</translation>
+        </message>
+        <message>
+            <source>Inclinada</source>
+            <translation>斜視</translation>
+        </message>
+        <message>
+            <source>Ver a placa inteira, inclinada</source>
+            <translation>以斜角檢視整塊電路板</translation>
+        </message>
+        <message>
+            <source>Por cima</source>
+            <translation>上方</translation>
+        </message>
+        <message>
+            <source>Ver o lado das peças</source>
+            <translation>檢視元件面</translation>
+        </message>
+        <message>
+            <source>Por baixo</source>
+            <translation>下方</translation>
+        </message>
+        <message>
+            <source>Ver o lado da solda, como se você virasse a placa</source>
+            <translation>檢視焊接面，就像把電路板翻過來</translation>
+        </message>
+        <message>
+            <source>De frente</source>
+            <translation>正面</translation>
+        </message>
+        <message>
+            <source>Ver a altura das peças</source>
+            <translation>檢視元件高度</translation>
+        </message>
+        <message>
+            <source>Peças</source>
+            <translation>元件</translation>
+        </message>
+        <message>
+            <source>Mostrar as peças, ou só a placa vazia como ela vem da fábrica (P)</source>
+            <translation>顯示元件，或只顯示工廠出貨時的空板 (P)</translation>
+        </message>
+        <message>
+            <source>Placa verde</source>
+            <translation>綠色電路板</translation>
+        </message>
+        <message>
+            <source>Placa azul</source>
+            <translation>藍色電路板</translation>
+        </message>
+        <message>
+            <source>Placa vermelha</source>
+            <translation>紅色電路板</translation>
+        </message>
+        <message>
+            <source>Placa preta</source>
+            <translation>黑色電路板</translation>
+        </message>
+        <message>
+            <source>Placa branca</source>
+            <translation>白色電路板</translation>
+        </message>
+        <message>
+            <source>Placa amarela</source>
+            <translation>黃色電路板</translation>
+        </message>
+        <message>
+            <source>Salvar imagem…</source>
+            <translation>儲存圖片…</translation>
+        </message>
+        <message>
+            <source>Guardar o que está na tela como foto (.png)</source>
+            <translation>將畫面內容存成圖片 (.png)</translation>
+        </message>
+        <message>
+            <source>A placa feita em casa não leva verniz: fica o cobre à vista.</source>
+            <translation>自製電路板沒有防焊漆，銅箔會外露。</translation>
+        </message>
+        <message>
+            <source>Cor do verniz, que você escolhe na fábrica</source>
+            <translation>防焊漆的顏色，向工廠下單時可選擇</translation>
+        </message>
+        <message>
+            <source>altura %1</source>
+            <translation>高度 %1</translation>
+        </message>
+        <message>
+            <source>A altura vai da ponta da solda até o alto da peça mais alta. É aproximada: confira no datasheet antes de comprar a caixa.</source>
+            <translation>高度從焊點尖端算到最高元件的頂部。此為近似值，購買外殼前請查閱資料手冊。</translation>
+        </message>
+        <message>
+            <source>Salvar imagem</source>
+            <translation>儲存圖片</translation>
+        </message>
+        <message>
+            <source>Imagem (*.png)</source>
+            <translation>圖片 (*.png)</translation>
+        </message>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>無法寫入 %1：%2。</translation>
+        </message>
+        <message>
+            <source>Arraste ou use o cubo para girar. Roda aproxima, botão do meio move, Shift + botão do meio gira.</source>
+            <translation>拖曳或使用方塊來旋轉。滾輪縮放，中鍵平移，Shift + 中鍵旋轉。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::BoardPage</name>
+        <message>
+            <source>Seleção</source>
+            <translation>選取</translation>
+        </message>
+        <message>
+            <source>Regras</source>
+            <translation>規則</translation>
+        </message>
+        <message>
+            <source>Avisos</source>
+            <translation>警告</translation>
+        </message>
+        <message>
+            <source>Parar</source>
+            <translation>停止</translation>
+        </message>
+        <message>
+            <source>Desfazer: %1 (Ctrl+Z)</source>
+            <translation>復原：%1（Ctrl+Z）</translation>
+        </message>
+        <message>
+            <source>Entendi</source>
+            <translation>知道了</translation>
+        </message>
+        <message>
+            <source>← Esquema</source>
+            <translation>← 電路圖</translation>
+        </message>
+        <message>
+            <source>Voltar para o desenho do circuito (F6)</source>
+            <translation>回到電路圖（F6）</translation>
+        </message>
+        <message>
+            <source>Selecionar</source>
+            <translation>選取</translation>
+        </message>
+        <message>
+            <source>Selecionar e mover (S)</source>
+            <translation>選取與移動（S）</translation>
+        </message>
+        <message>
+            <source>Trilha</source>
+            <translation>走線</translation>
+        </message>
+        <message>
+            <source>Desenhar trilha (W): clique no pino, clique nos cantos e termine em outro pino.
+V põe uma via e troca de face, Espaço muda o canto, Backspace volta um canto.</source>
+            <translation>畫走線（W）：點選接腳，點選轉角，最後在另一個接腳結束。
+V 加入導孔並換面，空白鍵改變轉角，Backspace 退回一個轉角。</translation>
+        </message>
+        <message>
+            <source>Face onde a trilha é desenhada (V troca)</source>
+            <translation>走線所在的面（V 切換）</translation>
+        </message>
+        <message>
+            <source>Girar</source>
+            <translation>旋轉</translation>
+        </message>
+        <message>
+            <source>Girar 90° (R)</source>
+            <translation>旋轉 90°（R）</translation>
+        </message>
+        <message>
+            <source>Outro lado</source>
+            <translation>另一面</translation>
+        </message>
+        <message>
+            <source>Passar para o outro lado da placa (F)</source>
+            <translation>移到電路板另一面（F）</translation>
+        </message>
+        <message>
+            <source>Apagar</source>
+            <translation>刪除</translation>
+        </message>
+        <message>
+            <source>Apagar (Del)</source>
+            <translation>刪除（Del）</translation>
+        </message>
+        <message>
+            <source>Desfazer</source>
+            <translation>復原</translation>
+        </message>
+        <message>
+            <source>Desfazer (Ctrl+Z)</source>
+            <translation>復原（Ctrl+Z）</translation>
+        </message>
+        <message>
+            <source>Refazer</source>
+            <translation>重做</translation>
+        </message>
+        <message>
+            <source>Refazer (Ctrl+Shift+Z)</source>
+            <translation>重做（Ctrl+Shift+Z）</translation>
+        </message>
+        <message>
+            <source>Fazer a placa</source>
+            <translation>製作電路板</translation>
+        </message>
+        <message>
+            <source>Automático: arruma as peças, desenha todas as trilhas e ajusta o tamanho da placa</source>
+            <translation>自動：排列零件、畫出所有走線並調整電路板尺寸</translation>
+        </message>
+        <message>
+            <source>Organizar</source>
+            <translation>排列</translation>
+        </message>
+        <message>
+            <source>Automático: põe perto as peças que se ligam. Peças travadas ficam no lugar. As trilhas são refeitas depois.</source>
+            <translation>自動：把相連的零件放在一起。鎖定的零件不動。之後需重新走線。</translation>
+        </message>
+        <message>
+            <source>Rotear</source>
+            <translation>佈線</translation>
+        </message>
+        <message>
+            <source>Autorouter: desenha as trilhas sozinho</source>
+            <translation>自動佈線：自動畫出走線</translation>
+        </message>
+        <message>
+            <source>Rotear o que falta</source>
+            <translation>佈線未完成的部分</translation>
+        </message>
+        <message>
+            <source>As trilhas que já existem ficam como estão.</source>
+            <translation>已有的走線保持不變。</translation>
+        </message>
+        <message>
+            <source>Rotear tudo de novo</source>
+            <translation>全部重新佈線</translation>
+        </message>
+        <message>
+            <source>Apaga e refaz as trilhas. As travadas ficam.</source>
+            <translation>刪除並重做走線。鎖定的會保留。</translation>
+        </message>
+        <message>
+            <source>Desenhar à mão</source>
+            <translation>手動繪製</translation>
+        </message>
+        <message>
+            <source>Apagar todas as trilhas</source>
+            <translation>刪除所有走線</translation>
+        </message>
+        <message>
+            <source>Apagar trilhas</source>
+            <translation>刪除走線</translation>
+        </message>
+        <message>
+            <source>Adicionar</source>
+            <translation>新增</translation>
+        </message>
+        <message>
+            <source>Conector, furo de parafuso ou texto</source>
+            <translation>連接器、螺絲孔或文字</translation>
+        </message>
+        <message>
+            <source>Conector…</source>
+            <translation>連接器…</translation>
+        </message>
+        <message>
+            <source>Furo de parafuso (3,2 mm)</source>
+            <translation>螺絲孔（3.2 mm）</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>文字</translation>
+        </message>
+        <message>
+            <source>Ver</source>
+            <translation>檢視</translation>
+        </message>
+        <message>
+            <source>O que aparece na tela</source>
+            <translation>畫面上顯示的內容</translation>
+        </message>
+        <message>
+            <source>Placa inteira (Z)</source>
+            <translation>整個電路板（Z）</translation>
+        </message>
+        <message>
+            <source>Cobre de cima</source>
+            <translation>頂面銅箔</translation>
+        </message>
+        <message>
+            <source>Cobre de baixo</source>
+            <translation>底面銅箔</translation>
+        </message>
+        <message>
+            <source>Grade</source>
+            <translation>格線</translation>
+        </message>
+        <message>
+            <source>Exportar</source>
+            <translation>匯出</translation>
+        </message>
+        <message>
+            <source>Arquivos para fabricar a placa</source>
+            <translation>製作電路板所需的檔案</translation>
+        </message>
+        <message>
+            <source>Para a fábrica (Gerber, .zip)…</source>
+            <translation>給工廠（Gerber，.zip）…</translation>
+        </message>
+        <message>
+            <source>Para fazer em casa (PDF em tamanho real)…</source>
+            <translation>在家製作（實際尺寸 PDF）…</translation>
+        </message>
+        <message>
+            <source>Lista de peças (.csv)…</source>
+            <translation>零件清單（.csv）…</translation>
+        </message>
+        <message>
+            <source>Trazer as mudanças do esquema</source>
+            <translation>帶入電路圖的變更</translation>
+        </message>
+        <message>
+            <source>Entraram na placa: %1.</source>
+            <translation>已加入電路板：%1。</translation>
+        </message>
+        <message>
+            <source>Saíram da placa: %1.</source>
+            <translation>已從電路板移除：%1。</translation>
+        </message>
+        <message>
+            <source>As ligações mudaram no esquema. Confira as linhas amarelas.</source>
+            <translation>電路圖的連線已變更。請檢查黃線。</translation>
+        </message>
+        <message>
+            <source>Ficaram fora: %1. São blocos lógicos ideais, que não dizem qual chip de verdade usar.</source>
+            <translation>未加入：%1。這些是理想邏輯方塊，沒有指定要用哪一顆實際晶片。</translation>
+        </message>
+        <message>
+            <source>Este circuito ainda não tem peças para montar. Desenhe no esquema e volte aqui.</source>
+            <translation>此電路還沒有可安裝的零件。請先在電路圖中繪製再回來。</translation>
+        </message>
+        <message>
+            <source>Como fazer a placa</source>
+            <translation>如何製作電路板</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;1. Arrume as peças.&lt;/b&gt; Arraste à mão (R gira, F passa para o outro lado) ou clique em &lt;b&gt;Organizar&lt;/b&gt;.</source>
+            <translation>&lt;b&gt;1. 擺放零件。&lt;/b&gt;手動拖曳（R 旋轉，F 移到另一面）或點選&lt;b&gt;排列&lt;/b&gt;。</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;2. Ligue os pinos.&lt;/b&gt; As linhas amarelas mostram o que falta. Use &lt;b&gt;Trilha&lt;/b&gt; para desenhar à mão ou &lt;b&gt;Rotear&lt;/b&gt; para o automático. Dá para misturar os dois.</source>
+            <translation>&lt;b&gt;2. 連接接腳。&lt;/b&gt;黃線表示尚未連接的部分。用&lt;b&gt;走線&lt;/b&gt;手動繪製，或用&lt;b&gt;佈線&lt;/b&gt;自動完成。兩者可以混用。</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;3. Confira.&lt;/b&gt; A aba &lt;b&gt;Avisos&lt;/b&gt; diz o que está errado e onde.</source>
+            <translation>&lt;b&gt;3. 檢查。&lt;/b&gt;&lt;b&gt;警告&lt;/b&gt;分頁會說明哪裡有問題。</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;4. Exporte.&lt;/b&gt; Gerber para a fábrica ou PDF em tamanho real para fazer em casa.</source>
+            <translation>&lt;b&gt;4. 匯出。&lt;/b&gt;給工廠的 Gerber，或在家製作用的實際尺寸 PDF。</translation>
+        </message>
+        <message>
+            <source>Com pressa? &lt;b&gt;Fazer a placa&lt;/b&gt; faz os passos 1 e 2 sozinho.</source>
+            <translation>趕時間嗎？&lt;b&gt;製作電路板&lt;/b&gt;會自動完成步驟 1 和 2。</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n item(ns) selecionado(s)</source>
+            <translation>
+                <numerusform>已選取 %n 個項目</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Travar no lugar</source>
+            <translation>鎖定位置</translation>
+        </message>
+        <message>
+            <source>Travar</source>
+            <translation>鎖定</translation>
+        </message>
+        <message>
+            <source>Alinhar</source>
+            <translation>對齊</translation>
+        </message>
+        <message>
+            <source>Em coluna</source>
+            <translation>排成一欄</translation>
+        </message>
+        <message>
+            <source>Em linha</source>
+            <translation>排成一列</translation>
+        </message>
+        <message>
+            <source>Põe as peças na mesma posição horizontal</source>
+            <translation>把零件放在相同的水平位置</translation>
+        </message>
+        <message>
+            <source>Põe as peças na mesma altura</source>
+            <translation>把零件放在相同的高度</translation>
+        </message>
+        <message>
+            <source>Encapsulamento (footprint)</source>
+            <translation>封裝（footprint）</translation>
+        </message>
+        <message>
+            <source>%1, pinos à sua escolha</source>
+            <translation>%1，自訂接腳</translation>
+        </message>
+        <message>
+            <source>Outro…</source>
+            <translation>其他…</translation>
+        </message>
+        <message>
+            <source>Encapsulamento</source>
+            <translation>封裝</translation>
+        </message>
+        <message>
+            <source>O que sai em cada pino</source>
+            <translation>每個接腳的訊號</translation>
+        </message>
+        <message>
+            <source>Pino do símbolo → furo da placa</source>
+            <translation>符號接腳 → 電路板孔</translation>
+        </message>
+        <message>
+            <source>Pino</source>
+            <translation>接腳</translation>
+        </message>
+        <message>
+            <source>Furo</source>
+            <translation>孔</translation>
+        </message>
+        <message>
+            <source>Ligação</source>
+            <translation>連線</translation>
+        </message>
+        <message>
+            <source>nada</source>
+            <translation>無</translation>
+        </message>
+        <message>
+            <source>Ligação do conector</source>
+            <translation>連接器的連線</translation>
+        </message>
+        <message>
+            <source>Dê dois cliques para trocar. Confira a ordem dos pinos no datasheet da sua peça.</source>
+            <translation>按兩下即可更改。請對照你的零件資料表確認接腳順序。</translation>
+        </message>
+        <message>
+            <source>Esse encapsulamento não tem o furo %1.</source>
+            <translation>此封裝沒有孔 %1。</translation>
+        </message>
+        <message>
+            <source>Ordem dos pinos</source>
+            <translation>接腳順序</translation>
+        </message>
+        <message>
+            <source>Posição (do canto de cima da placa)</source>
+            <translation>位置（從電路板左上角起算）</translation>
+        </message>
+        <message>
+            <source>Mover</source>
+            <translation>移動</translation>
+        </message>
+        <message>
+            <source>Montada na face de cima</source>
+            <translation>安裝在頂面</translation>
+        </message>
+        <message>
+            <source>Montada na face de baixo</source>
+            <translation>安裝在底面</translation>
+        </message>
+        <message>
+            <source>Passar para o outro lado</source>
+            <translation>移到另一面</translation>
+        </message>
+        <message>
+            <source>O botão Organizar não mexe nesta peça.</source>
+            <translation>「排列」按鈕不會移動此零件。</translation>
+        </message>
+        <message>
+            <source>Escrever %1 na placa</source>
+            <translation>在電路板上印出 %1</translation>
+        </message>
+        <message>
+            <source>Nome na placa</source>
+            <translation>電路板上的名稱</translation>
+        </message>
+        <message>
+            <source>Via</source>
+            <translation>導孔</translation>
+        </message>
+        <message>
+            <source>sem ligação</source>
+            <translation>無連線</translation>
+        </message>
+        <message>
+            <source>Ligação: %1</source>
+            <translation>連線：%1</translation>
+        </message>
+        <message>
+            <source>Comprimento: %1</source>
+            <translation>長度：%1</translation>
+        </message>
+        <message>
+            <source>Vias: %1</source>
+            <translation>導孔：%1</translation>
+        </message>
+        <message>
+            <source>Largura</source>
+            <translation>寬度</translation>
+        </message>
+        <message>
+            <source>Largura da trilha</source>
+            <translation>走線寬度</translation>
+        </message>
+        <message>
+            <source>&quot;Rotear tudo de novo&quot; não apaga o que está travado.</source>
+            <translation>「全部重新佈線」不會刪除已鎖定的部分。</translation>
+        </message>
+        <message>
+            <source>Dois cliques selecionam a trilha inteira.</source>
+            <translation>按兩下可選取整條走線。</translation>
+        </message>
+        <message>
+            <source>Altura das letras</source>
+            <translation>文字高度</translation>
+        </message>
+        <message>
+            <source>Como a placa vai ser feita</source>
+            <translation>電路板的製作方式</translation>
+        </message>
+        <message>
+            <source>Numa fábrica</source>
+            <translation>由工廠製作</translation>
+        </message>
+        <message>
+            <source>Em casa</source>
+            <translation>在家製作</translation>
+        </message>
+        <message>
+            <source>Do meu jeito</source>
+            <translation>自訂</translation>
+        </message>
+        <message>
+            <source>Fábrica: trilhas finas e duas faces com furos metalizados.
+Em casa: uma face, trilhas largas e furos fáceis de furar; o que cruza vira um fio por cima (jumper).</source>
+            <translation>工廠：細走線，雙面且孔壁鍍銅。
+在家：單面、寬走線、容易鑽的孔；交叉處以跨接線（jumper）從上方連接。</translation>
+        </message>
+        <message>
+            <source>Regras da placa</source>
+            <translation>電路板規則</translation>
+        </message>
+        <message>
+            <source>As trilhas que já existem não mudam sozinhas. Use Rotear → Rotear tudo de novo para seguir as regras novas.</source>
+            <translation>已有的走線不會自動改變。請用 佈線 → 全部重新佈線 以套用新規則。</translation>
+        </message>
+        <message>
+            <source>Medidas</source>
+            <translation>尺寸</translation>
+        </message>
+        <message>
+            <source>Largura das trilhas de sinal</source>
+            <translation>訊號走線寬度</translation>
+        </message>
+        <message>
+            <source>Trilha de alimentação</source>
+            <translation>電源走線</translation>
+        </message>
+        <message>
+            <source>Largura das trilhas de GND, +5 V e das outras marcadas abaixo</source>
+            <translation>GND、+5 V 與下方勾選項目的走線寬度</translation>
+        </message>
+        <message>
+            <source>Espaço entre cobres</source>
+            <translation>銅箔間距</translation>
+        </message>
+        <message>
+            <source>Menor distância entre cobres que não podem encostar</source>
+            <translation>不可相碰的銅箔之間的最小距離</translation>
+        </message>
+        <message>
+            <source>Espaço até a borda</source>
+            <translation>與板邊的間距</translation>
+        </message>
+        <message>
+            <source>Menor distância do cobre até a borda da placa</source>
+            <translation>銅箔到板邊的最小距離</translation>
+        </message>
+        <message>
+            <source>Diâmetro do cobre da via (a passagem de uma face para a outra)</source>
+            <translation>導孔（兩面之間的通道）的銅箔直徑</translation>
+        </message>
+        <message>
+            <source>Furo da via</source>
+            <translation>導孔孔徑</translation>
+        </message>
+        <message>
+            <source>Diâmetro do furo da via</source>
+            <translation>導孔的鑽孔直徑</translation>
+        </message>
+        <message>
+            <source>Tamanho da placa</source>
+            <translation>電路板尺寸</translation>
+        </message>
+        <message>
+            <source>Altura</source>
+            <translation>高度</translation>
+        </message>
+        <message>
+            <source>Ajustar às peças</source>
+            <translation>依零件調整</translation>
+        </message>
+        <message>
+            <source>Plano de terra (cobre que preenche o resto)</source>
+            <translation>接地層（填滿其餘區域的銅箔）</translation>
+        </message>
+        <message>
+            <source>Plano de terra</source>
+            <translation>接地層</translation>
+        </message>
+        <message>
+            <source>Em cima</source>
+            <translation>頂面</translation>
+        </message>
+        <message>
+            <source>Embaixo</source>
+            <translation>底面</translation>
+        </message>
+        <message>
+            <source>Ligações de alimentação (trilha mais larga)</source>
+            <translation>電源連線（較寬的走線）</translation>
+        </message>
+        <message>
+            <source>Ligações de alimentação</source>
+            <translation>電源連線</translation>
+        </message>
+        <message>
+            <source>não</source>
+            <translation>否</translation>
+        </message>
+        <message>
+            <source>Clique para ver onde é</source>
+            <translation>點選以查看位置</translation>
+        </message>
+        <message>
+            <source>A placa está vazia.</source>
+            <translation>電路板是空的。</translation>
+        </message>
+        <message>
+            <source>Tudo certo: nenhum aviso.</source>
+            <translation>一切正常：沒有警告。</translation>
+        </message>
+        <message>
+            <source>Avisos (%1)</source>
+            <translation>警告（%1）</translation>
+        </message>
+        <message>
+            <source>%1 de %2 ligações feitas</source>
+            <translation>已完成 %1 / %2 條連線</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n ligação(ões) ficou(aram) sem caminho. Afaste as peças, use duas faces ou desenhe à mão.</source>
+            <translation>
+                <numerusform>有 %n 條連線找不到路徑。請拉開零件、使用雙面或手動繪製。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Pronto: todas as ligações foram feitas.</source>
+            <translation>完成：所有連線都已接好。</translation>
+        </message>
+        <message>
+            <source>Organizar peças</source>
+            <translation>排列零件</translation>
+        </message>
+        <message>
+            <source>Organizando as peças…</source>
+            <translation>正在排列零件…</translation>
+        </message>
+        <message>
+            <source>Peças organizadas. Agora ligue os pinos: Rotear faz sozinho e Trilha faz à mão.</source>
+            <translation>零件已排好。接著連接接腳：「佈線」自動完成，「走線」手動繪製。</translation>
+        </message>
+        <message>
+            <source>Procurando caminho para as trilhas…</source>
+            <translation>正在尋找走線路徑…</translation>
+        </message>
+        <message>
+            <source>Rodada %1: faltam %2 ligações…</source>
+            <translation>第 %1 輪：還剩 %2 條連線…</translation>
+        </message>
+        <message>
+            <source>Você parou o autorouter. O que já estava pronto ficou.</source>
+            <translation>你已停止自動佈線。已完成的部分會保留。</translation>
+        </message>
+        <message>
+            <source>Fazendo a placa: arrumando as peças e as trilhas…</source>
+            <translation>正在製作電路板：排列零件與走線…</translation>
+        </message>
+        <message>
+            <source>Entrou o conector %1 para %2.</source>
+            <translation>已為 %2 加入連接器 %1。</translation>
+        </message>
+        <message>
+            <source>Conector</source>
+            <translation>連接器</translation>
+        </message>
+        <message>
+            <source>Por onde a energia e os sinais entram e saem da placa.</source>
+            <translation>電源與訊號進出電路板的地方。</translation>
+        </message>
+        <message>
+            <source>Borne de parafuso (5,08 mm)</source>
+            <translation>螺絲端子台（5.08 mm）</translation>
+        </message>
+        <message>
+            <source>Barra de pinos (2,54 mm)</source>
+            <translation>排針（2.54 mm）</translation>
+        </message>
+        <message>
+            <source>Marque o que sai nele, um pino para cada</source>
+            <translation>勾選要引出的項目，每項一個接腳</translation>
+        </message>
+        <message>
+            <source>Esse conector vai até %1 pinos. Use mais de um.</source>
+            <translation>此連接器最多 %1 腳。請使用多個。</translation>
+        </message>
+        <message>
+            <source>Texto na placa</source>
+            <translation>電路板上的文字</translation>
+        </message>
+        <message>
+            <source>O que escrever?</source>
+            <translation>要寫什麼？</translation>
+        </message>
+        <message>
+            <source>Rotear a ligação %1</source>
+            <translation>為連線 %1 佈線</translation>
+        </message>
+        <message>
+            <source>Mostrar a ligação %1</source>
+            <translation>顯示連線 %1</translation>
+        </message>
+        <message>
+            <source>Apagar as trilhas de %1</source>
+            <translation>刪除 %1 的走線</translation>
+        </message>
+        <message>
+            <source>Rotear as ligações desta peça</source>
+            <translation>為此零件的連線佈線</translation>
+        </message>
+        <message>
+            <source>Desenhar trilha</source>
+            <translation>畫走線</translation>
+        </message>
+        <message>
+            <source>placa</source>
+            <translation>電路板</translation>
+        </message>
+        <message>
+            <source>Gerber (*.zip)</source>
+            <translation>Gerber (*.zip)</translation>
+        </message>
+        <message>
+            <source>PDF (*.pdf)</source>
+            <translation>PDF (*.pdf)</translation>
+        </message>
+        <message>
+            <source>Planilha (*.csv)</source>
+            <translation>試算表 (*.csv)</translation>
+        </message>
+        <message>
+            <source>Exportar a placa</source>
+            <translation>匯出電路板</translation>
+        </message>
+        <message>
+            <source>Não foi possível exportar</source>
+            <translation>無法匯出</translation>
+        </message>
+        <message>
+            <source>Salvo em %1.</source>
+            <translation>已儲存到 %1。</translation>
+        </message>
+        <message numerus="yes">
+            <source>Atenção: a placa tem %n problema(s) que podem impedir de funcionar. Veja a aba Avisos.</source>
+            <translation>
+                <numerusform>注意：電路板有 %n 個可能導致無法運作的問題。請查看「警告」分頁。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1（我的）</translation>
+        </message>
+        <message>
+            <source>Criar ou importar…</source>
+            <translation>建立或匯入…</translation>
+        </message>
+        <message>
+            <source>Testar no papel…</source>
+            <translation>在紙上測試…</translation>
+        </message>
+        <message>
+            <source>PDF da peça em tamanho real: imprima e ponha a peça em cima, antes de fazer a placa.</source>
+            <translation>元件實際大小的 PDF：製作電路板之前，先列印並將元件放在上面。</translation>
+        </message>
+        <message>
+            <source>Guardar a peça…</source>
+            <translation>保存元件…</translation>
+        </message>
+        <message>
+            <source>Salva na sua biblioteca o componente com este encapsulamento e esta ordem de pinos.</source>
+            <translation>將元件連同此封裝與接腳順序存入您的元件庫。</translation>
+        </message>
+        <message>
+            <source>Encapsulamento guardado em %1.</source>
+            <translation>封裝已保存於 %1。</translation>
+        </message>
+        <message>
+            <source>3D</source>
+            <translation>3D</translation>
+        </message>
+        <message>
+            <source>Ver a placa pronta em 3D, com as peças (F7)</source>
+            <translation>以 3D 檢視完成的電路板與元件 (F7)</translation>
+        </message>
+        <message>
+            <source>Barra fêmea (2,54 mm)</source>
+            <translation>排母（2.54 mm）</translation>
+        </message>
+        <message>
+            <source>JST XH (2,5 mm)</source>
+            <translation>JST XH（2.5 mm）</translation>
+        </message>
+        <message>
+            <source>Corrente</source>
+            <translation>電流</translation>
+        </message>
+        <message>
+            <source>Largura das trilhas pela corrente que passa nelas</source>
+            <translation>依通過的電流決定走線寬度</translation>
+        </message>
+        <message>
+            <source>Largura da trilha que você vai desenhar.
+Automática: a das regras, ou a que a corrente pede, se for maior.</source>
+            <translation>即將繪製的走線寬度。
+自動：採用規則的寬度；若電流需要更寬，則採用該寬度。</translation>
+        </message>
+        <message>
+            <source>Largura automática</source>
+            <translation>自動寬度</translation>
+        </message>
+        <message>
+            <source>Aguenta cerca de %1, esquentando %2 °C.</source>
+            <translation>約可承受 %1，溫升 %2 °C。</translation>
+        </message>
+        <message>
+            <source>Esta ligação pede %1.</source>
+            <translation>此網路需要 %1。</translation>
+        </message>
+        <message>
+            <source>Quanto mais corrente, mais larga a trilha. Trilha fina demais esquenta e pode queimar.</source>
+            <translation>電流越大，走線要越寬。太細的走線會發熱，甚至燒斷。</translation>
+        </message>
+        <message>
+            <source>Medir na simulação</source>
+            <translation>在模擬中測量</translation>
+        </message>
+        <message>
+            <source>Simula o circuito como está desenhado, com as chaves na posição de agora, e anota a corrente de cada ligação.
+Mudou o circuito? Meça de novo.</source>
+            <translation>依目前的電路圖與開關位置進行模擬，並記下每個網路的電流。
+電路改了嗎？請重新測量。</translation>
+        </message>
+        <message>
+            <source>Corrente das trilhas</source>
+            <translation>走線電流</translation>
+        </message>
+        <message>
+            <source>Fator de cagaço</source>
+            <translation>安全係數</translation>
+        </message>
+        <message>
+            <source>Margem de segurança: a corrente medida é multiplicada por este número.
+A simulação pode não pegar o pior caso, como um motor travado ou outra chave ligada.</source>
+            <translation>安全餘裕：測得的電流會乘上這個數字。
+模擬可能沒遇到最壞情況，例如馬達堵轉或其他開關接通。</translation>
+        </message>
+        <message>
+            <source>Pode esquentar</source>
+            <translation>允許溫升</translation>
+        </message>
+        <message>
+            <source>Quantos graus a trilha pode ficar acima do ar em volta. O comum é 10 °C.</source>
+            <translation>走線可比周圍空氣高出幾度。一般為 10 °C。</translation>
+        </message>
+        <message>
+            <source>Espessura do cobre da placa. A comum é 35 µm, que as fábricas chamam de 1 oz.</source>
+            <translation>電路板的銅厚。一般為 35 µm，工廠稱為 1 oz。</translation>
+        </message>
+        <message>
+            <source>Cobre</source>
+            <translation>銅厚</translation>
+        </message>
+        <message>
+            <source>Medida</source>
+            <translation>測得</translation>
+        </message>
+        <message>
+            <source>Total</source>
+            <translation>總計</translation>
+        </message>
+        <message>
+            <source>Corrente que a simulação mediu</source>
+            <translation>模擬測得的電流</translation>
+        </message>
+        <message>
+            <source>Corrente que a trilha tem de aguentar. Sem nada digitado, é a medida vezes o fator.</source>
+            <translation>走線必須承受的電流。未輸入時為測得值乘以係數。</translation>
+        </message>
+        <message>
+            <source>Largura das próximas trilhas desta ligação, em milímetros</source>
+            <translation>此網路後續走線的寬度（毫米）</translation>
+        </message>
+        <message>
+            <source>Não entendi a corrente. Escreva como 1,5 ou 800m, e deixe vazio para usar a medida.</source>
+            <translation>無法辨識電流。請寫成 1.5 或 800m；留空則使用測得值。</translation>
+        </message>
+        <message>
+            <source>Já sabe a corrente? Dê dois cliques em Total e digite, como 1,5 ou 800m. Apague para voltar à medida.</source>
+            <translation>已知電流？在「總計」上按兩下並輸入，例如 1.5 或 800m。清空即恢復測得值。</translation>
+        </message>
+        <message>
+            <source>Refazer as trilhas</source>
+            <translation>重新佈線</translation>
+        </message>
+        <message>
+            <source>Apaga e refaz as trilhas com estas larguras. As travadas ficam.</source>
+            <translation>刪除走線並以這些寬度重新佈線。已鎖定的會保留。</translation>
+        </message>
+        <message>
+            <source>Digitado por você</source>
+            <translation>由你輸入</translation>
+        </message>
+        <message>
+            <source>Dê dois cliques para digitar</source>
+            <translation>按兩下即可輸入</translation>
+        </message>
+        <message>
+            <source>Medida × %1</source>
+            <translation>測得值 × %1</translation>
+        </message>
+        <message>
+            <source>A corrente pede esta largura</source>
+            <translation>電流需要此寬度</translation>
+        </message>
+        <message>
+            <source>Largura das regras: já basta para a corrente</source>
+            <translation>規則的寬度：足以承受此電流</translation>
+        </message>
+        <message>
+            <source>Medir a corrente</source>
+            <translation>測量電流</translation>
+        </message>
+        <message>
+            <source>Simulando o circuito para medir a corrente de cada ligação…</source>
+            <translation>正在模擬電路以測量每個網路的電流…</translation>
+        </message>
+        <message>
+            <source>Você parou a medição. Nada mudou.</source>
+            <translation>已停止測量，沒有任何變更。</translation>
+        </message>
+        <message>
+            <source>Não deu para medir: a simulação não terminou. Rode o circuito no esquema para ver o motivo.</source>
+            <translation>無法測量：模擬未完成。請在電路圖中執行以查看原因。</translation>
+        </message>
+        <message>
+            <source>Medido em %1 de simulação, com as chaves como estão. Clique em Refazer as trilhas para usar as larguras.</source>
+            <translation>已在 %1 的模擬中測量，開關維持現狀。按「重新佈線」以套用寬度。</translation>
+        </message>
+        <message>
+            <source>Para fresar numa CNC (G-code)…</source>
+            <translation>用 CNC 雕刻（G-code）…</translation>
+        </message>
+        <message>
+            <source>Arquivos salvos em %1. Comece pelo LEIA-ME.</source>
+            <translation>檔案已儲存於 %1。請先閱讀 README。</translation>
+        </message>
+        <message>
+            <source>Trilhas nas duas faces (both)</source>
+            <translation>走線在雙面</translation>
+        </message>
+        <message>
+            <source>Trilhas só embaixo (bottom)</source>
+            <translation>走線只在底層</translation>
+        </message>
+        <message>
+            <source>Trilhas só em cima (top)</source>
+            <translation>走線只在頂層</translation>
+        </message>
+        <message>
+            <source>Onde fica o cobre. Se já houver trilhas, elas são refeitas na hora.</source>
+            <translation>銅箔所在的面。若已有走線，會立即重新佈線。</translation>
+        </message>
+        <message>
+            <source>As peças de furo que estão em cima serão soldadas por cima, no mesmo lado delas.</source>
+            <translation>位於頂層的插件元件將在頂層焊接，與元件同一面。</translation>
+        </message>
+        <message>
+            <source>Faces das trilhas</source>
+            <translation>走線面</translation>
+        </message>
+        <message>
+            <source>As trilhas novas podem ir nas duas faces.</source>
+            <translation>新走線可使用雙面。</translation>
+        </message>
+        <message>
+            <source>As trilhas novas vão só embaixo.</source>
+            <translation>新走線只在底層。</translation>
+        </message>
+        <message>
+            <source>As trilhas novas vão só em cima.</source>
+            <translation>新走線只在頂層。</translation>
+        </message>
+        <message>
+            <source>Refazendo as trilhas…</source>
+            <translation>正在重新佈線…</translation>
+        </message>
+        <message numerus="yes">
+            <source>Para cruzar, %n fio(s) (jumper) passa(m) pelo outro lado.</source>
+            <translation>
+                <numerusform>為了交叉，有 %n 條跳線經過另一面。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Forma e tamanho da placa</source>
+            <translation>電路板形狀與尺寸</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>矩形</translation>
+        </message>
+        <message>
+            <source>Cantos redondos</source>
+            <translation>圓角</translation>
+        </message>
+        <message>
+            <source>Redonda</source>
+            <translation>圓形</translation>
+        </message>
+        <message>
+            <source>Livre</source>
+            <translation>自由</translation>
+        </message>
+        <message>
+            <source>Redonda: largura e altura iguais dão um círculo.
+Livre: você põe e arrasta os cantos.
+Na redonda e na livre, as peças é que se arrumam dentro do tamanho escolhido.</source>
+            <translation>圓形：寬高相等即為圓。
+自由：由你新增並拖曳各角。
+圓形與自由形狀時，零件會排在你選擇的尺寸之內。</translation>
+        </message>
+        <message>
+            <source>Forma</source>
+            <translation>形狀</translation>
+        </message>
+        <message>
+            <source>Forma da placa</source>
+            <translation>電路板形狀</translation>
+        </message>
+        <message>
+            <source>Raio dos cantos</source>
+            <translation>圓角半徑</translation>
+        </message>
+        <message>
+            <source>Mexer no contorno</source>
+            <translation>編輯外框</translation>
+        </message>
+        <message>
+            <source>Canto da placa</source>
+            <translation>電路板的角</translation>
+        </message>
+        <message>
+            <source>Da esquerda</source>
+            <translation>距左側</translation>
+        </message>
+        <message>
+            <source>De cima</source>
+            <translation>距上方</translation>
+        </message>
+        <message>
+            <source>Raio (0 = canto vivo)</source>
+            <translation>半徑（0 = 直角）</translation>
+        </message>
+        <message>
+            <source>Contorno da placa</source>
+            <translation>電路板外框</translation>
+        </message>
+        <message>
+            <source>Mexer no contorno da placa</source>
+            <translation>編輯電路板外框</translation>
+        </message>
+        <message>
+            <source>Organizar só estas</source>
+            <translation>只排列這些</translation>
+        </message>
+        <message>
+            <source>Procura o melhor lugar para as peças escolhidas. As outras não se mexem.</source>
+            <translation>為所選零件尋找最佳位置，其他零件不動。</translation>
+        </message>
+        <message>
+            <source>Restrições do automático</source>
+            <translation>自動功能的限制</translation>
+        </message>
+        <message>
+            <source>Pode cruzar com fio por cima</source>
+            <translation>可用跳線跨越</translation>
+        </message>
+        <message>
+            <source>Uma face só: a trilha que precisa cruzar outra vira um fio (jumper) pelo outro lado.
+Desmarcado, o app não usa nenhum fio e avisa o que ficou sem ligar.</source>
+            <translation>單面：必須跨越其他走線時，會改用另一面的跳線。
+取消勾選則不使用跳線，並告知哪些未連接。</translation>
+        </message>
+        <message>
+            <source>Vale para as trilhas novas. Use Fazer a placa ou Rotear → Rotear tudo de novo.</source>
+            <translation>適用於新走線。請使用「製作電路板」或「佈線 → 全部重新佈線」。</translation>
+        </message>
+        <message>
+            <source>livre</source>
+            <translation>不限</translation>
+        </message>
+        <message>
+            <source>Fazer a placa e Organizar tentam caber nesta medida. Zero deixa livre.
+Serve para a chapa que você tem ou para o preço da fábrica. Na placa redonda ou livre vale o tamanho dela.</source>
+            <translation>「製作電路板」與「排列」會盡量符合此尺寸。零表示不限。
+適合配合手邊的銅箔板或工廠價格。圓形與自由形狀以其本身尺寸為準。</translation>
+        </message>
+        <message>
+            <source>Largura máxima</source>
+            <translation>最大寬度</translation>
+        </message>
+        <message>
+            <source>Altura máxima</source>
+            <translation>最大高度</translation>
+        </message>
+        <message>
+            <source>Arrumar como um projetista</source>
+            <translation>像設計師一樣排列</translation>
+        </message>
+        <message>
+            <source>Capacitor de filtro perto do pino do chip que ele alimenta, e regulador ou transistor que esquenta (TO-220) perto da borda.</source>
+            <translation>濾波電容靠近其供電的晶片接腳，會發熱的穩壓器或電晶體（TO-220）靠近板邊。</translation>
+        </message>
+        <message>
+            <source>Só as peças escolhidas mudaram de lugar. Use Rotear → Rotear o que falta para ligar de novo.</source>
+            <translation>只有所選零件移動了。請用「佈線 → 佈線未完成的部分」重新連接。</translation>
+        </message>
+        <message>
+            <source>Não coube no tamanho máximo que você pediu.</source>
+            <translation>無法符合你要求的最大尺寸。</translation>
+        </message>
+        <message>
+            <source>Arrastar, criar e apagar os cantos, e curvar os lados da placa (C)</source>
+            <translation>拖曳、新增及刪除電路板的角，並彎曲各邊（C）</translation>
+        </message>
+        <message>
+            <source>Desenhar do zero</source>
+            <translation>從頭繪製</translation>
+        </message>
+        <message>
+            <source>Lado da placa</source>
+            <translation>電路板的邊</translation>
+        </message>
+        <message>
+            <source>De canto a canto</source>
+            <translation>角到角</translation>
+        </message>
+        <message>
+            <source>Quanto o meio do lado sai da linha reta. Metade do comprimento dá meio círculo. Negativo curva para dentro.</source>
+            <translation>邊的中點偏離直線的距離。長度的一半即為半圓。負值向內彎。</translation>
+        </message>
+        <message>
+            <source>Curva (0 = reto)</source>
+            <translation>彎曲（0 = 直線）</translation>
+        </message>
+        <message>
+            <source>Desenhar o contorno da placa do zero</source>
+            <translation>從頭繪製電路板外框</translation>
+        </message>
+        <message>
+            <source>30,20 é um ponto a partir do canto de baixo à esquerda. @30,20 e 50&lt;90 partem do último ponto. Só 50 anda 50 mm na direção do mouse.</source>
+            <translation>30,20 是從左下角算起的點。@30,20 與 50&lt;90 從上一點算起。只輸入 50 則朝滑鼠方向前進 50 mm。</translation>
+        </message>
+        <message>
+            <source>Clique ou digite: 50 anda na direção do mouse, @50,20 anda para o lado e para cima, 50&lt;90 usa o ângulo. F8 trava reto, ? mostra os comandos.</source>
+            <translation>點按或輸入：50 朝滑鼠方向前進，@50,20 向側邊與上方移動，50&lt;90 使用角度。F8 鎖定正交，? 顯示指令。</translation>
+        </message>
+        <message>
+            <source>Linha</source>
+            <translation>直線</translation>
+        </message>
+        <message>
+            <source>Linhas, uma depois da outra. Segure o botão para riscar à mão livre</source>
+            <translation>連續直線。按住滑鼠鍵可徒手繪製</translation>
+        </message>
+        <message>
+            <source>Arco</source>
+            <translation>圓弧</translation>
+        </message>
+        <message>
+            <source>Arco que continua na direção do lado de antes</source>
+            <translation>沿前一邊方向延續的圓弧</translation>
+        </message>
+        <message>
+            <source>Retângulo por dois cantos</source>
+            <translation>以兩角繪製矩形</translation>
+        </message>
+        <message>
+            <source>Círculo</source>
+            <translation>圓</translation>
+        </message>
+        <message>
+            <source>Círculo por centro e raio</source>
+            <translation>以圓心與半徑繪製圓</translation>
+        </message>
+        <message>
+            <source>Desenhar</source>
+            <translation>繪製</translation>
+        </message>
+        <message>
+            <source>Arredondar</source>
+            <translation>圓角</translation>
+        </message>
+        <message>
+            <source>Arredonda os cantos em que você clicar</source>
+            <translation>將點按的角變為圓角</translation>
+        </message>
+        <message>
+            <source>Espelhar</source>
+            <translation>鏡射</translation>
+        </message>
+        <message>
+            <source>Escala</source>
+            <translation>縮放</translation>
+        </message>
+        <message>
+            <source>Chanfrar</source>
+            <translation>倒角</translation>
+        </message>
+        <message>
+            <source>Corta na diagonal os cantos em que você clicar</source>
+            <translation>將點按的角斜切</translation>
+        </message>
+        <message>
+            <source>Voltar</source>
+            <translation>退回</translation>
+        </message>
+        <message>
+            <source>Volta o último ponto, ou desfaz o último comando</source>
+            <translation>退回上一點，或復原上一個指令</translation>
+        </message>
+        <message>
+            <source>Modificar</source>
+            <translation>修改</translation>
+        </message>
+        <message>
+            <source>Terminar</source>
+            <translation>完成</translation>
+        </message>
+        <message>
+            <source>Pronto</source>
+            <translation>完成</translation>
+        </message>
+        <message>
+            <source>Volta para as peças (Esc)</source>
+            <translation>回到零件（Esc）</translation>
+        </message>
+        <message>
+            <source>Contorno</source>
+            <translation>外框</translation>
+        </message>
+        <message>
+            <source>Desenhar ou mexer no contorno da placa (C)</source>
+            <translation>繪製或編輯電路板外框（C）</translation>
+        </message>
+        <message>
+            <source>Refaz o que foi desfeito</source>
+            <translation>重做已復原的操作</translation>
+        </message>
+        <message>
+            <source>Apagar o contorno da placa</source>
+            <translation>刪除電路板外框</translation>
+        </message>
+        <message>
+            <source>Cortar</source>
+            <translation>修剪</translation>
+        </message>
+        <message>
+            <source>Corta o pedaço de linha em que você clicar, até onde outra linha cruza</source>
+            <translation>剪掉點按的線段，直到與其他線相交處</translation>
+        </message>
+        <message>
+            <source>Estender</source>
+            <translation>延伸</translation>
+        </message>
+        <message>
+            <source>Leva a ponta da linha até a próxima linha no caminho</source>
+            <translation>將線的端點延伸到前方的下一條線</translation>
+        </message>
+        <message>
+            <source>Move uma figura. As peças ficam onde estão</source>
+            <translation>移動一個圖形。零件保持不動</translation>
+        </message>
+        <message>
+            <source>Gira uma figura pelo ângulo que você digitar</source>
+            <translation>依輸入的角度旋轉一個圖形</translation>
+        </message>
+        <message>
+            <source>Apaga só a figura ou a linha em que você clicar</source>
+            <translation>只刪除點按的圖形或線條</translation>
+        </message>
+        <message>
+            <source>Espelha uma figura por um eixo de dois pontos</source>
+            <translation>以兩點構成的軸鏡射一個圖形</translation>
+        </message>
+        <message>
+            <source>Aumenta ou diminui uma figura</source>
+            <translation>放大或縮小一個圖形</translation>
+        </message>
+        <message>
+            <source>Apagar tudo</source>
+            <translation>全部刪除</translation>
+        </message>
+        <message>
+            <source>Apaga o contorno e todas as figuras, para começar numa tela vazia</source>
+            <translation>刪除外框與所有圖形，從空白畫布開始</translation>
+        </message>
+        <message>
+            <source>Fechar figura</source>
+            <translation>封閉圖形</translation>
+        </message>
+        <message>
+            <source>Liga o último ponto ao primeiro (C). Enter termina com a linha aberta</source>
+            <translation>連接最後一點與第一點（C）。按 Enter 則以開放線條結束</translation>
+        </message>
+        <message>
+            <source>Apaga o contorno e começa numa tela vazia, com quantas figuras você quiser. A tecla P desenha sem apagar nada</source>
+            <translation>刪除外框並從空白畫布開始，可繪製任意數量的圖形。P 鍵則繪製而不刪除任何東西</translation>
+        </message>
+        <message>
+            <source>Escolher em 3D…</source>
+            <translation>以 3D 選擇…</translation>
+        </message>
+        <message>
+            <source>Mostra lado a lado, em 3D, os formatos em que esta peça é vendida.</source>
+            <translation>以 3D 並排顯示此元件市售的各種外形。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::BoardView</name>
+        <message>
+            <source>Clique num pino para começar a trilha. V põe uma via, Espaço muda o canto, Enter termina e Esc cancela.</source>
+            <translation>點選接腳開始走線。V 加入導孔，空白鍵改變轉角，Enter 結束，Esc 取消。</translation>
+        </message>
+        <message>
+            <source>Clique onde o texto deve ficar.</source>
+            <translation>點選文字要放置的位置。</translation>
+        </message>
+        <message>
+            <source>Clique onde vai o furo do parafuso. Esc termina.</source>
+            <translation>點選螺絲孔的位置。Esc 結束。</translation>
+        </message>
+        <message>
+            <source>A placa é de uma face só, então não tem via. Mude para duas faces nas Regras.</source>
+            <translation>電路板只有單面，因此沒有導孔。請在「規則」中改為雙面。</translation>
+        </message>
+        <message>
+            <source>Trilha %1</source>
+            <translation>走線 %1</translation>
+        </message>
+        <message>
+            <source>Furo de parafuso</source>
+            <translation>螺絲孔</translation>
+        </message>
+        <message>
+            <source>Tamanho da placa</source>
+            <translation>電路板尺寸</translation>
+        </message>
+        <message>
+            <source>Mover</source>
+            <translation>移動</translation>
+        </message>
+        <message>
+            <source>Ligação: %1</source>
+            <translation>連線：%1</translation>
+        </message>
+        <message>
+            <source>Girar</source>
+            <translation>旋轉</translation>
+        </message>
+        <message>
+            <source>Passar para o outro lado</source>
+            <translation>移到另一面</translation>
+        </message>
+        <message>
+            <source>Apagar</source>
+            <translation>刪除</translation>
+        </message>
+        <message>
+            <source>Peças do circuito são apagadas no esquema. A placa acompanha sozinha.</source>
+            <translation>電路中的零件請在電路圖中刪除。電路板會自動跟著更新。</translation>
+        </message>
+        <message>
+            <source>A placa precisa de pelo menos três cantos.</source>
+            <translation>電路板至少需要三個角。</translation>
+        </message>
+        <message>
+            <source>Apagar canto</source>
+            <translation>刪除角</translation>
+        </message>
+        <message>
+            <source>Contorno da placa</source>
+            <translation>電路板外框</translation>
+        </message>
+        <message>
+            <source>Arraste um canto, ou a borda para criar outro. A bolinha no meio do lado faz a curva. Clique direito apaga, dois cliques pedem as medidas.</source>
+            <translation>拖曳角，或拖曳邊以新增角。邊中央的圓點可彎曲該邊。右鍵移除，按兩下輸入尺寸。</translation>
+        </message>
+        <message>
+            <source>Linhas só na horizontal e na vertical. F8 desliga.</source>
+            <translation>線條僅限水平與垂直。F8 關閉。</translation>
+        </message>
+        <message>
+            <source>Linhas em qualquer direção. F8 trava na horizontal e na vertical.</source>
+            <translation>線條可為任意方向。F8 鎖定水平與垂直。</translation>
+        </message>
+        <message>
+            <source>Apagar o contorno</source>
+            <translation>刪除外框</translation>
+        </message>
+        <message>
+            <source>Clique para pôr cada canto, digite a medida e Enter, ou segure e risque à mão livre. Clique no primeiro ponto para fechar, ou Enter para deixar a linha aberta.</source>
+            <translation>點按放置每個角，或輸入尺寸後按 Enter，或按住徒手繪製。點按第一點即封閉，按 Enter 則保持開放。</translation>
+        </message>
+        <message>
+            <source>Para fechar, a figura precisa de pelo menos três cantos.</source>
+            <translation>要封閉圖形，至少需要三個角。</translation>
+        </message>
+        <message>
+            <source>A figura ficou pequena demais. Desenhe uma maior.</source>
+            <translation>圖形太小了。請畫大一點。</translation>
+        </message>
+        <message>
+            <source>Desenhar figura</source>
+            <translation>繪製圖形</translation>
+        </message>
+        <message>
+            <source>Tela vazia. Desenhe com Linha, Retângulo ou Círculo quantas figuras quiser. Ctrl+Z traz o contorno antigo de volta.</source>
+            <translation>畫布已清空。請用直線、矩形或圓繪製任意數量的圖形。Ctrl+Z 可還原舊外框。</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::BugReportDialog</name>
         <message>
             <source>O que aconteceu?</source>
@@ -4222,6 +7179,85 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
         </message>
     </context>
     <context>
+        <name>simc::ui::CardFilesBox</name>
+        <message>
+            <source>Arquivos no cartão</source>
+            <translation>記憶卡上的檔案</translation>
+        </message>
+        <message>
+            <source>O que o programa grava aparece aqui depois de Parar, e fica no projeto quando você salva.</source>
+            <translation>程式寫入的內容在停止後會顯示於此，儲存專案時一併保存。</translation>
+        </message>
+        <message>
+            <source>O cartão está vazio, já formatado em FAT16.</source>
+            <translation>記憶卡是空的，已格式化為 FAT16。</translation>
+        </message>
+        <message>
+            <source>O programa formatou o cartão de outro jeito, e o PiscaLab só mostra arquivos em FAT16.</source>
+            <translation>程式以其他格式格式化了記憶卡，PiscaLab 僅能顯示 FAT16 的檔案。</translation>
+        </message>
+        <message>
+            <source>Ver</source>
+            <translation>檢視</translation>
+        </message>
+        <message>
+            <source>Salvar como…</source>
+            <translation>另存新檔…</translation>
+        </message>
+        <message>
+            <source>Salvar arquivo do cartão</source>
+            <translation>儲存記憶卡上的檔案</translation>
+        </message>
+        <message>
+            <source>Copia o arquivo do cartão para o seu computador.</source>
+            <translation>將檔案從記憶卡複製到電腦。</translation>
+        </message>
+        <message>
+            <source>Pôr arquivo…</source>
+            <translation>加入檔案…</translation>
+        </message>
+        <message>
+            <source>Pôr um arquivo no cartão</source>
+            <translation>將檔案放入記憶卡</translation>
+        </message>
+        <message>
+            <source>Copia um arquivo do computador para o cartão. O nome fica com até 8 letras e 3 de extensão, como a biblioteca SD do Arduino espera.</source>
+            <translation>將電腦上的檔案複製到記憶卡。檔名會縮為最多 8 個字元加 3 個字元的副檔名，符合 Arduino SD 函式庫的要求。</translation>
+        </message>
+        <message>
+            <source>Tirar</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Apaga este arquivo do cartão.</source>
+            <translation>從記憶卡刪除此檔案。</translation>
+        </message>
+        <message>
+            <source>Formatar o cartão</source>
+            <translation>格式化記憶卡</translation>
+        </message>
+        <message>
+            <source>Apaga tudo e deixa o cartão como novo.</source>
+            <translation>刪除所有內容，使記憶卡恢復如新。</translation>
+        </message>
+        <message>
+            <source>Não consegui ler %1: %2</source>
+            <translation>無法讀取 %1：%2</translation>
+        </message>
+        <message>
+            <source>%1 não cabe no cartão, que tem 64 MB.</source>
+            <translation>%1 放不進只有 64 MB 的記憶卡。</translation>
+        </message>
+        <message>
+            <source>Não consegui gravar %1: %2</source>
+            <translation>無法寫入 %1：%2</translation>
+        </message>
+        <message>
+            <source>Só o começo do arquivo. Use Salvar como… para ter tudo.</source>
+            <translation>僅顯示檔案開頭。請使用「另存新檔…」取得完整內容。</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::ComponentCreator</name>
         <message>
             <source>Criar componente</source>
@@ -4244,16 +7280,8 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
             <translation>行為</translation>
         </message>
         <message>
-            <source>PCB (pode ficar pra depois)</source>
-            <translation>PCB（可以之後再做）</translation>
-        </message>
-        <message>
             <source>Verificar e salvar</source>
             <translation>檢查並儲存</translation>
-        </message>
-        <message>
-            <source>O editor de PCB vem numa fase futura. O campo do footprint já existe no formato.</source>
-            <translation>PCB 編輯器會在之後的階段推出。檔案格式中已有封裝圖欄位。</translation>
         </message>
         <message>
             <source>Salvar em</source>
@@ -4354,10 +7382,6 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
         <message>
             <source>Embaixo</source>
             <translation>下方文字</translation>
-        </message>
-        <message>
-            <source>Cada pino fica no lado escolhido na tabela (coluna Lado). O símbolo é uma caixa; dá para mudar os lados e os nomes como quiser.</source>
-            <translation>每個接腳會放在表格（「位置」欄）所選的一側。符號是一個方塊；你可以隨意更改位置和名稱。</translation>
         </message>
         <message>
             <source>2 · Pinos</source>
@@ -4480,10 +7504,6 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
             <translation>晶片</translation>
         </message>
         <message>
-            <source>Só os chips que o app realmente simula: os AVR da Microchip (com o simavr) e o ESP32 (com o QEMU). O ATmega328PB não existe no simavr 1.6.</source>
-            <translation>只列出程式真正能模擬的晶片：Microchip 的 AVR（使用 simavr）和 ESP32（使用 QEMU）。simavr 1.6 沒有 ATmega328PB。</translation>
-        </message>
-        <message>
             <source>Clock</source>
             <translation>時脈</translation>
         </message>
@@ -4522,10 +7542,6 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
         <message>
             <source>Programas (%1);;Todos (*)</source>
             <translation>程式 (%1);;全部 (*)</translation>
-        </message>
-        <message>
-            <source>4 · Verificar</source>
-            <translation>4 · 檢查</translation>
         </message>
         <message>
             <source>Editar componente</source>
@@ -4684,10 +7700,6 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
             <translation>元件沒有接腳</translation>
         </message>
         <message>
-            <source>PCB (footprint) não definido. Pode ficar pra depois.</source>
-            <translation>尚未定義 PCB（封裝圖）。可以之後再做。</translation>
-        </message>
-        <message>
             <source>Rodar o teste do %1</source>
             <translation>執行 %1 測試</translation>
         </message>
@@ -4794,6 +7806,88 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
         <message>
             <source>Ex.: 16M, 8 MHz, 32,768k, 16E6.</source>
             <translation>例如：16M、8 MHz、32.768k、16E6。</translation>
+        </message>
+        <message>
+            <source>Placa (pode ficar pra depois)</source>
+            <translation>請選擇封裝，然後在表格中核對每支接腳對應的孔。</translation>
+        </message>
+        <message>
+            <source>Onde cada pino é soldado na placa. Sem isso, a peça simula igual, e dá para escolher depois.</source>
+            <translation>每支接腳在電路板上的焊接位置。沒有它，元件仍可照常模擬，之後再選也可以。</translation>
+        </message>
+        <message>
+            <source>Desenhar o símbolo…</source>
+            <translation>繪製符號…</translation>
+        </message>
+        <message>
+            <source>Desenhe a peça do seu jeito e ponha cada pino onde quiser.</source>
+            <translation>依自己的方式繪製元件，並將每支接腳放在想要的位置。</translation>
+        </message>
+        <message>
+            <source>Voltar para a caixa</source>
+            <translation>改回方框</translation>
+        </message>
+        <message>
+            <source>Tira o desenho e volta para a caixa automática.</source>
+            <translation>移除繪圖，改回自動方框。</translation>
+        </message>
+        <message>
+            <source>5 · Verificar</source>
+            <translation>5 · 檢查</translation>
+        </message>
+        <message>
+            <source>4 · Placa (PCB)</source>
+            <translation>4 · 電路板 (PCB)</translation>
+        </message>
+        <message>
+            <source>Os pads onde a peça é soldada. O Nº do pino na tabela é o número do pad.</source>
+            <translation>焊接元件的焊盤。表格中的接腳編號就是焊盤編號。</translation>
+        </message>
+        <message>
+            <source>Escolher depois, na placa</source>
+            <translation>稍後在電路板上選擇</translation>
+        </message>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1（我的）</translation>
+        </message>
+        <message>
+            <source>Outro…</source>
+            <translation>其他…</translation>
+        </message>
+        <message>
+            <source>Criar ou importar…</source>
+            <translation>建立或匯入…</translation>
+        </message>
+        <message numerus="yes">
+            <source>%n pino(s) ficam sem pad nesse encapsulamento.</source>
+            <translation>
+                <numerusform>此封裝中有 %n 支接腳沒有焊盤。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>O modelo %1 já está dentro do componente.</source>
+            <translation>模型 %1 已在元件內。</translation>
+        </message>
+        <message>
+            <source>Símbolo desenhado por você. Mudar o Lado na tabela leva o pino para um lugar livre daquele lado.</source>
+            <translation>您繪製的符號。在表格中更改「側」會將接腳移到該側的空位。</translation>
+        </message>
+        <message>
+            <source>Cada pino fica no lado escolhido na tabela (coluna Lado). Para um símbolo com a cara da peça, use Desenhar o símbolo.</source>
+            <translation>每支接腳位於表格「側」欄所選的一側。若要讓符號像實際元件，請使用「繪製符號」。</translation>
+        </message>
+        <message>
+            <source>Sem encapsulamento: escolha no passo 4, ou depois na placa (F6)</source>
+            <translation>沒有封裝：請在步驟 4 選擇，或稍後在電路板上選擇 (F6)</translation>
+        </message>
+        <message>
+            <source>Os pinos %1 e %2 estão no mesmo ponto do símbolo</source>
+            <translation>接腳 %1 與 %2 位於符號的同一點</translation>
+        </message>
+        <message>
+            <source>Só os chips que o app realmente simula: os AVR da Microchip, o ESP32 e o STM32F103. O ATmega328PB tem periféricos diferentes e ainda não é simulado.</source>
+            <translation>僅列出本程式真正能模擬的晶片：Microchip 的 AVR、ESP32 與 STM32F103。ATmega328PB 的周邊不同，尚未支援模擬。</translation>
         </message>
     </context>
     <context>
@@ -5230,6 +8324,316 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
         <message>
             <source>Deixar a caixa em pé ou deitada</source>
             <translation>將工具箱改為直式或橫式</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::FootprintDialog</name>
+        <message>
+            <source>Encapsulamento de %1</source>
+            <translation>%1 的封裝</translation>
+        </message>
+        <message>
+            <source>ex.: Relé SRD-05VDC</source>
+            <translation>例如：SRD-05VDC 繼電器</translation>
+        </message>
+        <message>
+            <source>Nome</source>
+            <translation>名稱</translation>
+        </message>
+        <message>
+            <source>Duas fileiras com furos (DIP, módulo)</source>
+            <translation>兩排，有孔（DIP、模組）</translation>
+        </message>
+        <message>
+            <source>Uma fileira com furos (2 ou mais pernas)</source>
+            <translation>一排，有孔（2 支以上接腳）</translation>
+        </message>
+        <message>
+            <source>SMD, duas fileiras (SOIC, SOT)</source>
+            <translation>SMD，兩排（SOIC、SOT）</translation>
+        </message>
+        <message>
+            <source>SMD, quatro lados (QFP, QFN)</source>
+            <translation>SMD，四邊（QFP、QFN）</translation>
+        </message>
+        <message>
+            <source>Livre: cada pad na tabela</source>
+            <translation>自由：在表格中設定每個焊盤</translation>
+        </message>
+        <message>
+            <source>Formato</source>
+            <translation>形式</translation>
+        </message>
+        <message>
+            <source>Número de pinos</source>
+            <translation>接腳數</translation>
+        </message>
+        <message>
+            <source>Entre uma perna e outra (e)</source>
+            <translation>相鄰接腳間距 (e)</translation>
+        </message>
+        <message>
+            <source>Do meio de uma perna ao meio da próxima. No datasheet: &quot;pitch&quot; ou &quot;e&quot;.</source>
+            <translation>從一支接腳的中心到下一支的中心。規格書中為「pitch」或「e」。</translation>
+        </message>
+        <message>
+            <source>Entre as fileiras (E)</source>
+            <translation>兩排間距 (E)</translation>
+        </message>
+        <message>
+            <source>Com furos: do meio de uma fileira ao meio da outra. SMD: de ponta a ponta das pernas, contando as pernas (&quot;E&quot; ou &quot;HE&quot;).</source>
+            <translation>有孔：從一排中心到另一排中心。SMD：從接腳尖端到另一側尖端，包含接腳（「E」或「HE」）。</translation>
+        </message>
+        <message>
+            <source>Grossura da perna (b)</source>
+            <translation>接腳粗細 (b)</translation>
+        </message>
+        <message>
+            <source>Diâmetro do fio, ou o lado mais largo da perna. Use o máximo do datasheet. O furo sai com folga.</source>
+            <translation>導線直徑，或接腳較寬的一邊。請使用規格書的最大值。孔會預留間隙。</translation>
+        </message>
+        <message>
+            <source>Ponta que apoia na placa (L)</source>
+            <translation>貼在板上的腳長 (L)</translation>
+        </message>
+        <message>
+            <source>Quanto da perna encosta na placa. No datasheet: &quot;L&quot;.</source>
+            <translation>接腳接觸電路板的長度。規格書中為「L」。</translation>
+        </message>
+        <message>
+            <source>Corpo, na horizontal</source>
+            <translation>本體，水平</translation>
+        </message>
+        <message>
+            <source>Largura do corpo da peça, sem as pernas, como aparece no desenho ao lado.</source>
+            <translation>元件本體的寬度，不含接腳，方向如旁邊的圖。</translation>
+        </message>
+        <message>
+            <source>Corpo, na vertical</source>
+            <translation>本體，垂直</translation>
+        </message>
+        <message>
+            <source>Altura do corpo da peça, sem as pernas, como aparece no desenho ao lado.</source>
+            <translation>元件本體的高度，不含接腳，方向如旁邊的圖。</translation>
+        </message>
+        <message>
+            <source>Metal embaixo, horizontal</source>
+            <translation>底部金屬，水平</translation>
+        </message>
+        <message>
+            <source>Chapa de metal embaixo do chip, para o calor. 0 = não tem.</source>
+            <translation>晶片底部的散熱金屬片。0 = 沒有。</translation>
+        </message>
+        <message>
+            <source>Metal embaixo, vertical</source>
+            <translation>底部金屬，垂直</translation>
+        </message>
+        <message>
+            <source>Importar do KiCad (.kicad_mod)…</source>
+            <translation>從 KiCad 匯入 (.kicad_mod)…</translation>
+        </message>
+        <message>
+            <source>Muitos fabricantes e sites dão o encapsulamento nesse formato. O arquivo fica só no seu computador.</source>
+            <translation>許多製造商與網站提供此格式的封裝。檔案只留在您的電腦上。</translation>
+        </message>
+        <message>
+            <source>Partir do que a peça usa agora</source>
+            <translation>從元件目前使用的封裝開始</translation>
+        </message>
+        <message>
+            <source>Carrega o encapsulamento atual para você ajustar os pads.</source>
+            <translation>載入目前的封裝，讓您調整焊盤。</translation>
+        </message>
+        <message>
+            <source>%1 (meu)</source>
+            <translation>%1（我的）</translation>
+        </message>
+        <message>
+            <source>Pad</source>
+            <translation>焊盤</translation>
+        </message>
+        <message>
+            <source>x</source>
+            <translation>x</translation>
+        </message>
+        <message>
+            <source>y</source>
+            <translation>y</translation>
+        </message>
+        <message>
+            <source>Largura</source>
+            <translation>寬</translation>
+        </message>
+        <message>
+            <source>Altura</source>
+            <translation>高</translation>
+        </message>
+        <message>
+            <source>Furo</source>
+            <translation>孔</translation>
+        </message>
+        <message>
+            <source>Forma</source>
+            <translation>形狀</translation>
+        </message>
+        <message>
+            <source>Medidas em milímetros, a partir do meio da peça. Dê dois cliques para mudar. Furo 0 = SMD.</source>
+            <translation>單位為毫米，從元件中心算起。按兩下即可修改。孔為 0 = SMD。</translation>
+        </message>
+        <message>
+            <source>Mais um pad</source>
+            <translation>增加焊盤</translation>
+        </message>
+        <message>
+            <source>Copia o pad escolhido, ou o último.</source>
+            <translation>複製選取的焊盤，或最後一個。</translation>
+        </message>
+        <message>
+            <source>Tirar pad</source>
+            <translation>移除焊盤</translation>
+        </message>
+        <message>
+            <source>Guardar nos meus encapsulamentos</source>
+            <translation>保存到我的封裝</translation>
+        </message>
+        <message>
+            <source>Fica na sua biblioteca, para usar em outras placas. Sem isso, ele vai só dentro deste projeto.</source>
+            <translation>保存在您的元件庫中，供其他電路板使用。否則只存在於此專案內。</translation>
+        </message>
+        <message>
+            <source>Folha de teste (PDF)…</source>
+            <translation>測試紙 (PDF)…</translation>
+        </message>
+        <message>
+            <source>Imprime em tamanho real, para pôr a peça em cima do papel antes de fazer a placa.</source>
+            <translation>以實際大小列印，製作電路板之前先將元件放在紙上核對。</translation>
+        </message>
+        <message>
+            <source>Usar nesta peça</source>
+            <translation>用於此元件</translation>
+        </message>
+        <message>
+            <source>Cancelar</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Meu encapsulamento</source>
+            <translation>我的封裝</translation>
+        </message>
+        <message>
+            <source>%1 × %2</source>
+            <translation>%1 × %2</translation>
+        </message>
+        <message>
+            <source>Calculado: pads de %1.</source>
+            <translation>計算結果：焊盤 %1。</translation>
+        </message>
+        <message>
+            <source>Calculado: furos de %1 e pads de %2.</source>
+            <translation>計算結果：孔 %1，焊盤 %2。</translation>
+        </message>
+        <message numerus="yes">
+            <source>E mais %n aviso(s) como esses.</source>
+            <translation>
+                <numerusform>還有 %n 個類似的警告。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>sem cobre</source>
+            <translation>無銅</translation>
+        </message>
+        <message>
+            <source>reto</source>
+            <translation>方形</translation>
+        </message>
+        <message>
+            <source>redondo</source>
+            <translation>圓形</translation>
+        </message>
+        <message>
+            <source>reto ou redondo</source>
+            <translation>方形或圓形</translation>
+        </message>
+        <message>
+            <source>Importar encapsulamento</source>
+            <translation>匯入封裝</translation>
+        </message>
+        <message>
+            <source>Encapsulamento do KiCad (*.kicad_mod)</source>
+            <translation>KiCad 封裝 (*.kicad_mod)</translation>
+        </message>
+        <message>
+            <source>Não foi possível abrir %1: %2.</source>
+            <translation>無法開啟 %1：%2。</translation>
+        </message>
+        <message>
+            <source>Este arquivo não é um encapsulamento do KiCad com pads. Procure o arquivo que termina em .kicad_mod.</source>
+            <translation>此檔案不是含焊盤的 KiCad 封裝。請尋找以 .kicad_mod 結尾的檔案。</translation>
+        </message>
+        <message numerus="yes">
+            <source>Importado: %n pad(s). Confira com o datasheet e com a folha de teste.</source>
+            <translation>
+                <numerusform>已匯入：%n 個焊盤。請以規格書與測試紙核對。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Pads de forma livre viraram retângulos do mesmo tamanho.</source>
+            <translation>自由形狀的焊盤已變成相同大小的矩形。</translation>
+        </message>
+        <message>
+            <source>Pads inclinados viraram o retângulo em volta deles.</source>
+            <translation>傾斜的焊盤已變成其外接矩形。</translation>
+        </message>
+        <message>
+            <source>Pads só na face de baixo ficaram de fora.</source>
+            <translation>僅在底面的焊盤已略過。</translation>
+        </message>
+        <message>
+            <source>Folha de teste salva em %1.</source>
+            <translation>測試紙已儲存至 %1。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::FootprintGallery</name>
+        <message>
+            <source>Escolher em 3D: %1</source>
+            <translation>以 3D 選擇:%1</translation>
+        </message>
+        <message>
+            <source>Escolha a que se parece com a peça que você tem. Dois cliques já usam. Arraste a figura grande para girar.</source>
+            <translation>選擇和您手上元件相似的外形。按兩下即可使用。拖曳大圖可旋轉。</translation>
+        </message>
+        <message>
+            <source>Usar esta</source>
+            <translation>使用這個</translation>
+        </message>
+        <message>
+            <source>Cancelar</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>SMD: soldada por cima da placa, sem furo.</source>
+            <translation>SMD:焊在電路板表面,不需鑽孔。</translation>
+        </message>
+        <message>
+            <source>Com pernas: passa pelos furos da placa.</source>
+            <translation>有引腳:穿過電路板的孔。</translation>
+        </message>
+        <message>
+            <source>Potência: %1</source>
+            <translation>功率:%1</translation>
+        </message>
+        <message>
+            <source>Exemplos: %1</source>
+            <translation>範例:%1</translation>
+        </message>
+        <message>
+            <source>Ordem dos pinos (1, 2, 3): %1</source>
+            <translation>腳位順序(1、2、3):%1</translation>
+        </message>
+        <message>
+            <source>Espaço na placa: %1 × %2. Altura de uns %3 mm.</source>
+            <translation>佔用面積:%1 × %2。高度約 %3 mm。</translation>
         </message>
     </context>
     <context>
@@ -6087,6 +9491,10 @@ Preciso: tudo vira SPICE, com tensões reais e as partes analógicas juntas. Mai
             <source>No circuito (%1)</source>
             <translation>電路中（%1）</translation>
         </message>
+        <message>
+            <source>Está na folha %1</source>
+            <translation>位於圖紙 %1</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::LibraryPicker</name>
@@ -6807,6 +10215,14 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
             <translation>%1（尚未儲存）</translation>
         </message>
         <message>
+            <source>Placa (PCB)</source>
+            <translation>電路板 (PCB)</translation>
+        </message>
+        <message>
+            <source>Montar a placa de circuito impresso deste circuito (F6)</source>
+            <translation>為此電路製作印刷電路板（F6）</translation>
+        </message>
+        <message>
             <source>Relatar um defeito…</source>
             <translation>回報問題…</translation>
         </message>
@@ -6831,12 +10247,425 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
             <translation>開啟新版本的頁面，內有更新內容與安裝檔。</translation>
         </message>
         <message>
+            <source>Monitor serial</source>
+            <translation>序列埠監控視窗</translation>
+        </message>
+        <message>
+            <source>%1 está sem programa: ninguém recebeu o texto.</source>
+            <translation>%1 沒有程式：沒有人收到文字。</translation>
+        </message>
+        <message>
+            <source>O programa de %1 está escrevendo na serial. Ctrl+6 abre o Monitor serial.</source>
+            <translation>%1 的程式正在寫入序列埠。按 Ctrl+6 開啟序列埠監控視窗。</translation>
+        </message>
+        <message>
+            <source>O programa de %1 foi compilado de novo: recomecei com a versão nova.</source>
+            <translation>%1 的程式已重新編譯：已用新版本重新開始。</translation>
+        </message>
+        <message>
+            <source>t = %1 · gráfico: últimos %2</source>
+            <translation>t = %1 · 圖形：最後 %2</translation>
+        </message>
+        <message>
+            <source>Folha do esquema…</source>
+            <translation>電路圖圖紙…</translation>
+        </message>
+        <message>
+            <source>Exportar esquema em PDF…</source>
+            <translation>將電路圖匯出為 PDF…</translation>
+        </message>
+        <message>
+            <source>Tirar a folha</source>
+            <translation>移除圖紙</translation>
+        </message>
+        <message>
+            <source>Mudar a folha</source>
+            <translation>變更圖紙</translation>
+        </message>
+        <message>
+            <source>Pôr a folha %1</source>
+            <translation>加入 %1 圖紙</translation>
+        </message>
+        <message>
+            <source>Aperte Parar antes de criar a folha do esquema.</source>
+            <translation>建立電路圖圖紙前請先按「停止」。</translation>
+        </message>
+        <message>
+            <source>Salvar o esquema em PDF</source>
+            <translation>將電路圖另存為 PDF</translation>
+        </message>
+        <message>
+            <source>PDF (*.pdf)</source>
+            <translation>PDF (*.pdf)</translation>
+        </message>
+        <message>
+            <source>Não foi possível exportar</source>
+            <translation>無法匯出</translation>
+        </message>
+        <message>
+            <source>Propriedades da folha</source>
+            <translation>圖紙屬性</translation>
+        </message>
+        <message>
+            <source>Esta folha não está ligada à que está rodando: ela fica parada.</source>
+            <translation>此圖紙未與執行中的圖紙連結，因此保持靜止。</translation>
+        </message>
+        <message>
             <source>Manual de uso (PDF)</source>
             <translation>使用手冊（PDF）</translation>
         </message>
         <message>
             <source>Não foi possível abrir o PDF. Ele está em %1</source>
             <translation>無法開啟 PDF。檔案位於 %1</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::MillDialog</name>
+        <message>
+            <source>Fresar a placa numa CNC (G-code)</source>
+            <translation>用 CNC 雕刻電路板（G-code）</translation>
+        </message>
+        <message>
+            <source> mm/min</source>
+            <translation> mm/min</translation>
+        </message>
+        <message>
+            <source>Máquina</source>
+            <translation>機器</translation>
+        </message>
+        <message>
+            <source>O controle da máquina. GRBL é o das CNC pequenas, como a 3018.</source>
+            <translation>機器的控制器。GRBL 用於小型 CNC，例如 3018。</translation>
+        </message>
+        <message>
+            <source>Controle</source>
+            <translation>控制器</translation>
+        </message>
+        <message>
+            <source>Rotação</source>
+            <translation>主軸轉速</translation>
+        </message>
+        <message>
+            <source>Rotação da fresa. Use a que a sua máquina alcança.</source>
+            <translation>主軸轉速。請使用機器能達到的數值。</translation>
+        </message>
+        <message>
+            <source> rpm</source>
+            <translation> rpm</translation>
+        </message>
+        <message>
+            <source>Altura para andar</source>
+            <translation>移動高度</translation>
+        </message>
+        <message>
+            <source>Quanto a fresa sobe para ir de um lugar a outro. Tem de passar por cima dos parafusos e grampos.</source>
+            <translation>刀具移動到別處時抬起的高度，必須高過螺絲與夾具。</translation>
+        </message>
+        <message>
+            <source>Espessura da placa</source>
+            <translation>板厚</translation>
+        </message>
+        <message>
+            <source>A comum é 1,6 mm.</source>
+            <translation>一般為 1.6 mm。</translation>
+        </message>
+        <message>
+            <source>1. Isolar: contornar as trilhas</source>
+            <translation>1. 隔離：沿走線外圍雕刻</translation>
+        </message>
+        <message>
+            <source>Fresa V (ponta fina)</source>
+            <translation>V 形刀（尖頭）</translation>
+        </message>
+        <message>
+            <source>Fresa reta</source>
+            <translation>平底銑刀</translation>
+        </message>
+        <message>
+            <source>Fresa</source>
+            <translation>刀具</translation>
+        </message>
+        <message>
+            <source>Largura da ponta</source>
+            <translation>刀尖寬度</translation>
+        </message>
+        <message>
+            <source>Vem escrita na fresa, por exemplo 0,1 mm.</source>
+            <translation>刀具上會標示，例如 0.1 mm。</translation>
+        </message>
+        <message>
+            <source>Ângulo</source>
+            <translation>角度</translation>
+        </message>
+        <message>
+            <source>Ângulo inteiro da ponta. Os comuns são 20°, 30° e 60°.</source>
+            <translation>刀尖的全角。常見為 20°、30° 與 60°。</translation>
+        </message>
+        <message>
+            <source>Diâmetro</source>
+            <translation>直徑</translation>
+        </message>
+        <message>
+            <source>Profundidade</source>
+            <translation>深度</translation>
+        </message>
+        <message>
+            <source>O cobre comum tem 0,035 mm. Um pouco mais compensa a placa torta, mas a fresa V corta mais largo.</source>
+            <translation>一般銅厚為 0.035 mm。稍深可補償板子不平，但 V 形刀會切得更寬。</translation>
+        </message>
+        <message>
+            <source>Voltas</source>
+            <translation>圈數</translation>
+        </message>
+        <message>
+            <source>Cada volta deixa o espaço em volta da trilha mais largo, e fica mais fácil soldar.</source>
+            <translation>每多一圈，走線周圍的間隙就更寬，也更容易焊接。</translation>
+        </message>
+        <message>
+            <source>Avanço</source>
+            <translation>進給</translation>
+        </message>
+        <message>
+            <source>Velocidade cortando para os lados</source>
+            <translation>橫向切削速度</translation>
+        </message>
+        <message>
+            <source>Descida</source>
+            <translation>下刀</translation>
+        </message>
+        <message>
+            <source>Velocidade entrando na placa</source>
+            <translation>切入板子的速度</translation>
+        </message>
+        <message>
+            <source>2. Furar</source>
+            <translation>2. 鑽孔</translation>
+        </message>
+        <message>
+            <source>ex.: 0,8; 1; 1,2</source>
+            <translation>例如 0.8; 1; 1.2</translation>
+        </message>
+        <message>
+            <source>Separe com ponto e vírgula. O app escolhe a mais próxima para cada furo.
+Vazio: ele diz quais brocas usar.</source>
+            <translation>以分號分隔。程式會為每個孔選擇最接近的鑽頭。
+留空：由程式告訴你該用哪些鑽頭。</translation>
+        </message>
+        <message>
+            <source>Brocas que você tem</source>
+            <translation>你有的鑽頭</translation>
+        </message>
+        <message>
+            <source>3. Cortar o contorno</source>
+            <translation>3. 切割外框</translation>
+        </message>
+        <message>
+            <source>Diâmetro. Ela também abre os furos maiores que ela.</source>
+            <translation>直徑。它也會銑出比自己大的孔。</translation>
+        </message>
+        <message>
+            <source>Desce por volta</source>
+            <translation>每圈下降</translation>
+        </message>
+        <message>
+            <source>Fresa fina quebra se cortar fundo de uma vez.</source>
+            <translation>細刀一次切太深會斷。</translation>
+        </message>
+        <message>
+            <source>Pontes</source>
+            <translation>連接橋</translation>
+        </message>
+        <message>
+            <source>Pedaços que ficam sem cortar, para a placa não se soltar no fim. Depois você corta com alicate.</source>
+            <translation>保留不切的部分，避免板子最後鬆脫。之後再用鉗子剪斷。</translation>
+        </message>
+        <message>
+            <source>Largura da ponte</source>
+            <translation>連接橋寬度</translation>
+        </message>
+        <message>
+            <source>Roda do mouse aproxima, arrastar move, dois cliques mostram tudo</source>
+            <translation>滾輪縮放、拖曳移動、按兩下顯示全部</translation>
+        </message>
+        <message>
+            <source>Um arquivo para cada fresa ou broca, nesta ordem. Clique para ver o caminho:</source>
+            <translation>每把刀具或鑽頭一個檔案，依此順序。點選可查看路徑：</translation>
+        </message>
+        <message>
+            <source>Fechar</source>
+            <translation>關閉</translation>
+        </message>
+        <message>
+            <source>Salvar os arquivos…</source>
+            <translation>儲存檔案…</translation>
+        </message>
+        <message>
+            <source>Onde salvar os arquivos da fresa</source>
+            <translation>選擇雕刻檔案的儲存位置</translation>
+        </message>
+        <message>
+            <source>Não foi possível exportar</source>
+            <translation>無法匯出</translation>
+        </message>
+        <message>
+            <source>em cima</source>
+            <translation>頂面</translation>
+        </message>
+        <message>
+            <source>embaixo</source>
+            <translation>底面</translation>
+        </message>
+        <message>
+            <source>Furos dos pinos de alinhar, fresa de %1</source>
+            <translation>定位銷孔，%1 刀具</translation>
+        </message>
+        <message>
+            <source>Isolar as trilhas</source>
+            <translation>隔離走線</translation>
+        </message>
+        <message numerus="yes">
+            <source>Furar com broca de %1 (%n furo(s))</source>
+            <translation>
+                <numerusform>用 %1 鑽頭鑽孔（%n 個孔）</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Cortar o contorno, fresa de %1</source>
+            <translation>切割外框，%1 刀具</translation>
+        </message>
+        <message>
+            <source>alinhar</source>
+            <comment>file name</comment>
+            <translation>align</translation>
+        </message>
+        <message>
+            <source>isolar-cima</source>
+            <comment>file name</comment>
+            <translation>isolate-top</translation>
+        </message>
+        <message>
+            <source>isolar-baixo</source>
+            <comment>file name</comment>
+            <translation>isolate-bottom</translation>
+        </message>
+        <message>
+            <source>furar</source>
+            <comment>file name</comment>
+            <translation>drill</translation>
+        </message>
+        <message>
+            <source>cortar</source>
+            <comment>file name</comment>
+            <translation>cut</translation>
+        </message>
+        <message>
+            <source>A fresa tira %1 de largura nesta profundidade.</source>
+            <translation>此深度的切削寬度為 %1。</translation>
+        </message>
+        <message>
+            <source>cerca de %1 min</source>
+            <translation>約 %1 分鐘</translation>
+        </message>
+        <message>
+            <source>vire a placa antes</source>
+            <translation>先將板子翻面</translation>
+        </message>
+        <message>
+            <source>um pad sem ligação</source>
+            <translation>未連接的焊盤</translation>
+        </message>
+        <message>
+            <source>A fresa não cabe entre %1 e %2, e eles ficam em curto.</source>
+            <translation>刀具無法通過 %1 與 %2 之間，兩者會短路。</translation>
+        </message>
+        <message numerus="yes">
+            <source>E mais %n lugar(es).</source>
+            <translation>
+                <numerusform>另有 %n 處。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Use uma ponta mais fina, corte mais raso ou afaste as trilhas.</source>
+            <translation>請使用更細的刀尖、切淺一點，或拉開走線。</translation>
+        </message>
+        <message>
+            <source>Furo de %1: a broca mais próxima que você tem é a de %2.</source>
+            <translation>%1 的孔：你最接近的鑽頭是 %2。</translation>
+        </message>
+        <message>
+            <source>%1: arquivos para fresar a placa</source>
+            <translation>%1：電路板雕刻檔案</translation>
+        </message>
+        <message>
+            <source>Placa de %1 x %2, com %3 de espessura.</source>
+            <translation>電路板 %1 x %2，厚 %3。</translation>
+        </message>
+        <message>
+            <source>Use uma chapa com pelo menos 10 mm de sobra em cada lado, bem presa e plana, com uma madeira embaixo.</source>
+            <translation>請使用每邊至少多出 10 mm 的板材，固定平整，下方墊木板。</translation>
+        </message>
+        <message>
+            <source>Em todos os arquivos:</source>
+            <translation>所有檔案皆適用：</translation>
+        </message>
+        <message>
+            <source>- X0 Y0 é o canto de baixo, à esquerda, da placa. Não mude esse ponto até terminar.</source>
+            <translation>- X0 Y0 是板子的左下角。完成前請勿更改此點。</translation>
+        </message>
+        <message>
+            <source>- Z0 é o topo do cobre. Trocou a fresa ou a broca? Acerte o Z0 de novo.</source>
+            <translation>- Z0 是銅面頂部。更換刀具或鑽頭後，請重新設定 Z0。</translation>
+        </message>
+        <message>
+            <source>- A primeira vez, rode com a fresa bem acima da placa, para ver se o caminho cabe.</source>
+            <translation>- 第一次請讓刀具遠高於板子空跑，確認路徑放得下。</translation>
+        </message>
+        <message>
+            <source>Prenda a chapa com a face de cima (a das peças) virada para você.</source>
+            <translation>固定板材，頂面（元件面）朝向你。</translation>
+        </message>
+        <message>
+            <source>Prenda a chapa com a face de baixo (a das soldas) virada para você.</source>
+            <translation>固定板材，底面（焊接面）朝向你。</translation>
+        </message>
+        <message>
+            <source>Vire a chapa da esquerda para a direita e encaixe nos mesmos pinos. X0 Y0 continua no mesmo lugar da mesa.</source>
+            <translation>將板材左右翻面，套回相同的定位銷。X0 Y0 在工作台上的位置不變。</translation>
+        </message>
+        <message>
+            <source>As velocidades são valores de partida. Compare com o que o fabricante da sua fresa diz.</source>
+            <translation>速度僅為起始值。請與刀具製造商的建議比較。</translation>
+        </message>
+        <message>
+            <source>O pó da placa faz mal: use máscara, óculos e aspirador.</source>
+            <translation>板材粉塵有害：請戴口罩與護目鏡，並使用吸塵器。</translation>
+        </message>
+        <message>
+            <source>Não foi possível gravar em %1: %2.</source>
+            <translation>無法寫入 %1：%2。</translation>
+        </message>
+        <message>
+            <source>sem permissão</source>
+            <translation>沒有權限</translation>
+        </message>
+        <message>
+            <source>LEIA-ME.txt</source>
+            <comment>file name</comment>
+            <translation>README.txt</translation>
+        </message>
+        <message>
+            <source>   Ponha um pino de %1 em cada furo. Eles entram na madeira e guardam a posição.</source>
+            <translation>   在每個孔插入 %1 的定位銷。它們會插進木板並保持位置。</translation>
+        </message>
+        <message>
+            <source>Isolar as trilhas, %1</source>
+            <translation>隔離走線（%1）</translation>
+        </message>
+        <message numerus="yes">
+            <source>A fresa de %1 não entra em %n recorte(s) do contorno, que vão ficar sem cortar.</source>
+            <translation>
+                <numerusform>%1 刀具無法進入外框的 %n 個缺口，該處不會切割。</numerusform>
+            </translation>
         </message>
     </context>
     <context>
@@ -6944,12 +10773,438 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
             <source>Vai criar %1</source>
             <translation>將建立 %1</translation>
         </message>
+        <message>
+            <source>Desenhar numa folha para imprimir, com moldura e legenda</source>
+            <translation>畫在可列印的圖紙上，附圖框與標題欄</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::OrientationCube</name>
+        <message>
+            <source>SUPERIOR</source>
+            <translation>上</translation>
+        </message>
+        <message>
+            <source>FRONTAL</source>
+            <translation>前</translation>
+        </message>
+        <message>
+            <source>DIREITA</source>
+            <translation>右</translation>
+        </message>
+        <message>
+            <source>POSTERIOR</source>
+            <translation>後</translation>
+        </message>
+        <message>
+            <source>ESQUERDA</source>
+            <translation>左</translation>
+        </message>
+        <message>
+            <source>INFERIOR</source>
+            <translation>下</translation>
+        </message>
+        <message>
+            <source>Voltar para a vista inicial (Home)</source>
+            <translation>回到初始視角 (Home)</translation>
+        </message>
+        <message>
+            <source>Girar 90°</source>
+            <translation>旋轉 90°</translation>
+        </message>
+        <message>
+            <source>Clique para ver esta face de frente. Arraste o cubo para girar.</source>
+            <translation>點擊以正視此面。拖曳方塊可旋轉。</translation>
+        </message>
+        <message>
+            <source>Clique para ver por esta aresta. Arraste o cubo para girar.</source>
+            <translation>點擊以從此邊檢視。拖曳方塊可旋轉。</translation>
+        </message>
+        <message>
+            <source>Clique para ver por este canto. Arraste o cubo para girar.</source>
+            <translation>點擊以從此角檢視。拖曳方塊可旋轉。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::OutlineCommands</name>
+        <message>
+            <source>Comando:</source>
+            <translation>指令：</translation>
+        </message>
+        <message>
+            <source>Arco, primeiro ponto:</source>
+            <translation>圓弧，第一點：</translation>
+        </message>
+        <message>
+            <source>Linha, primeiro ponto:</source>
+            <translation>直線，第一點：</translation>
+        </message>
+        <message>
+            <source>Círculo, centro:</source>
+            <translation>圓，圓心：</translation>
+        </message>
+        <message>
+            <source>Raio [D30 = diâmetro 30]:</source>
+            <translation>半徑 [D30 = 直徑 30]：</translation>
+        </message>
+        <message>
+            <source>Retângulo, primeiro canto:</source>
+            <translation>矩形，第一角：</translation>
+        </message>
+        <message>
+            <source>Outro canto (@largura,altura):</source>
+            <translation>對角（@寬,高）：</translation>
+        </message>
+        <message>
+            <source>Arredondar com raio %1: clique no canto ou digite outro raio:</source>
+            <translation>圓角半徑 %1：點按角或輸入其他半徑：</translation>
+        </message>
+        <message>
+            <source>Chanfrar com %1 mm: clique no canto ou digite outra medida:</source>
+            <translation>倒角 %1 mm：點按角或輸入其他尺寸：</translation>
+        </message>
+        <message>
+            <source>Mover para:</source>
+            <translation>移動到：</translation>
+        </message>
+        <message>
+            <source>Escala (2 dobra, 0.5 divide por dois):</source>
+            <translation>縮放（2 為兩倍，0.5 為一半）：</translation>
+        </message>
+        <message>
+            <source>Girar o contorno</source>
+            <translation>旋轉外框</translation>
+        </message>
+        <message>
+            <source>Escala do contorno</source>
+            <translation>縮放外框</translation>
+        </message>
+        <message>
+            <source>Não conheço o comando “%1”. Digite ? para ver a lista.</source>
+            <translation>不認識指令「%1」。輸入 ? 查看清單。</translation>
+        </message>
+        <message>
+            <source>Não entendi “%1”. Use 30,20 ou @30,20 ou 50&lt;90, com ponto nos decimais.</source>
+            <translation>無法辨識「%1」。請使用 30,20、@30,20 或 50&lt;90，小數以點表示。</translation>
+        </message>
+        <message>
+            <source>Mover o contorno</source>
+            <translation>移動外框</translation>
+        </message>
+        <message>
+            <source>Este canto encosta num lado curvo, e o raio não vale nele.</source>
+            <translation>此角與彎曲的邊相接，圓角無效。</translation>
+        </message>
+        <message>
+            <source>O chanfro não cabe neste canto, ou um dos lados é curvo.</source>
+            <translation>此角放不下倒角，或其中一邊為彎曲。</translation>
+        </message>
+        <message>
+            <source>Arredondar canto</source>
+            <translation>圓角</translation>
+        </message>
+        <message>
+            <source>Chanfrar canto</source>
+            <translation>倒角</translation>
+        </message>
+        <message>
+            <source>Espelhar, primeiro ponto do eixo:</source>
+            <translation>鏡射，軸的第一點：</translation>
+        </message>
+        <message>
+            <source>Segundo ponto do eixo [F8 trava reto]:</source>
+            <translation>軸的第二點 [F8 鎖定正交]：</translation>
+        </message>
+        <message>
+            <source>Espelhar o contorno</source>
+            <translation>鏡射外框</translation>
+        </message>
+        <message>
+            <source>Ainda não há contorno para modificar. Desenhe um com L, REC ou C.</source>
+            <translation>尚無可修改的外框。請用 L、REC 或 C 繪製。</translation>
+        </message>
+        <message>
+            <source>Fim do arco [L linha, U volta, Enter termina]:</source>
+            <translation>圓弧終點 [L 直線，U 退回，Enter 結束]：</translation>
+        </message>
+        <message>
+            <source>Próximo ponto [A arco, U volta, Enter termina]:</source>
+            <translation>下一點 [A 圓弧，U 退回，Enter 結束]：</translation>
+        </message>
+        <message>
+            <source>Fim do arco [L linha, U volta, C fecha, Enter termina]:</source>
+            <translation>圓弧終點 [L 直線，U 退回，C 封閉，Enter 結束]：</translation>
+        </message>
+        <message>
+            <source>Próximo ponto [A arco, U volta, C fecha, Enter termina]:</source>
+            <translation>下一點 [A 圓弧，U 退回，C 封閉，Enter 結束]：</translation>
+        </message>
+        <message>
+            <source>Mover, ponto de base:</source>
+            <translation>移動，基準點：</translation>
+        </message>
+        <message>
+            <source>Apagar: clique na figura ou na linha [T apaga tudo]:</source>
+            <translation>刪除：點按圖形或線條 [ALL 全部刪除]：</translation>
+        </message>
+        <message>
+            <source>Cortar: clique no pedaço que sobra, Enter termina:</source>
+            <translation>修剪：點按多餘的線段，Enter 結束：</translation>
+        </message>
+        <message>
+            <source>Estender: clique perto da ponta da linha, Enter termina:</source>
+            <translation>延伸：在線的端點附近點按，Enter 結束：</translation>
+        </message>
+        <message>
+            <source>Clique na figura [T = todas]:</source>
+            <translation>點按圖形 [ALL = 全部]：</translation>
+        </message>
+        <message>
+            <source>Girar, ângulo em graus:</source>
+            <translation>旋轉，角度（度）：</translation>
+        </message>
+        <message>
+            <source>O pedaço em vermelho sai, até onde outra linha cruza. Sem cruzamento, sai o lado inteiro. Quando a volta fica fechada, ela vira a placa.</source>
+            <translation>紅色的部分會被剪掉，直到與其他線相交處。沒有交點時會剪掉整條邊。線條一旦封閉，就成為電路板。</translation>
+        </message>
+        <message>
+            <source>O pedaço em azul entra: a ponta mais perto do mouse segue reto, ou na mesma curva, até a próxima linha.</source>
+            <translation>會加上藍色的部分：離滑鼠最近的端點沿直線或同一弧線延伸到下一條線。</translation>
+        </message>
+        <message>
+            <source>A figura em vermelho sai inteira. As outras ficam.</source>
+            <translation>紅色的圖形會整個刪除，其他保留。</translation>
+        </message>
+        <message>
+            <source>O comando vale só para a figura em que você clicar.</source>
+            <translation>此指令只作用於點按的圖形。</translation>
+        </message>
+        <message>
+            <source>L linha, A arco, REC retângulo, C círculo, F arredonda um canto, CHA chanfra, TR corta o que sobra, EX estende até a próxima linha, E apaga uma figura, DEL apaga tudo, M move, RO gira, MI espelha, SC escala, U desfaz, Z mostra tudo.</source>
+            <translation>L 直線、A 圓弧、REC 矩形、C 圓、F 圓角、CHA 倒角、TR 修剪多餘部分、EX 延伸到下一條線、E 刪除圖形、DEL 全部刪除、M 移動、RO 旋轉、MI 鏡射、SC 縮放、U 復原、Z 顯示全部。</translation>
+        </message>
+        <message>
+            <source>Desenhar figura</source>
+            <translation>繪製圖形</translation>
+        </message>
+        <message>
+            <source>Clique em cima de uma linha da figura.</source>
+            <translation>請點按圖形的線條。</translation>
+        </message>
+        <message>
+            <source>Apagar figura</source>
+            <translation>刪除圖形</translation>
+        </message>
+        <message>
+            <source>Cortar</source>
+            <translation>修剪</translation>
+        </message>
+        <message>
+            <source>Clique em cima do pedaço de linha que deve sair.</source>
+            <translation>請點按要剪掉的線段。</translation>
+        </message>
+        <message>
+            <source>Estender</source>
+            <translation>延伸</translation>
+        </message>
+        <message>
+            <source>Clique em cima da linha, perto da ponta que deve crescer.</source>
+            <translation>請在線上靠近要延伸的端點處點按。</translation>
+        </message>
+        <message>
+            <source>Esta figura está fechada e não tem ponta para estender.</source>
+            <translation>此圖形已封閉，沒有可延伸的端點。</translation>
+        </message>
+        <message>
+            <source>Não há nenhuma linha no caminho desta ponta. Desenhe uma até onde ela deve chegar.</source>
+            <translation>此端點前方沒有任何線條。請在應到達的位置畫一條。</translation>
+        </message>
+        <message>
+            <source>Pronto: a placa tem %1.</source>
+            <translation>完成：電路板為 %1。</translation>
+        </message>
+        <message numerus="yes">
+            <source>A maior figura fechada é a placa (%1). Ao lado dela há %n figura(s) ou linha(s) solta(s): Cortar, Estender ou Apagar resolve(m).</source>
+            <translation>
+                <numerusform>最大的封閉圖形就是電路板（%1）。另有 %n 個零散的圖形或線條：請使用修剪、延伸或刪除。</numerusform>
+            </translation>
+        </message>
+        <message>
+            <source>Nenhuma figura está fechada ainda. Una as pontas marcadas em vermelho com Linha, Estender ou Cortar, e ela vira a placa.</source>
+            <translation>尚無封閉的圖形。請用直線、延伸或修剪連接紅色標記的端點，它就會成為電路板。</translation>
+        </message>
+        <message>
+            <source>Tela vazia. Desenhe com L, REC ou C.</source>
+            <translation>空白畫布。請用 L、REC 或 C 繪製。</translation>
+        </message>
+        <message>
+            <source>A figura ficaria menor que 0,5 mm ou grande demais. Digite outra medida.</source>
+            <translation>圖形會小於 0.5 mm 或過大。請輸入其他尺寸。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::PageBar</name>
+        <message>
+            <source>Nova folha neste projeto</source>
+            <translation>在此專案中新增圖紙</translation>
+        </message>
+        <message>
+            <source>Ligar folhas</source>
+            <translation>連結圖紙</translation>
+        </message>
+        <message>
+            <source>Folhas ligadas são um circuito só: rodam juntas, e os rótulos com o mesmo nome se conectam.</source>
+            <translation>連結的圖紙是同一個電路：一起執行，同名標籤會相連。</translation>
+        </message>
+        <message>
+            <source>%1 ligada com:</source>
+            <translation>%1 連結至：</translation>
+        </message>
+        <message>
+            <source>Ligar todas</source>
+            <translation>全部連結</translation>
+        </message>
+        <message>
+            <source>%1 está ligada a esta folha.</source>
+            <translation>%1 已與此圖紙連結。</translation>
+        </message>
+        <message>
+            <source>Dois cliques mudam o nome e as propriedades.</source>
+            <translation>按兩下可修改名稱與屬性。</translation>
+        </message>
+        <message>
+            <source>Renomear…</source>
+            <translation>重新命名…</translation>
+        </message>
+        <message>
+            <source>Propriedades da folha…</source>
+            <translation>圖紙屬性…</translation>
+        </message>
+        <message>
+            <source>Mudar a ordem das folhas</source>
+            <translation>變更圖紙順序</translation>
+        </message>
+        <message>
+            <source>Mover para a esquerda</source>
+            <translation>向左移動</translation>
+        </message>
+        <message>
+            <source>Mover para a direita</source>
+            <translation>向右移動</translation>
+        </message>
+        <message>
+            <source>Apagar folha</source>
+            <translation>刪除圖紙</translation>
+        </message>
+        <message>
+            <source>Nova folha</source>
+            <translation>新增圖紙</translation>
+        </message>
+        <message>
+            <source>Folha %1</source>
+            <translation>圖紙 %1</translation>
+        </message>
+        <message>
+            <source>Apagar a folha %1 com tudo o que está nela? Ctrl+Z traz de volta.</source>
+            <translation>要刪除圖紙 %1 及其所有內容嗎？按 Ctrl+Z 可復原。</translation>
+        </message>
+        <message>
+            <source>Apagar a folha %1</source>
+            <translation>刪除圖紙 %1</translation>
+        </message>
+        <message>
+            <source>Nome da folha</source>
+            <translation>圖紙名稱</translation>
+        </message>
+        <message>
+            <source>Nome da folha (ex.: Alimentação):</source>
+            <translation>圖紙名稱（例如：電源）：</translation>
+        </message>
+        <message>
+            <source>Renomear a folha para %1</source>
+            <translation>將圖紙重新命名為 %1</translation>
+        </message>
+        <message>
+            <source>Ligar %1 com %2</source>
+            <translation>連結 %1 與 %2</translation>
+        </message>
+        <message>
+            <source>Separar %1 de %2</source>
+            <translation>分離 %1 與 %2</translation>
+        </message>
+        <message>
+            <source>Ligar todas as folhas</source>
+            <translation>連結所有圖紙</translation>
+        </message>
     </context>
     <context>
         <name>simc::ui::PdfView</name>
         <message>
             <source>Abra o PDF do datasheet para começar.</source>
             <translation>請開啟資料表 PDF 以開始。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::PrintDialog</name>
+        <message>
+            <source>Exportar o esquema em PDF</source>
+            <translation>將電路圖匯出為 PDF</translation>
+        </message>
+        <message>
+            <source>Colorido</source>
+            <translation>彩色</translation>
+        </message>
+        <message>
+            <source>Preto e branco</source>
+            <translation>黑白</translation>
+        </message>
+        <message>
+            <source>Papel da impressão</source>
+            <translation>列印紙張</translation>
+        </message>
+        <message>
+            <source>Cores</source>
+            <translation>色彩</translation>
+        </message>
+        <message>
+            <source>Salvar PDF…</source>
+            <translation>儲存 PDF…</translation>
+        </message>
+        <message>
+            <source>Na impressora, escolha o papel %1 e o tamanho real (100 %).</source>
+            <translation>列印時請選擇 %1 紙張與實際大小（100 %）。</translation>
+        </message>
+        <message>
+            <source>A folha %1 sai ampliada inteira, com %2 % do tamanho.</source>
+            <translation>整張 %1 圖紙會放大為原尺寸的 %2 %。</translation>
+        </message>
+        <message>
+            <source>A folha %1 sai reduzida inteira, com %2 % do tamanho: confira se dá para ler.</source>
+            <translation>整張 %1 圖紙會縮小為原尺寸的 %2 %：請確認文字仍可閱讀。</translation>
+        </message>
+        <message>
+            <source>Todas (%1 páginas)</source>
+            <translation>全部（%1 頁）</translation>
+        </message>
+        <message>
+            <source>Só esta: %1</source>
+            <translation>僅此圖紙：%1</translation>
+        </message>
+        <message>
+            <source>Folhas</source>
+            <translation>圖紙</translation>
+        </message>
+        <message>
+            <source>O de cada folha</source>
+            <translation>依各圖紙設定</translation>
+        </message>
+        <message>
+            <source>Folha anterior</source>
+            <translation>上一張圖紙</translation>
+        </message>
+        <message>
+            <source>Próxima folha</source>
+            <translation>下一張圖紙</translation>
         </message>
     </context>
     <context>
@@ -7102,8 +11357,8 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
             <translation>QEMU</translation>
         </message>
         <message>
-            <source>simavr</source>
-            <translation>simavr</translation>
+            <source>próprio app</source>
+            <translation>本程式</translation>
         </message>
         <message>
             <source>nenhum programa</source>
@@ -7192,6 +11447,238 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
         <message>
             <source>&quot;%1&quot; não é um valor válido. Exemplos: 4,7k  10u  100m  2,2M  1E-3.</source>
             <translation>「%1」不是有效的數值。例如：4.7k  10u  100m  2.2M  1E-3。</translation>
+        </message>
+        <message>
+            <source>O programa gravou dados no chip</source>
+            <translation>程式已在晶片中儲存資料</translation>
+        </message>
+        <message>
+            <source>Ficam guardados para a próxima vez, como na EEPROM ou na flash do chip de verdade. Salve o projeto para levá-los junto.</source>
+            <translation>資料會保留到下次，就像真實晶片的 EEPROM 或快閃記憶體。儲存專案即可一併保存。</translation>
+        </message>
+        <message>
+            <source>Apagar dados</source>
+            <translation>清除資料</translation>
+        </message>
+        <message>
+            <source>Deixa essa memória como a de um chip novo. O programa continua.</source>
+            <translation>讓這塊記憶體恢復成新晶片的狀態。程式會保留。</translation>
+        </message>
+        <message>
+            <source>O programa acertou este relógio</source>
+            <translation>程式已設定此時鐘</translation>
+        </message>
+        <message>
+            <source>Voltar à hora do computador</source>
+            <translation>恢復為電腦時間</translation>
+        </message>
+        <message>
+            <source>Escolher em 3D…</source>
+            <translation>以 3D 選擇…</translation>
+        </message>
+        <message>
+            <source>Abre a placa e mostra, em 3D, os formatos em que esta peça é vendida.</source>
+            <translation>開啟電路板,並以 3D 顯示此元件市售的各種外形。</translation>
+        </message>
+        <message>
+            <source>Mudar o texto…</source>
+            <translation>修改文字…</translation>
+        </message>
+        <message>
+            <source>Título</source>
+            <translation>標題</translation>
+        </message>
+        <message>
+            <source>Largura</source>
+            <translation>寬度</translation>
+        </message>
+        <message>
+            <source>Altura</source>
+            <translation>高度</translation>
+        </message>
+        <message>
+            <source>Cor do texto</source>
+            <translation>文字顏色</translation>
+        </message>
+        <message>
+            <source>Cinza</source>
+            <translation>灰色</translation>
+        </message>
+        <message>
+            <source>Azul</source>
+            <translation>藍色</translation>
+        </message>
+        <message>
+            <source>Verde</source>
+            <translation>綠色</translation>
+        </message>
+        <message>
+            <source>Amarelo</source>
+            <translation>黃色</translation>
+        </message>
+        <message>
+            <source>Laranja</source>
+            <translation>橙色</translation>
+        </message>
+        <message>
+            <source>Vermelho</source>
+            <translation>紅色</translation>
+        </message>
+        <message>
+            <source>Roxo</source>
+            <translation>紫色</translation>
+        </message>
+        <message>
+            <source>Cor</source>
+            <translation>顏色</translation>
+        </message>
+        <message>
+            <source>Cheia</source>
+            <translation>實線</translation>
+        </message>
+        <message>
+            <source>Tracejada</source>
+            <translation>虛線</translation>
+        </message>
+        <message>
+            <source>Pontilhada</source>
+            <translation>點線</translation>
+        </message>
+        <message>
+            <source>Linha</source>
+            <translation>線條</translation>
+        </message>
+        <message>
+            <source>Espessura</source>
+            <translation>粗細</translation>
+        </message>
+        <message>
+            <source>Fundo colorido</source>
+            <translation>彩色背景</translation>
+        </message>
+        <message>
+            <source>Tamanho da letra</source>
+            <translation>文字大小</translation>
+        </message>
+        <message>
+            <source>Negrito</source>
+            <translation>粗體</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>文字</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>矩形</translation>
+        </message>
+        <message>
+            <source>Só um desenho: não muda o circuito. Arraste para mover, dois cliques mudam o texto.</source>
+            <translation>僅為圖形，不會改變電路。拖曳可移動，按兩下可修改文字。</translation>
+        </message>
+        <message>
+            <source>Só um desenho: não muda o circuito. Arraste a borda para mover e os quadradinhos para mudar o tamanho.</source>
+            <translation>僅為圖形，不會改變電路。拖曳邊框可移動，拖曳小方塊可調整大小。</translation>
+        </message>
+        <message>
+            <source>Oscilador interno: PLL de %1</source>
+            <translation>內部振盪器：%1 PLL</translation>
+        </message>
+        <message>
+            <source>Oscilador interno: %1</source>
+            <translation>內部振盪器：%1</translation>
+        </message>
+        <message>
+            <source>Cristal de %1 a %2</source>
+            <translation>石英晶體，%1 到 %2</translation>
+        </message>
+        <message>
+            <source>Cristal de %1 a %2, oscilador forte (full swing)</source>
+            <translation>石英晶體，%1 到 %2，全擺幅振盪器</translation>
+        </message>
+        <message>
+            <source>Cristal de relógio, 32,768 kHz</source>
+            <translation>時鐘用石英晶體，32.768 kHz</translation>
+        </message>
+        <message>
+            <source>Sinal externo no pino XTAL1</source>
+            <translation>XTAL1 腳的外部訊號</translation>
+        </message>
+        <message>
+            <source>Valor que o PiscaLab não simula</source>
+            <translation>PiscaLab 未模擬的值</translation>
+        </message>
+        <message>
+            <source>Fonte do clock de %1</source>
+            <translation>%1 的時脈來源</translation>
+        </message>
+        <message>
+            <source>No chip real isto é gravado nos fuses CKSEL. O cristal é uma peça à parte, ligada em XTAL1 e XTAL2.</source>
+            <translation>在真實晶片中，這會寫入 CKSEL 熔絲。石英晶體是另外的元件，接在 XTAL1 與 XTAL2。</translation>
+        </message>
+        <message>
+            <source>Ideal: o valor do campo Clock</source>
+            <translation>理想：Clock 欄位的值</translation>
+        </message>
+        <message>
+            <source>Fonte do clock</source>
+            <translation>時脈來源</translation>
+        </message>
+        <message>
+            <source>Dividir por 8 ao ligar (CKDIV8)</source>
+            <translation>啟動時除以 8（CKDIV8）</translation>
+        </message>
+        <message>
+            <source>O chip sai da fábrica com isto ligado. O programa pode mudar o divisor depois, pelo registrador CLKPR.</source>
+            <translation>晶片出廠時已開啟此項。程式之後可用 CLKPR 暫存器更改除頻。</translation>
+        </message>
+        <message>
+            <source>O mesmo número que se grava no chip real, por exemplo com avrdude -U lfuse:w:%1:m. De fábrica: 0x%2.</source>
+            <translation>與寫入真實晶片的數值相同，例如 avrdude -U lfuse:w:%1:m。出廠值：0x%2。</translation>
+        </message>
+        <message>
+            <source>Fuse baixo (lfuse)</source>
+            <translation>低位熔絲（lfuse）</translation>
+        </message>
+        <message>
+            <source>%1 e %2</source>
+            <translation>%1 與 %2</translation>
+        </message>
+        <message>
+            <source>O chip roda em %1, sem nenhuma peça.</source>
+            <translation>晶片以 %1 執行，不需要其他元件。</translation>
+        </message>
+        <message>
+            <source>%1 são pinos comuns.</source>
+            <translation>%1 是一般腳位。</translation>
+        </message>
+        <message>
+            <source>O cristal já está nesta placa: a frequência é o campo Clock.</source>
+            <translation>此開發板已有石英晶體：頻率為 Clock 欄位。</translation>
+        </message>
+        <message>
+            <source>No chip real, acima de 8 MHz grave também o fuse CKOPT (no fuse alto).</source>
+            <translation>在真實晶片中，超過 8 MHz 時還要寫入 CKOPT 熔絲（在高位熔絲）。</translation>
+        </message>
+        <message>
+            <source>O sinal vem da própria placa: a frequência é o campo Clock.</source>
+            <translation>訊號來自開發板本身：頻率為 Clock 欄位。</translation>
+        </message>
+        <message>
+            <source>O chip não roda com este valor: escolha outra fonte.</source>
+            <translation>晶片無法以此值執行：請選擇其他來源。</translation>
+        </message>
+        <message>
+            <source>O programa traz os fuses (FUSES no código), e valem os dele.</source>
+            <translation>程式帶有熔絲設定（程式碼中的 FUSES），以其為準。</translation>
+        </message>
+        <message>
+            <source>Para um teste rápido não precisa ligar nada: vale o campo Clock. Se você ligar a peça Cristal em XTAL1 e XTAL2, vale a frequência dela.</source>
+            <translation>快速測試時不需要接任何元件：使用 Clock 欄位。若將「石英晶體」接到 XTAL1 與 XTAL2，則使用它的頻率。</translation>
+        </message>
+        <message>
+            <source>Sem nada ligado em XTAL1, vale o campo Clock. Com um gerador, vale a frequência dele.</source>
+            <translation>XTAL1 沒有接任何東西時，使用 Clock 欄位；接上訊號產生器時，使用它的頻率。</translation>
         </message>
     </context>
     <context>
@@ -7601,6 +12088,74 @@ Funciona nos dois modos (interativo e SPICE). Cada rodada sorteia novos valores,
         <message>
             <source>nome</source>
             <translation>名稱</translation>
+        </message>
+        <message>
+            <source>Simulando: segure uma tecla do teclado com o mouse; nos sensores, arraste o valor ou use a roda; clique nas chaves para trocar · Parar libera a edição</source>
+            <translation>模擬中：用滑鼠按住鍵盤的按鍵；在感測器上拖曳數值或使用滾輪；點擊開關可切換 · 停止後可編輯</translation>
+        </message>
+        <message>
+            <source>Simulando: arraste o valor no desenho do sensor, ou use a roda do mouse; clique nas chaves para trocar · Parar libera a edição</source>
+            <translation>模擬中：在感測器圖上拖曳數值，或使用滑鼠滾輪；點擊開關可切換 · 停止後可編輯</translation>
+        </message>
+        <message>
+            <source>%1 de %2: %3</source>
+            <translation>%2 的%1：%3</translation>
+        </message>
+        <message>
+            <source>fios</source>
+            <translation>導線</translation>
+        </message>
+        <message>
+            <source>Fora da moldura da folha: %1. Mova para dentro ou escolha um papel maior.</source>
+            <translation>超出圖紙圖框：%1。請移到圖框內，或選擇較大的紙張。</translation>
+        </message>
+        <message>
+            <source>Retângulo (Q)</source>
+            <translation>矩形 (Q)</translation>
+        </message>
+        <message>
+            <source>Texto (T)</source>
+            <translation>文字 (T)</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>矩形</translation>
+        </message>
+        <message>
+            <source>Mudar texto</source>
+            <translation>修改文字</translation>
+        </message>
+        <message>
+            <source>Mudar retângulo</source>
+            <translation>修改矩形</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>文字</translation>
+        </message>
+        <message>
+            <source>Escreva o texto (Enter faz outra linha):</source>
+            <translation>輸入文字（按 Enter 換行）：</translation>
+        </message>
+        <message>
+            <source>Título do retângulo (pode ficar vazio):</source>
+            <translation>矩形標題（可留空）：</translation>
+        </message>
+        <message>
+            <source>texto</source>
+            <translation>文字</translation>
+        </message>
+        <message>
+            <source>retângulo</source>
+            <translation>矩形</translation>
+        </message>
+        <message>
+            <source>Retângulo: arraste de um canto ao outro · Esc cancela</source>
+            <translation>矩形：從一角拖曳到對角 · Esc 取消</translation>
+        </message>
+        <message>
+            <source>Texto: clique no lugar onde ele começa · Esc termina</source>
+            <translation>文字：點選起始位置 · Esc 結束</translation>
         </message>
     </context>
     <context>
@@ -8170,6 +12725,240 @@ Ela começa com os números da variante atual: depois mude o que o datasheet del
         </message>
     </context>
     <context>
+        <name>simc::ui::SerialPanel</name>
+        <message>
+            <source>Monitor serial</source>
+            <translation>序列埠監控視窗</translation>
+        </message>
+        <message>
+            <source>De qual chip é o texto</source>
+            <translation>文字來自哪個晶片</translation>
+        </message>
+        <message>
+            <source>Últimos %1 s</source>
+            <translation>最近 %1 秒</translation>
+        </message>
+        <message>
+            <source>Tudo</source>
+            <translation>全部</translation>
+        </message>
+        <message>
+            <source>Quanto tempo o gráfico mostra</source>
+            <translation>圖表顯示多長的時間</translation>
+        </message>
+        <message>
+            <source>Pausar gráfico</source>
+            <translation>暫停圖表</translation>
+        </message>
+        <message>
+            <source>Para o gráfico para você medir com o mouse. O programa e o texto continuam.</source>
+            <translation>停住圖表，方便你用滑鼠測量。程式和文字會繼續。</translation>
+        </message>
+        <message>
+            <source>Gráfico</source>
+            <translation>圖表</translation>
+        </message>
+        <message>
+            <source>Desenha os números que o programa escreve. Uma linha pode ter um valor (512), vários
+(512,300) ou valores com nome (pot:512,limite:300).</source>
+            <translation>畫出程式寫出的數字。一行可以有一個值（512）、多個值
+（512,300）或有名稱的值（pot:512,limit:300）。</translation>
+        </message>
+        <message>
+            <source>Limpar</source>
+            <translation>清除</translation>
+        </message>
+        <message>
+            <source>Apaga o texto e o gráfico deste chip. O programa continua.</source>
+            <translation>清除這個晶片的文字和圖表。程式會繼續。</translation>
+        </message>
+        <message>
+            <source>O gráfico aparece quando o programa escreve linhas com números,
+como 512 ou pot:512,limite:300.</source>
+            <translation>程式寫出含有數字的行時，圖表就會出現，
+例如 512 或 pot:512,limit:300。</translation>
+        </message>
+        <message>
+            <source>Nova linha (\n)</source>
+            <translation>換行 (\n)</translation>
+        </message>
+        <message>
+            <source>Retorno (\r)</source>
+            <translation>歸位 (\r)</translation>
+        </message>
+        <message>
+            <source>Os dois (\r\n)</source>
+            <translation>兩者 (\r\n)</translation>
+        </message>
+        <message>
+            <source>Sem fim de linha</source>
+            <translation>不加行尾</translation>
+        </message>
+        <message>
+            <source>O que vai depois do texto. É assim que o programa sabe que a linha acabou.</source>
+            <translation>接在文字後面的內容。程式靠它知道這一行結束了。</translation>
+        </message>
+        <message>
+            <source>Enviar</source>
+            <translation>傳送</translation>
+        </message>
+        <message>
+            <source>Valor %1</source>
+            <translation>數值 %1</translation>
+        </message>
+        <message>
+            <source>Digite aqui e aperte Enter para mandar ao programa</source>
+            <translation>在這裡輸入，按 Enter 傳給程式</translation>
+        </message>
+        <message>
+            <source>Para mandar texto ao programa, aperte Rodar no modo interativo</source>
+            <translation>要傳文字給程式，請在互動模式按「執行」</translation>
+        </message>
+        <message>
+            <source>O que o programa do chip escreve na serial aparece aqui.</source>
+            <translation>晶片的程式寫到序列埠的內容會顯示在這裡。</translation>
+        </message>
+        <message>
+            <source>O programa ainda não escreveu nada na serial.</source>
+            <translation>程式還沒有寫任何東西到序列埠。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::SheetDialog</name>
+        <message>
+            <source>Cancelar</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Não cabe na moldura: %1. Escolha um papel maior ou um desenho menor.</source>
+            <translation>圖框放不下：%1。請選擇較大的紙張或較小的圖面。</translation>
+        </message>
+        <message>
+            <source>Folha do esquema</source>
+            <translation>電路圖圖紙</translation>
+        </message>
+        <message>
+            <source>Desenhar numa folha, com moldura e legenda</source>
+            <translation>畫在圖紙上，附圖框與標題欄</translation>
+        </message>
+        <message>
+            <source>Deitada (paisagem)</source>
+            <translation>橫向</translation>
+        </message>
+        <message>
+            <source>Em pé (retrato)</source>
+            <translation>直向</translation>
+        </message>
+        <message>
+            <source>Pequeno (cabe mais)</source>
+            <translation>小（可容納較多）</translation>
+        </message>
+        <message>
+            <source>Normal</source>
+            <translation>標準</translation>
+        </message>
+        <message>
+            <source>Grande (fácil de ler)</source>
+            <translation>大（容易閱讀）</translation>
+        </message>
+        <message>
+            <source>%1 mm por ponto da grade</source>
+            <translation>每格點 %1 mm</translation>
+        </message>
+        <message>
+            <source>Centralizar o desenho na folha</source>
+            <translation>將圖面置中於圖紙</translation>
+        </message>
+        <message>
+            <source>Escolher…</source>
+            <translation>選擇…</translation>
+        </message>
+        <message>
+            <source>Tirar</source>
+            <translation>移除</translation>
+        </message>
+        <message>
+            <source>Papel</source>
+            <translation>紙張</translation>
+        </message>
+        <message>
+            <source>Posição</source>
+            <translation>方向</translation>
+        </message>
+        <message>
+            <source>Desenho</source>
+            <translation>圖面大小</translation>
+        </message>
+        <message>
+            <source>Título</source>
+            <translation>標題</translation>
+        </message>
+        <message>
+            <source>Empresa</source>
+            <translation>公司</translation>
+        </message>
+        <message>
+            <source>Logo</source>
+            <translation>標誌</translation>
+        </message>
+        <message>
+            <source>Desenhado por</source>
+            <translation>繪圖者</translation>
+        </message>
+        <message>
+            <source>Data</source>
+            <translation>日期</translation>
+        </message>
+        <message>
+            <source>Número</source>
+            <translation>編號</translation>
+        </message>
+        <message>
+            <source>Revisão</source>
+            <translation>版次</translation>
+        </message>
+        <message>
+            <source>Usar esta folha</source>
+            <translation>使用此圖紙</translation>
+        </message>
+        <message>
+            <source>Escolher o logo</source>
+            <translation>選擇標誌</translation>
+        </message>
+        <message>
+            <source>Imagem (*.png *.jpg *.jpeg *.bmp *.gif)</source>
+            <translation>圖片 (*.png *.jpg *.jpeg *.bmp *.gif)</translation>
+        </message>
+        <message>
+            <source>sem logo</source>
+            <translation>無標誌</translation>
+        </message>
+        <message>
+            <source>O esquema fica sem folha. O circuito não muda.</source>
+            <translation>電路圖不使用圖紙。電路不會改變。</translation>
+        </message>
+        <message>
+            <source>Para mudar a legenda depois, dê dois cliques nela.</source>
+            <translation>之後若要修改標題欄，請在上面按兩下。</translation>
+        </message>
+        <message>
+            <source>Folhas ligadas são um circuito só: rodam juntas, e os rótulos com o mesmo nome se conectam de uma para a outra.</source>
+            <translation>連結的圖紙是同一個電路：一起執行，不同圖紙上的同名標籤會相連。</translation>
+        </message>
+        <message>
+            <source>Nome da folha</source>
+            <translation>圖紙名稱</translation>
+        </message>
+        <message>
+            <source>Ligada com</source>
+            <translation>連結至</translation>
+        </message>
+        <message>
+            <source>Propriedades da folha</source>
+            <translation>圖紙屬性</translation>
+        </message>
+    </context>
+    <context>
         <name>simc::ui::StartPage</name>
         <message>
             <source>hoje, %1</source>
@@ -8264,6 +13053,184 @@ Crie o primeiro ou abra um dos exemplos abaixo.</source>
         <message>
             <source>Tirar da lista (não apaga o arquivo)</source>
             <translation>從清單移除（不會刪除檔案）</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::SymbolCanvas</name>
+        <message>
+            <source>Texto</source>
+            <translation>文字</translation>
+        </message>
+        <message>
+            <source>P%1</source>
+            <translation>P%1</translation>
+        </message>
+        <message>
+            <source>Aperte num canto, arraste até o outro e solte.</source>
+            <translation>在一角按下，拖曳到另一角後放開。</translation>
+        </message>
+    </context>
+    <context>
+        <name>simc::ui::SymbolEditor</name>
+        <message>
+            <source>Desenhar o símbolo</source>
+            <translation>繪製符號</translation>
+        </message>
+        <message>
+            <source>Mover</source>
+            <translation>移動</translation>
+        </message>
+        <message>
+            <source>Clique numa parte para escolher e arraste para mover. Os quadradinhos mudam o tamanho.</source>
+            <translation>按一下圖形即可選取，拖曳可移動。小方塊可改變大小。</translation>
+        </message>
+        <message>
+            <source>Linha</source>
+            <translation>直線</translation>
+        </message>
+        <message>
+            <source>Clique em cada canto. Dois cliques, Enter ou o botão direito terminam.</source>
+            <translation>在每個轉角按一下。按兩下、Enter 或右鍵即可結束。</translation>
+        </message>
+        <message>
+            <source>Retângulo</source>
+            <translation>矩形</translation>
+        </message>
+        <message>
+            <source>Arraste de um canto ao outro. Com Shift, sai um quadrado.</source>
+            <translation>從一角拖曳到另一角。按住 Shift 為正方形。</translation>
+        </message>
+        <message>
+            <source>Círculo</source>
+            <translation>圓形</translation>
+        </message>
+        <message>
+            <source>Arraste de um canto ao outro. Com Shift, sai um círculo certinho.</source>
+            <translation>從一角拖曳到另一角。按住 Shift 為正圓。</translation>
+        </message>
+        <message>
+            <source>Arco</source>
+            <translation>圓弧</translation>
+        </message>
+        <message>
+            <source>Arraste do começo ao fim. Depois puxe o ponto do meio para curvar mais ou menos.</source>
+            <translation>從起點拖曳到終點，再拉動中間的點調整彎度。</translation>
+        </message>
+        <message>
+            <source>Texto</source>
+            <translation>文字</translation>
+        </message>
+        <message>
+            <source>Clique onde o texto fica e escreva ao lado.</source>
+            <translation>在文字的位置按一下，然後在旁邊輸入。</translation>
+        </message>
+        <message>
+            <source>Pino</source>
+            <translation>接腳</translation>
+        </message>
+        <message>
+            <source>Clique onde o fio vai encostar. O pino novo também aparece na tabela.</source>
+            <translation>在導線連接處按一下。新接腳也會出現在表格中。</translation>
+        </message>
+        <message>
+            <source>Desfazer</source>
+            <translation>復原</translation>
+        </message>
+        <message>
+            <source>Refazer</source>
+            <translation>重做</translation>
+        </message>
+        <message>
+            <source>Começar de um modelo…</source>
+            <translation>從範本開始…</translation>
+        </message>
+        <message>
+            <source>Caixa com o nome</source>
+            <translation>有名稱的方框</translation>
+        </message>
+        <message>
+            <source>Triângulo (amplificador)</source>
+            <translation>三角形（放大器）</translation>
+        </message>
+        <message>
+            <source>Círculo (motor, sensor)</source>
+            <translation>圓形（馬達、感測器）</translation>
+        </message>
+        <message>
+            <source>Bobina e contato (relé)</source>
+            <translation>線圈與接點（繼電器）</translation>
+        </message>
+        <message>
+            <source>Folha em branco</source>
+            <translation>空白頁</translation>
+        </message>
+        <message>
+            <source>Troca o desenho e mantém os pinos. Dá para desfazer.</source>
+            <translation>更換繪圖並保留接腳。可以復原。</translation>
+        </message>
+        <message>
+            <source>Tamanho</source>
+            <translation>大小</translation>
+        </message>
+        <message>
+            <source>Número da perna na peça de verdade. É também o número do pad na placa.</source>
+            <translation>實際元件上的接腳編號，也是電路板上的焊盤編號。</translation>
+        </message>
+        <message>
+            <source>Número</source>
+            <translation>編號</translation>
+        </message>
+        <message>
+            <source>para a esquerda</source>
+            <translation>向左</translation>
+        </message>
+        <message>
+            <source>para a direita</source>
+            <translation>向右</translation>
+        </message>
+        <message>
+            <source>para cima</source>
+            <translation>向上</translation>
+        </message>
+        <message>
+            <source>para baixo</source>
+            <translation>向下</translation>
+        </message>
+        <message>
+            <source>Aponta</source>
+            <translation>方向</translation>
+        </message>
+        <message>
+            <source>Preenchido</source>
+            <translation>填滿</translation>
+        </message>
+        <message>
+            <source>Apagar (Del)</source>
+            <translation>刪除 (Del)</translation>
+        </message>
+        <message>
+            <source>Mostrar os nomes dos pinos</source>
+            <translation>顯示接腳名稱</translation>
+        </message>
+        <message>
+            <source>Mostrar os números dos pinos</source>
+            <translation>顯示接腳編號</translation>
+        </message>
+        <message>
+            <source>Usar este símbolo</source>
+            <translation>使用此符號</translation>
+        </message>
+        <message>
+            <source>Cancelar</source>
+            <translation>取消</translation>
+        </message>
+        <message>
+            <source>Nada escolhido</source>
+            <translation>未選取</translation>
+        </message>
+        <message>
+            <source>Nome</source>
+            <translation>名稱</translation>
         </message>
     </context>
     <context>

@@ -83,9 +83,15 @@ std::string NetlistGenerator::analysisCard(const Circuit& circuit, const Analysi
     }, analysis);
 }
 
+std::string NetlistGenerator::pinMeter(const Component& c, int pin) {
+    std::string name = "vpin_" + c.spiceName() + "_" + std::to_string(pin);
+    std::transform(name.begin(), name.end(), name.begin(), [](unsigned char ch) { return char(std::tolower(ch)); });
+    return name;
+}
+
 Netlist NetlistGenerator::generate(const Circuit& circuit, const Analysis& analysis,
                                    Diagnostics& diag, const std::string& title,
-                                   bool saveDeviceCurrents, bool showLogicLevels) {
+                                   bool saveDeviceCurrents, bool showLogicLevels, bool meterPins) {
     Netlist nl;
     nl.analysis = kindOf(analysis);
     nl.nets = circuit.resolveNets(diag);
@@ -98,6 +104,7 @@ Netlist NetlistGenerator::generate(const Circuit& circuit, const Analysis& analy
     struct NetUse { bool digital = false, analog = false, driven = false; };
     std::map<std::string, NetUse> use;
     for (const auto& c : circuit.components()) {
+        if (c->isPassThrough()) continue;
         for (int i = 0; i < c->pinCount(); ++i) {
             NetUse& u = use[nl.nets.netOf(c->pin(i))];
             if (c->isDigital()) {
@@ -138,7 +145,14 @@ Netlist NetlistGenerator::generate(const Circuit& circuit, const Analysis& analy
         nodes.reserve(c->pinCount());
         for (int symbolPin : c->modelPinOrder()) {
             const std::string net = nl.nets.netOf(c->pin(symbolPin));
-            nodes.push_back(c->isDigital() ? logicNode(net) : net);
+            if (c->isPassThrough() && use[net].digital && !use[net].analog) nodes.emplace_back(); // logic, no voltage
+            else nodes.push_back(c->isDigital() ? logicNode(net) : net);
+            // A pin alone in its net carries nothing (and might be left open).
+            if (meterPins && !c->isDigital() && !nodes.back().empty() && nl.nets.pinsOf(net).size() > 1) {
+                const std::string meter = pinMeter(*c, symbolPin), inside = "in_" + meter;
+                nl.lines.push_back(meter + " " + nodes.back() + " " + inside + " DC 0");
+                nodes.back() = inside;
+            }
         }
 
         // A clock or a clear without a wire: nobody knows what the part does.

@@ -1,0 +1,30 @@
+# Componente do PiscaLab. Formato: docs/formato-biblioteca.md
+formato = 1
+nome = "Teclado 4x4"
+categoria = "Chaves"
+descricao = "Teclado de membrana com 16 teclas entre 4 linhas (R1 a R4) e 4 colunas (C1 a C4). Durante a simulação, segure uma tecla com o mouse."
+autor = "Colaboradores do PiscaLab"
+licenca = "CC0-1.0"
+base = "keypad4x4"
+niveis = ["basico"]
+
+[origem]
+tipo = "generico"
+fabricante = ""
+url = ""
+licenca_informada = ""
+
+[[variantes]]
+id = "generico"
+padrao = true
+fabricante = ""
+part_number = ""
+encapsulamento = ""
+revisao_datasheet = ""
+datasheet = ""
+footprint = ""
+
+[variantes.parametros]
+keys = 0.0
+
+[variantes.pinos] # pino do símbolo = pino do modelo

@@ -10,10 +10,13 @@
 
 #include "NewProjectDialog.h"
 #include "ScreenFit.h"
+#include "SheetDialog.h"
+#include "Language.h"
 
 #include "Project.h"
 #include "SchematicView.h"
 
+#include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -22,6 +25,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSettings>
 #include <QVBoxLayout>
 
 namespace simc::ui {
@@ -76,6 +80,11 @@ NewProjectDialog::NewProjectDialog(const QVector<ExampleInfo>& examples, QWidget
     for (const auto& ex : examples_) add(ex.title, ex.build());
     start_->setCurrentRow(0);
     col->addWidget(start_, 1);
+    sheet_ = new QCheckBox(tr("Desenhar numa folha para imprimir, com moldura e legenda"));
+    sheet_->setObjectName(QStringLiteral("projectSheet"));
+    sheet_->setChecked(appSettings().value(QStringLiteral("folha/projeto_novo"), false).toBool());
+    connect(this, &QDialog::accepted, this, [this] { appSettings().setValue(QStringLiteral("folha/projeto_novo"), sheet_->isChecked()); });
+    col->addWidget(sheet_);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("Cancelar"));
@@ -108,7 +117,9 @@ QString NewProjectDialog::folder() const { return folder_->text().trimmed(); }
 
 Schematic NewProjectDialog::startingCircuit() const {
     const int row = start_->currentRow();
-    return row > 0 ? examples_[row - 1].build() : Schematic();
+    Schematic s = row > 0 ? examples_[row - 1].build() : Schematic();
+    if (sheet_->isChecked()) s.setSheet(SheetDialog::suggested(s, name()));
+    return s;
 }
 
 bool NewProjectDialog::startsLive() const {

@@ -18,14 +18,17 @@
 #include "simc/instruments/Limits.h"
 
 #include <QMainWindow>
+#include <QPointer>
 
 #include <mutex>
 
 #include "AnalysisPanel.h"
+#include "EditorDocument.h"
 #include "SchematicView.h"
 
 #include "simc/core/Schematic.h"
 #include "simc/library/Library.h"
+#include "simc/pcb/Board.h"
 
 #include <memory>
 
@@ -42,10 +45,13 @@ class QStackedWidget;
 class QMenu;
 class QToolButton;
 
+namespace simc { class McuCoSim; }
 namespace simc::digital { class EventSimulator; }
 
 namespace simc::ui {
 
+class ProgramWatch;
+class BoardPage;
 class EditorDocument;
 class LibraryPanel;
 class PropertiesPanel;
@@ -53,7 +59,9 @@ class WaveformView;
 class LogicAnalyzerView;
 class MultimeterPanel;
 class ScopePanel;
+class SerialPanel;
 class ToolBox;
+class PageBar;
 class QuickParts;
 class StartPage;
 
@@ -84,6 +92,11 @@ public:
     void chooseTheme(const QString& id);
     void chooseLanguage(const QString& code);
     bool onStartPage() const;
+    // The printed circuit board of the circuit in front (F6 goes and comes).
+    void showBoard();
+    void showSchematic();
+    bool onBoardPage() const;
+    BoardPage* boardPage() const { return board_; }
     // Button for a newer version; an empty text hides it.
     void showUpdate(const QString& version);
     StartPage* startPage() const { return start_; }
@@ -94,6 +107,8 @@ public:
     QTableWidget* measurements() const { return measureTable_; }
     MultimeterPanel* multimeter() const { return multimeter_; }
     ScopePanel* scopePanel() const { return scopePanel_; }
+    SerialPanel* serialMonitor() const { return serial_; }
+    QAction* serialAction() const { return serialAction_; }
     WaveformView* waveform() const { return wave_; }
     QWidget* resultsWindow() const { return resultsWindow_; }
     // Last simulation result (tests and diagnostics).
@@ -147,6 +162,8 @@ private slots:
     void onProgress(double percent);
     void onFinished(simc::ResultPtr result);
     void onDocumentChanged();
+    void onPageChanged();
+    void checkCircuit(); // warnings and what the analysis can use
     void onInputChanged();
 
 private:
@@ -156,11 +173,17 @@ private:
     void reportBug();
     bool maybeSave();
     bool save(bool askPath);
+    // The page of the schematic; false when it was left without one.
+    // `properties`: asked on its tab, with the name and the links.
+    bool editSheet(bool properties = false);
+    // To a PDF, with the page; without `path` it asks where.
+    bool exportSchematic(QString path = {});
     void open();
     void newProject();
     // Puts a circuit in a new tab and shows it. `title` names one without a
     // file. A blank tab that nobody touched is used instead of a new one.
-    void openInEditor(Schematic s, const QString& path = {}, const QString& title = {});
+    void openInEditor(Schematic s, const QString& path = {}, const QString& title = {}, pcb::Board board = {},
+                      EditorDocument::Memories memories = {});
     void showEditor();
     // Replaces this window with a new one, in the current theme and
     // language, with the same circuit, undo history and place on screen.
@@ -173,6 +196,7 @@ private:
         SchematicView::Viewport viewport;
         AnalysisPanel::State analysis;
         bool untouched = false; // the one the window begins with
+        bool onBoard = false;   // the board was in front, not the drawing
     };
     // Before another circuit (or the start screen) comes to the front: ends
     // the simulation and keeps what belongs to this one.
@@ -245,6 +269,9 @@ private:
     QTabBar* tabBar_ = nullptr;
     QToolBar* tabRow_ = nullptr;
     QToolButton* newTab_ = nullptr;
+    PageBar* pageBar_ = nullptr;
+    int runPage_ = 0;
+    int plotPage_ = -1; // SPICE mode: the sheet whose curves can be picked
     SchematicView* view_ = nullptr;
     LibraryPanel* library_ = nullptr;
     PropertiesPanel* properties_ = nullptr;
@@ -304,6 +331,26 @@ private:
         std::map<std::string, double> values; // external source -> value
     };
     std::shared_ptr<LiveInputs> liveInputs_;
+    // Serial monitor: the run to which what is typed goes, and its number, so
+    // that text still on the way from an earlier run is not shown.
+    std::shared_ptr<McuCoSim> talking_;
+    // What the programs write in the EEPROM or in the flash goes from the run
+    // to the circuit that it belongs to, once the run is over.
+    struct MemoryRun {
+        std::shared_ptr<McuCoSim> sim;
+        QPointer<EditorDocument> doc;
+        int generation = 0;
+        std::map<std::string, int> parts; // reference -> part
+    };
+    MemoryRun memoryRun_;
+    void keepMemories();
+    void restartRun(); // with what changed since it started
+    void finishRun(); // stops a run with chips and waits for what they leave
+    // Programs compiled again while they run: the run starts over with them.
+    ProgramWatch* programs_ = nullptr;
+    void onProgramsChanged(const QStringList& references);
+    QString reloaded_; // chips whose program is new in this run
+    int serialRun_ = 0;
     std::map<std::string, std::string> liveParts_; // reference -> external source
     bool nonLiveInputs_ = false; // other inputs: a change restarts the run
     struct MotorPart {
@@ -317,6 +364,8 @@ private:
     QTableWidget* measureTable_ = nullptr;  // oscilloscope measurements
     MultimeterPanel* multimeter_ = nullptr;
     ScopePanel* scopePanel_ = nullptr;
+    SerialPanel* serial_ = nullptr;
+    QAction* serialAction_ = nullptr;
     QWidget* rightColumn_ = nullptr;
     QAction* multimeterAction_ = nullptr;
     std::string probeSignature_;
@@ -331,6 +380,10 @@ private:
     QStackedWidget* pages_ = nullptr;  // start screen and editor
     StartPage* start_ = nullptr;       // created the first time it is shown
     QWidget* editorPage_ = nullptr;
+    BoardPage* board_ = nullptr;       // created the first time it is shown
+    QAction* boardAction_ = nullptr;
+    QAction* sheetAction_ = nullptr;
+    QVector<QAction*> drawingActions_; // of editorActions_, disabled on the board
     QToolBar* topBar_ = nullptr;
     QToolBar* analysisRow_ = nullptr;  // second row, only on narrow windows
     QAction* analysisAction_ = nullptr;

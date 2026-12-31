@@ -98,7 +98,7 @@ informado" e limites, está em [formato-biblioteca.md](formato-biblioteca.md).
 ## Jeito 6: a tela "Criar componente" (Fase 8)
 
 Menu **Arquivo → Criar componente…** (Imagem 8). Serve para qualquer peça
-com pinos livres, desenhada como uma caixa:
+com pinos livres:
 
 - **um microcontrolador ou uma placa inteira** (por exemplo a sua Uno):
   tabela de pinos D0–D13/A0–A5 ligados nos pinos do ATmega328P, LED L,
@@ -107,14 +107,23 @@ com pinos livres, desenhada como uma caixa:
 - **um pedaço de circuito** (Circuito de outros componentes ou Digital): o
   que está no editor vira a peça, e cada rótulo de nó vira um pino.
 
+Na mesma tela você completa a peça:
+
+- **Desenhar o símbolo…**: linhas, retângulos, círculos, arcos e textos, com cada pino
+  onde você quiser. Sem isso, o símbolo é uma caixa.
+- **4 · Placa (PCB)**: os pads, escolhidos na lista, feitos com as medidas do datasheet
+  ou importados do KiCad.
+
 As verificações só avisam; **Rodar o teste do D13** confere se o chip roda e
 o pino liga. **Salvar componente** grava na biblioteca escolhida e
 **Exportar pacote (.zip)** gera o arquivo para compartilhar. Passo a passo
 em [guia-das-fases.md](guia-das-fases.md#fase-8-criar-componente-e-o-atmega328p-imagem-8).
 
-## O que vem depois
+## O que ainda não faz
 
-- Footprint para o PCB (Fase 9).
+- Comportamento escrito em código: a peça usa um modelo SPICE, um circuito seu ou um microcontrolador.
+- Símbolo que muda durante a simulação (ex.: o contato do relé se mexendo).
+
 
 ## Licença dos seus dados
 
